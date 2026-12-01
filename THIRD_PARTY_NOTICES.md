@@ -87,3 +87,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## UImaxxing — Spin to Reveal
+
+The native launch animation adapts the spin and surface material from Yogi
+Suria's Spin to Reveal template. © 2026 Yogi Suria. Its source licence is
+included in [UImaxxing-LICENSE.txt](PalmiAgent/Features/Launch/UImaxxing-LICENSE.txt).

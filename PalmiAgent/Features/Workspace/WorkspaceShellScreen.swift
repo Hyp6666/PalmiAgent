@@ -17,6 +17,7 @@ enum OnboardingStorage {
 }
 
 struct WorkspaceShellScreen: View {
+    @Environment(\.palmiLaunchIsCovering) private var launchIsCovering
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("palmi.app-shell-mode") private var storedShellMode = AppShellMode.professional.rawValue
     @AppStorage(OnboardingStorage.hasCompletedKey) private var hasCompletedOnboarding = false
@@ -171,15 +172,16 @@ struct WorkspaceShellScreen: View {
             if !hasCompletedOnboarding {
                 // A new install has onboarding; the update remains available in Settings.
                 acknowledgedRelease = ReleaseNotesCatalog.currentID
-            } else if acknowledgedRelease != ReleaseNotesCatalog.currentID {
-                isShowingReleaseNotes = true
             }
             // 每次打开 App 都从一个新会话开始；历史会话在侧栏里。
             if hasCompletedOnboarding && shellMode != .bionic {
                 workspaceStore.beginDraft()
             }
-            presentOnboardingIfNeeded()
+            presentStartupSheetIfReady()
             bionicStore.visibleMode(shellMode == .bionic && readingAllowed)
+        }
+        .onChange(of: launchIsCovering) { _, covered in
+            if !covered { presentStartupSheetIfReady() }
         }
         .onChange(of: questionService?.returnRequest) { _, request in
             guard let request else { return }
@@ -419,7 +421,17 @@ struct WorkspaceShellScreen: View {
         }
     }
 
+    private func presentStartupSheetIfReady() {
+        guard hasInitializedShell, !launchIsCovering else { return }
+        if hasCompletedOnboarding {
+            if acknowledgedRelease != ReleaseNotesCatalog.currentID { isShowingReleaseNotes = true }
+        } else {
+            presentOnboardingIfNeeded()
+        }
+    }
+
     private func presentOnboardingIfNeeded() {
+        guard !launchIsCovering else { return }
         guard !hasCompletedOnboarding else { return }
         guard !isShowingOnboarding else { return }
         isShowingOnboarding = true
@@ -1287,7 +1299,14 @@ private struct AppSettingsScreen: View {
                             NavigationLink {
                                 destination(for: row.id)
                             } label: {
-                                Label(row.title, systemImage: row.systemImageName)
+                                Label {
+                                    Text(row.title)
+                                } icon: {
+                                    switch row.icon {
+                                    case let .system(name): Image(systemName: name)
+                                    case let .asset(name): Image(name)
+                                    }
+                                }
                             }
                         }
                     }
@@ -1322,6 +1341,8 @@ private struct AppSettingsScreen: View {
             PersonalizationSettingsScreen()
         case .runtime:
             RuntimeExperienceSettingsScreen()
+        case .greatPalmi:
+            GreatPalmiSettingsScreen()
         case .bionicPro:
             BionicProScreen(purchases: purchases)
         case .systemSettings:

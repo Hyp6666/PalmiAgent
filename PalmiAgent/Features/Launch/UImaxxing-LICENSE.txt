@@ -1,0 +1,93 @@
+UImaxxing™
+© 2026 Yogi Suria. All rights reserved.
+
+SOURCE LICENCE — FREE TO USE
+
+This repository, including its source code, markup, stylesheets, motion
+design, component designs, copy and assets (together, "the Work"), is the
+property of Yogi Suria and is protected by copyright and other applicable
+intellectual-property law. "UImaxxing" is a trademark of Yogi Suria.
+
+The Work is free to use. A licence is granted automatically to anyone who
+installs it — there is nothing to buy, register or attribute. What it does not
+grant is the right to repackage the Work and hand it on as the Work.
+
+
+1. WHAT THE LICENCE GRANTS
+
+The licence is granted to you on use, does not expire, and covers every
+version of the Work. Subject to the restrictions below, you may:
+
+  a. use the Work to build end products — websites, applications and
+     interfaces — for yourself, for your employer, or for your clients;
+  b. modify the Work and include the modified Work in those end products;
+  c. ship those end products commercially, including to paying users, with no
+     royalty, revenue share, per-seat fee or obligation to credit;
+  d. keep doing all of the above indefinitely. Nothing here can be revoked for
+     a version you already have.
+
+An end product is a work in which the Work is a component and not the
+substance of what is being offered. A site built with these components is an
+end product. A component library, template, theme, design kit or starter is
+not.
+
+
+2. WHAT THE LICENCE DOES NOT GRANT
+
+You may not:
+
+  a. resell, relicense, sublicense, redistribute or publish the Work, or any
+     part of it, in source or in design form, whether modified or not;
+  b. make the Work available as, or as part of, a component library, template,
+     theme, UI kit, design system, boilerplate, starter or generator, whether
+     free or paid;
+  c. share the Work, or credentials granting access to it, with anyone who
+     does not hold a licence, including by committing it to a public
+     repository;
+  d. remove, obscure, alter or defeat any copyright notice, watermark,
+     provenance marker or canary token contained in the Work;
+  e. use the Work, in whole or in part, as input to train, fine-tune,
+     evaluate, benchmark, retrieve against or ground any machine-learning
+     model, dataset, index or generative system;
+  f. carry out text and data mining on the Work, or include it in any corpus
+     intended for such use;
+  g. use the name "UImaxxing", or the mark, for a derived product or in a way
+     that implies endorsement.
+
+The licence terminates automatically on breach of this section. End products
+already shipped in good faith before termination may continue to be
+distributed; further use of the Work may not.
+
+The line is simple: ship anything you like that is built with these. Do not
+ship these.
+
+
+3. IN SHORT
+
+Use it, change it, sell what you build with it, credit optional. Don't
+republish the library as a library, and don't feed it to a model.
+
+
+4. RIGHTS RESERVED AGAINST MINING
+
+TEXT AND DATA MINING RIGHTS ARE EXPRESSLY RESERVED by the rights holder under
+Article 4(3) of Directive (EU) 2019/790 and under any equivalent or analogous
+provision in any other jurisdiction. This reservation is published in
+machine-readable form at /.well-known/tdm-reservation.json, in the robots.txt
+of the deployed site, in the HTTP response headers of every request it serves,
+and in the metadata of every page. It applies to licensees and non-licensees
+alike; being free to use is not permission to train on.
+
+
+5. NO WARRANTY
+
+The Work is provided "as is", without warranty of any kind, express or
+implied, including the warranties of merchantability, fitness for a particular
+purpose and non-infringement. In no event shall the rights holder be liable
+for any claim, damages or other liability arising from the Work or its use.
+The Work is free, and the rights holder's total liability is nil.
+
+
+Questions: yogi@jumper.xyz
+
+provenance-canary: uim1-1ea983e5-60115997

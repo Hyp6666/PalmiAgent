@@ -17,6 +17,7 @@ struct PalmiAgentApp: App {
             ContentView(manualLabStore: container.store, workspaceStore: container.workspaceStore,
                         skillRegistry: container.skillRegistry, chatStore: container.chatStore,
                         bionicStore: container.bionicStore)
+            .modifier(PalmiLaunchCover())
             .environment(container.browserOperatorService)
             .environment(container.userQuestionService)
             .environment(\.locale, PalmiLanguage.resolve(languageID).locale)

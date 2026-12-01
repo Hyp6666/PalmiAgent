@@ -65,6 +65,7 @@ struct ToolArguments {
     }
 
     var isEmpty: Bool { raw.isEmpty }
+    var keys: Dictionary<String, Any>.Keys { raw.keys }
 
     func contains(_ key: String) -> Bool {
         raw[key] != nil
