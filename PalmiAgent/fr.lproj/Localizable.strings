@@ -1980,3 +1980,6 @@
 "browser.closeTab" = "Fermer l’onglet";
 
 "browser.untitled" = "Page sans titre";
+
+"ui.scroll.lock" = "Verrouiller le défilement";
+"ui.scroll.unlock" = "Déverrouiller le défilement";

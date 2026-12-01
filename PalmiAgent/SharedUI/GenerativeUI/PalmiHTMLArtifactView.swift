@@ -236,7 +236,7 @@ private struct PalmiHTMLWebView: UIViewRepresentable {
         }
 
         private func restoreOuterScrolling() {
-            for scroll in suspendedScrollViews { scroll.panGestureRecognizer.isEnabled = true }
+            for scroll in suspendedScrollViews where scroll.isScrollEnabled { scroll.panGestureRecognizer.isEnabled = true }
             suspendedScrollViews.removeAll()
         }
 

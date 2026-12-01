@@ -152,6 +152,7 @@ private struct PalmiUIArtifactInline: View {
 private struct PalmiUIArtifactContent: View {
     let session: PalmiUIArtifactSession
     @State private var expanded = false
+    @State private var scrollLocked = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.palmiImagePreviewChanged) private var previewChanged
     let onRequestFollowUp: (String) -> Void
@@ -162,7 +163,7 @@ private struct PalmiUIArtifactContent: View {
         VStack(alignment: .trailing, spacing: 4) {
             // 展开图标单独占一行放在内容上方，不压在交互内容上。
             if isHTML {
-                Button { captureAnd { expanded = true } } label: {
+                Button { captureAnd { scrollLocked = false; expanded = true } } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -193,9 +194,18 @@ private struct PalmiUIArtifactContent: View {
                     PalmiUIArtifactBody(session: session, isExpanded: true, onRequestFollowUp: onRequestFollowUp)
                         .padding(16)
                 }
+                .scrollDisabled(scrollLocked)
                 .navigationTitle(session.validated.artifact.title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            scrollLocked.toggle()
+                        } label: {
+                            Image(systemName: scrollLocked ? "lock.fill" : "lock.open")
+                        }
+                        .accessibilityLabel(PalmiL10n.tr(scrollLocked ? "ui.scroll.unlock" : "ui.scroll.lock"))
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(PalmiL10n.tr("ui.close"), systemImage: "xmark") {
                             Task {

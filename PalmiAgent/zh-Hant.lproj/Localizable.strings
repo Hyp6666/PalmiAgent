@@ -2028,3 +2028,6 @@
 "browser.closeTab" = "關閉分頁";
 
 "browser.untitled" = "未命名網頁";
+
+"ui.scroll.lock" = "鎖定捲動";
+"ui.scroll.unlock" = "解除捲動鎖定";

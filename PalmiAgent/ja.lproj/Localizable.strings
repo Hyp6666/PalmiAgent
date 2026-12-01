@@ -2028,3 +2028,6 @@
 "browser.closeTab" = "タブを閉じる";
 
 "browser.untitled" = "名称未設定のページ";
+
+"ui.scroll.lock" = "スクロールをロック";
+"ui.scroll.unlock" = "スクロールのロックを解除";

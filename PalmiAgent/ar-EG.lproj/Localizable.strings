@@ -1980,3 +1980,6 @@
 "browser.closeTab" = "إغلاق علامة التبويب";
 
 "browser.untitled" = "صفحة بلا عنوان";
+
+"ui.scroll.lock" = "قفل التمرير";
+"ui.scroll.unlock" = "فتح قفل التمرير";

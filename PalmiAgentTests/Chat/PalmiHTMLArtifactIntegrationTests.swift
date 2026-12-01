@@ -81,7 +81,10 @@ final class PalmiHTMLArtifactIntegrationTests: XCTestCase {
           publish();
         });
         const script=document.createElement('script');script.src='https://example.invalid/escape.js';document.body.append(script);
-        const img=document.createElement('img');img.src='https://example.invalid/image.png';document.body.append(img);
+        const img=document.createElement('img');img.loading='eager';img.width=16;img.height=16;document.body.append(img);
+        img.src='https://example.invalid/image.png';
+        // Request decoding even before the newly mounted test window gets its first paint.
+        img.decode().catch(()=>{});
         addEventListener('message',event=>{if(event.data?.palmiNestedExecuted){report.frameBlocked=false;publish();}});
         const frame=document.createElement('iframe');frame.srcdoc='<script>parent.postMessage({palmiNestedExecuted:true},"*");</scr'+'ipt>';document.body.append(frame);
         fetch('file:///etc/passwd').catch(()=>{report.fileBlocked=true;publish();});

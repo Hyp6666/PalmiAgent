@@ -2028,3 +2028,6 @@
 "browser.closeTab" = "탭 닫기";
 
 "browser.untitled" = "제목 없는 페이지";
+
+"ui.scroll.lock" = "스크롤 잠금";
+"ui.scroll.unlock" = "스크롤 잠금 해제";

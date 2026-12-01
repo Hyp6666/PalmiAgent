@@ -1980,3 +1980,6 @@
 "browser.closeTab" = "Tab schließen";
 
 "browser.untitled" = "Unbenannte Seite";
+
+"ui.scroll.lock" = "Scrollen sperren";
+"ui.scroll.unlock" = "Scrollen entsperren";

@@ -1980,3 +1980,6 @@
 "browser.closeTab" = "Sekmeyi kapat";
 
 "browser.untitled" = "Adsız sayfa";
+
+"ui.scroll.lock" = "Kaydırmayı kilitle";
+"ui.scroll.unlock" = "Kaydırma kilidini aç";

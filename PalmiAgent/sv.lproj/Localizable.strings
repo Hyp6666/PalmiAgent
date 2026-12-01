@@ -1980,3 +1980,6 @@
 "browser.closeTab" = "Stäng flik";
 
 "browser.untitled" = "Namnlös sida";
+
+"ui.scroll.lock" = "Lås rullning";
+"ui.scroll.unlock" = "Lås upp rullning";

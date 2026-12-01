@@ -2028,3 +2028,6 @@
 "browser.closeTab" = "Close Tab";
 
 "browser.untitled" = "Untitled Page";
+
+"ui.scroll.lock" = "Lock scrolling";
+"ui.scroll.unlock" = "Unlock scrolling";

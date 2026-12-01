@@ -2029,3 +2029,6 @@
 "browser.closeTab" = "关闭标签页";
 
 "browser.untitled" = "未命名网页";
+
+"ui.scroll.lock" = "锁定滚动";
+"ui.scroll.unlock" = "解锁滚动";
