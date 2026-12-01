@@ -2448,25 +2448,6 @@ struct ChatScreen: View {
     }
 
     @ViewBuilder
-    private var toolEnabledMenuContent: some View {
-        Button {
-            performQuickSettingsMutation {
-                areToolsEnabled = true
-            }
-        } label: {
-            menuSelectionLabel(PalmiL10n.tr("common.on"), isSelected: areToolsEnabled)
-        }
-
-        Button {
-            performQuickSettingsMutation {
-                areToolsEnabled = false
-            }
-        } label: {
-            menuSelectionLabel(PalmiL10n.tr("common.off"), isSelected: !areToolsEnabled)
-        }
-    }
-
-    @ViewBuilder
     private var toolAuthorizationMenuContent: some View {
         ForEach(Array(ToolAuthorizationMode.userSelectableCases.reversed())) { mode in
             Button {
@@ -2560,16 +2541,6 @@ struct ChatScreen: View {
 
                                 VStack(alignment: .leading, spacing: 10) {
                                     configurationCard(isExtreme: isExtreme) {
-                                        configurationMenuRow(
-                                            title: PalmiL10n.tr("chat.quickConfig.tools"),
-                                            value: areToolsEnabled ? PalmiL10n.tr("common.on") : PalmiL10n.tr("common.off"),
-                                            isExtreme: isExtreme
-                                        ) {
-                                            toolEnabledMenuContent
-                                        }
-
-                                        configurationDivider(isExtreme: isExtreme)
-
                                         configurationMenuRow(
                                             title: PalmiL10n.tr("chat.quickConfig.toolAuthorization"),
                                             value: store.toolAuthorizationStore.mode.localizedTitle,
@@ -5051,6 +5022,7 @@ private struct ToolCallCard: View {
                 return "globe"
             case .browser:
                 return "safari"
+            case .tunePalmi: return "slider.horizontal.3"
             case .askUser:
                 return "questionmark.bubble"
             case .systemTime:

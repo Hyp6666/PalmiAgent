@@ -485,7 +485,7 @@
 "settings.row.skills" = "المهارات";
 "settings.row.systemSettings" = "إعدادات النظام";
 "settings.row.systemInfo" = "معلومات النظام";
-"settings.row.toolManagement" = "إدارة الأدوات";
+"settings.row.toolManagement" = "دليل الأدوات";
 "settings.backgroundProcessing.note" = "بدءًا من المحادثة التالية، قد تواصل المهام العمل للمدة التي يسمح بها iOS بعد مغادرة PalmiAgent أو قفل الجهاز. يظهر التقدم العام على شاشة القفل وDynamic Island، وقد يستهلك مزيدًا من البيانات والبطارية. إيقاف هذا الخيار ينهي نشاط النظام في الخلفية فورًا دون إلغاء الإجابة الحالية في الواجهة.";
 "settings.backgroundProcessing.toggle" = "متابعة المعالجة في الخلفية";
 "settings.section.about" = "حول";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "البحث على الويب";
 "tool.group.workspaceFiles.subtitle" = "قراءة الملفات وكتابتها والمجلدات والإدارة وPython";
 "tool.group.workspaceFiles.title" = "ملفات مساحة العمل";
-"tool.management.title" = "إدارة الأدوات";
+"tool.management.title" = "دليل الأدوات";
 "tool.presentation.action" = "إجراء النظام";
 "tool.presentation.data" = "النتيجة";
 "tool.presentation.interactive" = "قيد الانتظار";
@@ -1992,6 +1992,10 @@
 "chat.action.edit" = "تعديل الرسالة";
 "chat.action.resend" = "إعادة الإرسال";
 "chat.action.resendHint" = "ستستبدل إعادة الإرسال هذه الرسالة وما يليها من المحادثة.";
+"tool.action.breakDownFile.title" = "تقسيم";
+"tool.action.breakDownFile.effect" = "يستخرج النصوص وصور الصفحات والملفات المضمنة إلى مساحة العمل.";
+"tool.action.createBionicPersona.title" = "إنشاء ملامح شخصية";
+"tool.action.createBionicPersona.effect" = "ينشئ شخصية في وضع المحاكاة.";
 "greatPalmi.title" = "بالمي العظيم!";
 "greatPalmi.launch" = "إظهار بالمي عند بدء التطبيق";
 "greatPalmi.runtime" = "إظهار Palmi في أعلى المحادثات";
@@ -2005,7 +2009,14 @@
 "chat.quote.custom" = "اكتب ردًا على هذا السؤال";
 "ui.scroll.lock" = "قفل التمرير";
 "ui.scroll.unlock" = "فتح قفل التمرير";
+"tool.action.tunePalmi.title" = "ضبط مظهر Palmi";
+"tool.action.tunePalmi.effect" = "تحديث خامة Palmi العامة";
 "tool.material.invalid" = "تحقّق من اسم المعامل ونوعه ونطاقه.";
+"tool.browse.runtime" = "أدوات وقت التشغيل";
+"tool.browse.fields" = "المعاملات";
+"tool.browse.noFields" = "لا توجد معاملات";
+"tool.browse.required" = "مطلوب";
+"tool.browse.actions" = "الإجراءات الأساسية";
 "tool.material.field.hue" = "زاوية الصبغة";
 "tool.material.field.colour" = "تشبّع اللون";
 "tool.material.field.white" = "الصبغة البيضاء";

@@ -485,7 +485,7 @@
 "settings.row.skills" = "技能";
 "settings.row.systemSettings" = "系統設定";
 "settings.row.systemInfo" = "系統信息";
-"settings.row.toolManagement" = "工具管理";
+"settings.row.toolManagement" = "工具瀏覽";
 "settings.backgroundProcessing.note" = "開啟後，從下一次對話開始，離開 PalmiAgent 或鎖定螢幕時，任務可在系統允許的時間內繼續；鎖定畫面和動態島會顯示通用進度，可能增加流量和耗電。關閉會立即結束系統背景狀態，但不會取消目前前景中的回答。";
 "settings.backgroundProcessing.toggle" = "背景繼續處理";
 "settings.section.about" = "關於";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "網頁研究";
 "tool.group.workspaceFiles.subtitle" = "檔案讀寫、目錄、管理、Python";
 "tool.group.workspaceFiles.title" = "工作區檔案";
-"tool.management.title" = "工具管理";
+"tool.management.title" = "工具瀏覽";
 "tool.presentation.action" = "系統動作";
 "tool.presentation.data" = "結果";
 "tool.presentation.interactive" = "等待繼續";
@@ -2040,6 +2040,10 @@
 "chat.action.edit" = "編輯訊息";
 "chat.action.resend" = "重新傳送";
 "chat.action.resendHint" = "重新傳送後，這則訊息及之後的對話都會被取代。";
+"tool.action.breakDownFile.title" = "拆解檔案";
+"tool.action.breakDownFile.effect" = "將文件文字、頁面預覽與內嵌檔案擷取至工作區。";
+"tool.action.createBionicPersona.title" = "建立人格";
+"tool.action.createBionicPersona.effect" = "在仿生模式中建立一個人格。";
 "greatPalmi.title" = "大Palmi！";
 "greatPalmi.launch" = "啟動時顯示 Palmi";
 "greatPalmi.runtime" = "在對話頂部顯示 Palmi";
@@ -2053,7 +2057,14 @@
 "chat.quote.custom" = "用鍵盤回覆這個問題";
 "ui.scroll.lock" = "鎖定捲動";
 "ui.scroll.unlock" = "解除捲動鎖定";
+"tool.action.tunePalmi.title" = "調整 Palmi 外觀";
+"tool.action.tunePalmi.effect" = "更新 Palmi 全域材質";
 "tool.material.invalid" = "材質參數名稱、類型或數值超出允許範圍。";
+"tool.browse.runtime" = "執行階段工具";
+"tool.browse.fields" = "參數";
+"tool.browse.noFields" = "無參數";
+"tool.browse.required" = "必填";
+"tool.browse.actions" = "底層動作";
 "tool.material.field.hue" = "色相角度";
 "tool.material.field.colour" = "色彩飽和度";
 "tool.material.field.white" = "白色顏料強度";

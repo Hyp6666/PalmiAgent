@@ -1,423 +1,168 @@
 import SwiftUI
 
 struct ToolManagementOverviewScreen: View {
-    @Bindable var permissionStore: ToolPermissionStore
-    let actions: [ToolAction]
-    @State private var selectedGroup: ToolManagementGroupDefinition?
-    @AppStorage("palmi.chat.external-reasoning-enabled") private var isExternalReasoningEnabled = true
-
     var body: some View {
-        ScrollView {
-            GlassEffectContainer(spacing: 18) {
-                LazyVStack(alignment: .leading, spacing: 24) {
-                    ForEach(ToolManagementCatalog.sections) { section in
-                        let groups = ToolManagementCatalog.settingsGroups(in: section.id)
-                        if !groups.isEmpty {
-                            ToolManagementSectionBlock(
-                                section: section,
-                                groups: groups,
-                                permissionStore: permissionStore,
-                                isExternalReasoningEnabled: $isExternalReasoningEnabled,
-                                onOpen: { group in
-                                    selectedGroup = group
-                                }
-                            )
+        List {
+            ForEach(ToolManagementCatalog.sections) { section in
+                Section(section.id.localizedTitle) {
+                    ForEach(ToolManagementCatalog.groups(in: section.id)) { group in
+                        NavigationLink {
+                            ToolBrowserGroup(group: group)
+                        } label: {
+                            let appearance = ToolManagementGroupAppearance.forGroup(group.id)
+                            Label { Text(group.id.localizedTitle) } icon: {
+                                Image(systemName: appearance.symbolName).foregroundStyle(appearance.tint)
+                            }
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
             }
-        }
-        .background {
-            LinearGradient(
-                colors: [
-                    Color(uiColor: .systemGroupedBackground),
-                    Color.accentColor.opacity(0.08),
-                    Color(uiColor: .systemGroupedBackground)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
         }
         .navigationTitle(PalmiL10n.tr("tool.management.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $selectedGroup) { group in
-            ToolManagementGroupScreen(
-                permissionStore: permissionStore,
-                group: group,
-                isExternalReasoningEnabled: $isExternalReasoningEnabled
-            )
-        }
     }
 }
 
-private struct ToolManagementSectionBlock: View {
-    let section: ToolManagementSectionDefinition
-    let groups: [ToolManagementGroupDefinition]
-    @Bindable var permissionStore: ToolPermissionStore
-    @Binding var isExternalReasoningEnabled: Bool
-    let onOpen: (ToolManagementGroupDefinition) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(section.id == .bionic ? PalmiL10n.tr("tool.section.bionic")
-                 : section.id == .imageGeneration ? PalmiL10n.tr("image.generation") : section.id.localizedTitle)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(.primary)
-                .padding(.horizontal, 4)
-
-            LazyVStack(spacing: 12) {
-                ForEach(groups) { group in
-                    let controls = ToolManagementGroupControls(
-                        permissionStore: permissionStore,
-                        groupID: group.id,
-                        isExternalReasoningEnabled: $isExternalReasoningEnabled
-                    )
-                    ToolManagementGroupCard(
-                        group: group,
-                        enabledCount: controls.enabledCount,
-                        totalCount: controls.totalCount,
-                        isOn: controls.isOn,
-                        onOpen: { onOpen(group) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-private struct ToolManagementGroupCard: View {
+private struct ToolBrowserGroup: View {
     let group: ToolManagementGroupDefinition
-    let enabledCount: Int
-    let totalCount: Int
-    @Binding var isOn: Bool
-    let onOpen: () -> Void
-
-    private var appearance: ToolManagementGroupAppearance {
-        .forGroup(group.id)
-    }
 
     var body: some View {
-        HStack(spacing: 14) {
-            Button(action: onOpen) {
-                HStack(spacing: 14) {
-                    iconBadge
-
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(group.id == .bionicPersonas ? PalmiL10n.tr("tool.group.bionicPersonas")
-                             : group.id == .imageGeneration ? PalmiL10n.tr("image.generation") : group.localizedSettingsTitle)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.primary)
-
-                        statusPill
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .contentShape(Rectangle())
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .tint(.green)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 15)
-        .glassEffect(
-            .regular.tint(appearance.tint.opacity(0.06)).interactive(),
-            in: .rect(cornerRadius: 24)
-        )
-    }
-
-    private var iconBadge: some View {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(appearance.tint.opacity(0.14))
-            .frame(width: 54, height: 54)
-            .overlay {
-                Image(systemName: appearance.symbolName)
-                    .font(.system(size: 21, weight: .semibold))
-                    .foregroundStyle(appearance.tint)
-            }
-    }
-
-    private var statusPill: some View {
-        Text(PalmiL10n.tr("tool.enabledCount", enabledCount, totalCount))
-            .font(.caption.weight(.medium))
-            .foregroundStyle(appearance.tint)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(
-                Capsule()
-                    .fill(appearance.tint.opacity(0.12))
-            )
-    }
-}
-
-private struct ToolManagementGroupScreen: View {
-    @Bindable var permissionStore: ToolPermissionStore
-    let group: ToolManagementGroupDefinition
-    @Binding var isExternalReasoningEnabled: Bool
-
-    private var groupFacades: [AgentExternalToolFacade] {
-        ToolManagementCatalog.settingsFacades(in: group.id)
-    }
-
-    private var controls: ToolManagementGroupControls {
-        ToolManagementGroupControls(
-            permissionStore: permissionStore,
-            groupID: group.id,
-            isExternalReasoningEnabled: $isExternalReasoningEnabled
-        )
-    }
-
-    var body: some View {
-        ScrollView {
-            GlassEffectContainer(spacing: 14) {
-                LazyVStack(spacing: 14) {
-                    ToolManagementGroupHeaderCard(
-                        group: group,
-                        enabledCount: controls.enabledCount,
-                        totalCount: controls.totalCount,
-                        isOn: controls.isOn
-                    )
-
-                    if group.id == .conversationCollaboration {
-                        ToolManagementToggleRow(
-                            title: PalmiL10n.tr("tool.phaseThought.title"),
-                            symbolName: "brain",
-                            isOn: $isExternalReasoningEnabled
-                        )
-                    }
-
-                    ForEach(groupFacades) { facade in
-                        ToolManagementFacadeRow(
-                            facade: facade,
-                            isOn: Binding(
-                                get: { permissionStore.isEnabled(facade) },
-                                set: { permissionStore.setEnabled($0, for: facade) }
-                            )
-                        )
+        let actions = ActionCatalog.all.filter { group.actionIDs.contains($0.id) }
+        let facades = AgentExternalToolFacadeCatalog.availableFacades(from: actions)
+        let definitions = LLMToolDefinitionBuilder.makeToolDefinitions(for: actions)
+        let backingIDs = Set(facades.flatMap(\.backingActionIDs))
+        List {
+            ForEach(facades) { facade in
+                if let definition = definitions.first(where: { $0.function.name == facade.modelToolName }) {
+                    NavigationLink(facade.localizedTitle) {
+                        ToolBrowserDetail(title: facade.localizedTitle, function: definition.function,
+                            backing: actions.filter { facade.backingActionIDs.contains($0.id) },
+                            children: facade.name == .browser ? BrowserRuntimeTools.definitions(askUserEnabled: true) : [])
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+            }
+            ForEach(actions.filter { !backingIDs.contains($0.id) }) { action in
+                NavigationLink(action.localizedTitleForUI) {
+                    ToolBrowserDetail(title: action.localizedTitleForUI,
+                                      function: LLMToolDefinitionBuilder.makeToolDefinition(for: action).function)
+                }
+            }
+            if group.id == .conversationCollaboration {
+                Section(PalmiL10n.tr("tool.browse.runtime")) {
+                    ToolFunctionLinks(definitions: AgentInfrastructureToolDefinitionFactory.makeToolDefinitions(
+                        includesTaskTool: true, includesAgentTool: true
+                    ) + [AgentLoop.phaseThoughtToolDefinition(), NextPromptSuggestionService.tool, ToolReviewer.definition])
+                }
+            }
+            if group.id == .bionicPersonas {
+                Section(PalmiL10n.tr("tool.browse.runtime")) {
+                    ToolFunctionLinks(definitions: (try? BionicToolbox.definitions(BionicToolbox.schemas.keys.sorted())) ?? [])
+                }
             }
         }
-        .background {
-            LinearGradient(
-                colors: [
-                    Color(uiColor: .systemGroupedBackground),
-                    ToolManagementGroupAppearance.forGroup(group.id).tint.opacity(0.08)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-        }
-        .navigationTitle(group.localizedSettingsTitle)
+        .navigationTitle(group.id.localizedTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// 阶段思考使用已有布尔配置，分组开关与计数在界面外侧合并。
-@MainActor
-private struct ToolManagementGroupControls {
-    let permissionStore: ToolPermissionStore
-    let groupID: ToolManagementGroupID
-    @Binding var isExternalReasoningEnabled: Bool
-
-    private var includesPhaseThought: Bool { groupID == .conversationCollaboration }
-
-    var enabledCount: Int {
-        permissionStore.enabledCount(in: groupID) + (includesPhaseThought && isExternalReasoningEnabled ? 1 : 0)
-    }
-
-    var totalCount: Int {
-        permissionStore.actionCount(in: groupID) + (includesPhaseThought ? 1 : 0)
-    }
-
-    var isOn: Binding<Bool> {
-        Binding(
-            get: { permissionStore.isEnabled(groupID) && (!includesPhaseThought || isExternalReasoningEnabled) },
-            set: { enabled in
-                permissionStore.setEnabled(enabled, for: groupID)
-                if includesPhaseThought { isExternalReasoningEnabled = enabled }
+private struct ToolFunctionLinks: View {
+    let definitions: [AgentModelToolDefinition]
+    var body: some View {
+        ForEach(definitions, id: \.function.name) { item in
+            NavigationLink(item.function.name) {
+                ToolBrowserDetail(title: item.function.name, function: item.function)
             }
-        )
+        }
     }
 }
 
-private struct ToolManagementToggleRow: View {
+private struct ToolBrowserDetail: View {
     let title: String
-    let symbolName: String
-    @Binding var isOn: Bool
+    let function: AgentModelFunctionDefinition
+    var backing: [ToolAction] = []
+    var children: [AgentModelToolDefinition] = []
+    @State private var showJSON = false
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: symbolName)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-                .frame(width: 24, height: 24)
-
-            Text(title)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle(title, isOn: $isOn)
-                .labelsHidden()
-                .tint(.green)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
-    }
-}
-
-private struct ToolManagementGroupHeaderCard: View {
-    let group: ToolManagementGroupDefinition
-    let enabledCount: Int
-    let totalCount: Int
-    @Binding var isOn: Bool
-
-    private var appearance: ToolManagementGroupAppearance {
-        .forGroup(group.id)
-    }
-
-    var body: some View {
-        HStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(appearance.tint.opacity(0.14))
-                .frame(width: 58, height: 58)
-                .overlay {
-                    Image(systemName: appearance.symbolName)
-                        .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(appearance.tint)
-                }
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text(group.localizedSettingsTitle)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-
-                Text(PalmiL10n.tr("tool.enabledCount", enabledCount, totalCount))
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(appearance.tint)
+        List {
+            if title != function.name {
+                Text(verbatim: function.name).font(.body.monospaced()).textSelection(.enabled)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .tint(.green)
+            if case .object(let schema) = function.parameters,
+               case .object(let fields) = schema["properties"] {
+                Section(PalmiL10n.tr("tool.browse.fields")) {
+                    if fields.isEmpty { Text(PalmiL10n.tr("tool.browse.noFields")).foregroundStyle(.secondary) }
+                    let required = schema["required"]?.strings ?? []
+                    ForEach(fields.keys.sorted(), id: \.self) { name in
+                        if case .object(let field) = fields[name] {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(verbatim: name).font(.subheadline.monospaced().weight(.medium))
+                                    Spacer()
+                                    if required.contains(name) {
+                                        Text(PalmiL10n.tr("tool.browse.required")).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                if case .string(let type) = field["type"] {
+                                    let values = field["enum"]?.strings ?? []
+                                    let range = Self.formattedRange(field)
+                                    Text(verbatim: ([type] + range + values).joined(separator: " · "))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                if case .string(let description) = field["description"] {
+                                    let material = function.name == AgentExternalToolName.tunePalmi.rawValue || function.name == ToolActionID.tunePalmi.rawValue
+                                    Text(verbatim: material ? PalmiL10n.tr("tool.material.field." + name) : description)
+                                        .font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                            .textSelection(.enabled)
+                        }
+                    }
+                }
+            }
+            Section {
+                DisclosureGroup("JSON Schema", isExpanded: $showJSON) {
+                    if showJSON {
+                        Text(verbatim: Self.json(function.parameters))
+                            .font(.caption.monospaced()).textSelection(.enabled)
+                    }
+                }
+            }
+            if !children.isEmpty {
+                Section(PalmiL10n.tr("tool.browse.runtime")) { ToolFunctionLinks(definitions: children) }
+            }
+            if !backing.isEmpty {
+                Section(PalmiL10n.tr("tool.browse.actions")) {
+                    ForEach(backing) { action in
+                        NavigationLink(action.id.rawValue) {
+                            let raw = LLMToolDefinitionBuilder.makeToolDefinition(for: action).function
+                            ToolBrowserDetail(title: action.localizedTitleForUI, function: .init(name: action.id.rawValue,
+                                description: raw.description, parameters: raw.parameters))
+                        }
+                    }
+                }
+            }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 15)
-        .glassEffect(
-            .regular.tint(appearance.tint.opacity(0.06)).interactive(),
-            in: .rect(cornerRadius: 24)
-        )
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private static func formattedRange(_ field: [String: JSONValue]) -> [String] {
+        guard case .number(let lower) = field["minimum"], case .number(let upper) = field["maximum"] else { return [] }
+        return [lower.formatted() + " … " + upper.formatted()]
+    }
+
+    private static func json(_ schema: JSONValue) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return (try? encoder.encode(schema)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
     }
 }
 
-private struct ToolManagementFacadeRow: View {
-    let facade: AgentExternalToolFacade
-    @Binding var isOn: Bool
-
-    var body: some View {
-        HStack(spacing: 14) {
-            settingsIcon
-                .frame(width: 24, height: 24)
-
-            Text(facade.name == .browser ? PalmiL10n.tr("tool.management.browser.beta") : facade.localizedTitle)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .tint(.green)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassEffect(
-            .regular.interactive(),
-            in: .rect(cornerRadius: 22)
-        )
-    }
-
-    @ViewBuilder
-    private var settingsIcon: some View {
-        if facade.name == .python {
-            Image("PythonLogo")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-        } else {
-            Image(systemName: facade.name.settingsSymbolName)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-        }
-    }
-}
-
-private extension ToolManagementGroupDefinition {
-    var localizedSettingsTitle: String {
-        switch id {
-        case .webResearch:
-            PalmiL10n.tr("tool.management.webResearch.beta")
-        case .timeAlarms:
-            ToolActionID.getCurrentDateTime.localizedTitleForUI
-        case .mapsLocation:
-            ToolActionID.requestLocation.localizedTitleForUI
-        default:
-            id.localizedTitle
-        }
-    }
-
-}
-
-private extension AgentExternalToolName {
-    var settingsSymbolName: String {
-        switch self {
-        case .read:
-            "doc.text"
-        case .breakDown:
-            "doc.badge.gearshape"
-        case .edit:
-            "pencil"
-        case .workspace:
-            "folder"
-        case .python:
-            "chevron.left.forwardslash.chevron.right"
-        case .readSkill:
-            "sparkles.rectangle.stack"
-        case .importSkill:
-            "square.and.arrow.down"
-        case .ocr:
-            "text.viewfinder"
-        case .vision:
-            "viewfinder"
-        case .webSearch, .fetch:
-            "globe"
-        case .browser:
-            "safari"
-        case .askUser:
-            "questionmark.bubble"
-        case .systemTime:
-            "clock"
-        case .location:
-            "location"
-        case .createBionicPersona:
-            "person.crop.circle.badge.plus"
-        case .generateImage:
-            "photo.badge.plus"
-        }
+private extension JSONValue {
+    var strings: [String] {
+        guard case .array(let values) = self else { return [] }
+        return values.compactMap { if case .string(let value) = $0 { return value }; return nil }
     }
 }
 

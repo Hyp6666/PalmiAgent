@@ -485,7 +485,7 @@
 "settings.row.skills" = "Skills";
 "settings.row.systemSettings" = "System Settings";
 "settings.row.systemInfo" = "System information";
-"settings.row.toolManagement" = "Tool Management";
+"settings.row.toolManagement" = "Tool Browser";
 "settings.backgroundProcessing.note" = "Starting with the next conversation, tasks may continue for as long as iOS allows after you leave PalmiAgent or lock your device. Generic progress appears on the Lock Screen and Dynamic Island and may use more data and battery. Turning this off immediately ends the system background activity without cancelling the current foreground response.";
 "settings.backgroundProcessing.toggle" = "Continue Processing in Background";
 "settings.section.about" = "About";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Web Research";
 "tool.group.workspaceFiles.subtitle" = "File I/O, directories, management, and Python";
 "tool.group.workspaceFiles.title" = "Workspace Files";
-"tool.management.title" = "Tool management";
+"tool.management.title" = "Tool Browser";
 "tool.presentation.action" = "System action";
 "tool.presentation.data" = "Result";
 "tool.presentation.interactive" = "Waiting";
@@ -2040,6 +2040,10 @@
 "chat.action.edit" = "Edit message";
 "chat.action.resend" = "Resend";
 "chat.action.resendHint" = "Resending replaces this message and the conversation after it.";
+"tool.action.breakDownFile.title" = "Break Down";
+"tool.action.breakDownFile.effect" = "Extracts text, page images and embedded files into the workspace.";
+"tool.action.createBionicPersona.title" = "Create persona";
+"tool.action.createBionicPersona.effect" = "Creates a persona in Bionic mode.";
 "greatPalmi.title" = "The Great Palmi !";
 "greatPalmi.launch" = "Show Palmi at launch";
 "greatPalmi.runtime" = "Show Palmi at the top of conversations";
@@ -2053,7 +2057,14 @@
 "chat.quote.custom" = "Type a reply to this question";
 "ui.scroll.lock" = "Lock scrolling";
 "ui.scroll.unlock" = "Unlock scrolling";
+"tool.action.tunePalmi.title" = "Tune Palmi";
+"tool.action.tunePalmi.effect" = "Update Palmi’s global material";
 "tool.material.invalid" = "Use a supported material field, type and range.";
+"tool.browse.runtime" = "Runtime tools";
+"tool.browse.fields" = "Parameters";
+"tool.browse.noFields" = "No parameters";
+"tool.browse.required" = "Required";
+"tool.browse.actions" = "Underlying actions";
 "tool.material.field.hue" = "Hue angle";
 "tool.material.field.colour" = "Colour saturation";
 "tool.material.field.white" = "White pigment";

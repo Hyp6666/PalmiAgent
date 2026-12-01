@@ -39,6 +39,7 @@ enum ToolSideEffect: String, Codable, Sendable {
     case executesSandboxCode
     case readsPersonalData
     case mutatesPersonalData
+    case updatesAppearance
     case opensSystemUI
     case externalVisibleSystemChange
 
@@ -60,6 +61,7 @@ enum ToolSideEffect: String, Codable, Sendable {
             "读取个人数据"
         case .mutatesPersonalData:
             "改动个人数据"
+        case .updatesAppearance: PalmiL10n.tr("tool.action.tunePalmi.effect")
         case .opensSystemUI:
             "打开系统界面"
         case .externalVisibleSystemChange:
@@ -142,6 +144,10 @@ extension ToolActionID {
         case .breakDownFile:
             return ToolPolicyMetadata(riskLevel: .r2LocalRead, sideEffect: .writesDerivedWorkspaceCache, parallelPolicy: .sequential, confirmationPolicy: .allow, mutatesWorkspace: true, touchesPersonalData: false, isInteractive: false, isCacheable: true, isIdempotent: true)
 
+        case .tunePalmi:
+            return ToolPolicyMetadata(riskLevel: .r3WorkspaceMutationOrSandbox, sideEffect: .updatesAppearance,
+                parallelPolicy: .sequential, confirmationPolicy: .allow, mutatesWorkspace: true,
+                touchesPersonalData: false, isInteractive: false, isCacheable: false, isIdempotent: false)
         case .askUser:
             return ToolPolicyMetadata(riskLevel: .r0TextOnly, sideEffect: .none,
                 parallelPolicy: .sequential, confirmationPolicy: .allow, mutatesWorkspace: false,

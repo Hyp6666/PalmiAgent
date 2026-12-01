@@ -485,7 +485,7 @@
 "settings.row.skills" = "Skills";
 "settings.row.systemSettings" = "Systemeinstellungen";
 "settings.row.systemInfo" = "Systeminformationen";
-"settings.row.toolManagement" = "Werkzeugverwaltung";
+"settings.row.toolManagement" = "Werkzeugübersicht";
 "settings.backgroundProcessing.note" = "Ab der nächsten Unterhaltung können Aufgaben nach dem Verlassen von PalmiAgent oder dem Sperren des Geräts so lange weiterlaufen, wie iOS es erlaubt. Allgemeine Fortschrittsinformationen erscheinen auf dem Sperrbildschirm und in Dynamic Island; dies kann mehr Daten und Akku verbrauchen. Das Ausschalten beendet die Systemhintergrundaktivität sofort, ohne die aktuelle Antwort im Vordergrund abzubrechen.";
 "settings.backgroundProcessing.toggle" = "Verarbeitung im Hintergrund fortsetzen";
 "settings.section.about" = "Über";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Webrecherche";
 "tool.group.workspaceFiles.subtitle" = "Datei-E/A, Verzeichnisse, Verwaltung und Python";
 "tool.group.workspaceFiles.title" = "Arbeitsbereichsdateien";
-"tool.management.title" = "Werkzeugverwaltung";
+"tool.management.title" = "Werkzeugübersicht";
 "tool.presentation.action" = "Systemaktion";
 "tool.presentation.data" = "Ergebnis";
 "tool.presentation.interactive" = "Warten";
@@ -1992,6 +1992,10 @@
 "chat.action.edit" = "Nachricht bearbeiten";
 "chat.action.resend" = "Erneut senden";
 "chat.action.resendHint" = "Beim erneuten Senden werden diese Nachricht und der anschließende Gesprächsverlauf ersetzt.";
+"tool.action.breakDownFile.title" = "Aufteilen";
+"tool.action.breakDownFile.effect" = "Extrahiert Text, Seitenbilder und eingebettete Dateien in den Arbeitsbereich.";
+"tool.action.createBionicPersona.title" = "Persona erstellen";
+"tool.action.createBionicPersona.effect" = "Erstellt eine Persona im Bionikmodus.";
 "greatPalmi.title" = "Der große Palmi!";
 "greatPalmi.launch" = "Palmi beim Start anzeigen";
 "greatPalmi.runtime" = "Palmi oben in Unterhaltungen anzeigen";
@@ -2005,7 +2009,14 @@
 "chat.quote.custom" = "Antwort auf diese Frage eingeben";
 "ui.scroll.lock" = "Scrollen sperren";
 "ui.scroll.unlock" = "Scrollen entsperren";
+"tool.action.tunePalmi.title" = "Palmi anpassen";
+"tool.action.tunePalmi.effect" = "Palmis globales Material aktualisieren";
 "tool.material.invalid" = "Name, Typ oder Wertebereich des Materialparameters ist ungültig.";
+"tool.browse.runtime" = "Laufzeitwerkzeuge";
+"tool.browse.fields" = "Parameter";
+"tool.browse.noFields" = "Keine Parameter";
+"tool.browse.required" = "Erforderlich";
+"tool.browse.actions" = "Zugehörige Aktionen";
 "tool.material.field.hue" = "Farbwinkel";
 "tool.material.field.colour" = "Sättigung";
 "tool.material.field.white" = "Weißanteil";

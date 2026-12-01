@@ -17,11 +17,13 @@ enum AgentExternalToolName: String, CaseIterable, Codable, Hashable, Sendable {
     case location = "get_location"
     case createBionicPersona = "create_bionic_persona"
     case generateImage = "generate_image"
+    case tunePalmi = "tune_palmi"
     case askUser = "ask_user"
 
     var localizedTitle: String {
         switch self {
         case .generateImage: PalmiL10n.tr("image.generate")
+        case .tunePalmi: ToolActionID.tunePalmi.localizedTitleForUI
         case .askUser: PalmiL10n.tr("tool.facade.askUser")
         case .read:
             PalmiL10n.tr("tool.facade.read")
@@ -89,6 +91,7 @@ enum AgentExternalToolFacadeCatalog {
         .init(name: .location, backingActionIDs: [.requestLocation]),
         .init(name: .createBionicPersona, backingActionIDs: [.createBionicPersona]),
         .init(name: .generateImage, backingActionIDs: [.generateImage]),
+        .init(name: .tunePalmi, backingActionIDs: [.tunePalmi]),
         .init(name: .askUser, backingActionIDs: [.askUser])
     ]
 

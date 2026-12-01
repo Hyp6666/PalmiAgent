@@ -95,6 +95,8 @@ enum LLMToolDefinitionBuilder {
             lines = [
                 "[网页] 读取一个或多个已知 URL 的完整可见文字，不自行筛选正文。默认使用 page_text；只有普通读取确实拿不到所需信息、并且已经排除网页本身无效或换过更合适来源后仍失败，才使用高资源消耗的 full_snapshot 网页归档。归档会保存页面及其图片、CSS、脚本、字体等素材，后续由 Agent 自行选择文件读取。"
             ]
+        case .tunePalmi:
+            lines = ["Design Palmi with base_color and accent_color (#RRGGBB), finish and expression. Optional pattern, drift and dots control the texture. The appearance persists across conversations; omitted fields keep their values. reset:true restores the defaults before applying any supplied fields. To see Palmi, pass snapshot:{} (optional x/y/z angles in degrees). Use the returned path with vision to inspect the appearance, or embed it in Markdown."]
         case .askUser:
             lines = [
                 "[交互] 向用户提出简短、有引导性的问题，必须提供 1–4 个具体、互斥的选项，通常 2 个，用户也可以自行输入。只用于执行中必须由用户决定、且答案会改变后续做法的事项，例如选择方案、确认关键约束或补充缺失信息；能从上下文合理确定的不要问。",
@@ -299,6 +301,7 @@ enum LLMToolDefinitionBuilder {
     static func toolParametersSchema(for action: ToolAction) -> JSONValue {
         switch action.id {
         case .browser: return browserSchema
+        case .tunePalmi: return PalmiMaterialStore.schema
         case .askUser: return askUserSchema
         case .generateImage: return imageGenerationSchema
         case .createBionicPersona:

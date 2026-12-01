@@ -34,6 +34,7 @@ enum ToolActionID: String, CaseIterable, Codable, Hashable, Sendable {
     case fetchStaticWebPage
     case browser
     case askUser
+    case tunePalmi
     case fetchWebBatch
     case saveWebPageToWorkspace
     case openInAppBrowser

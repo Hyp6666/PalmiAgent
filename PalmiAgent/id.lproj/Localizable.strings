@@ -485,7 +485,7 @@
 "settings.row.skills" = "Keterampilan";
 "settings.row.systemSettings" = "Pengaturan Sistem";
 "settings.row.systemInfo" = "Informasi sistem";
-"settings.row.toolManagement" = "Pengelolaan Alat";
+"settings.row.toolManagement" = "Katalog alat";
 "settings.backgroundProcessing.note" = "Mulai percakapan berikutnya, tugas dapat berlanjut selama diizinkan iOS setelah Anda meninggalkan PalmiAgent atau mengunci perangkat. Kemajuan umum ditampilkan pada Layar Terkunci dan Dynamic Island serta dapat menggunakan lebih banyak data dan baterai. Menonaktifkan opsi ini langsung mengakhiri aktivitas latar belakang sistem tanpa membatalkan jawaban latar depan saat ini.";
 "settings.backgroundProcessing.toggle" = "Lanjutkan Pemrosesan di Latar Belakang";
 "settings.section.about" = "Tentang";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Riset Web";
 "tool.group.workspaceFiles.subtitle" = "I/O file, direktori, pengelolaan, dan Python";
 "tool.group.workspaceFiles.title" = "File Ruang Kerja";
-"tool.management.title" = "Pengelolaan alat";
+"tool.management.title" = "Katalog alat";
 "tool.presentation.action" = "Tindakan sistem";
 "tool.presentation.data" = "Hasil";
 "tool.presentation.interactive" = "Menunggu";
@@ -1992,6 +1992,10 @@
 "chat.action.edit" = "Edit pesan";
 "chat.action.resend" = "Kirim ulang";
 "chat.action.resendHint" = "Mengirim ulang akan mengganti pesan ini dan percakapan setelahnya.";
+"tool.action.breakDownFile.title" = "Uraikan";
+"tool.action.breakDownFile.effect" = "Mengekstrak teks, gambar halaman, dan berkas tersemat ke ruang kerja.";
+"tool.action.createBionicPersona.title" = "Buat persona";
+"tool.action.createBionicPersona.effect" = "Membuat persona dalam mode bionik.";
 "greatPalmi.title" = "Palmi yang Hebat!";
 "greatPalmi.launch" = "Tampilkan Palmi saat aplikasi dibuka";
 "greatPalmi.runtime" = "Tampilkan Palmi di bagian atas percakapan";
@@ -2005,7 +2009,14 @@
 "chat.quote.custom" = "Ketik balasan untuk pertanyaan ini";
 "ui.scroll.lock" = "Kunci gulir";
 "ui.scroll.unlock" = "Buka kunci gulir";
+"tool.action.tunePalmi.title" = "Atur tampilan Palmi";
+"tool.action.tunePalmi.effect" = "Perbarui material global Palmi";
 "tool.material.invalid" = "Periksa nama, jenis, dan rentang parameter material.";
+"tool.browse.runtime" = "Alat runtime";
+"tool.browse.fields" = "Parameter";
+"tool.browse.noFields" = "Tanpa parameter";
+"tool.browse.required" = "Wajib";
+"tool.browse.actions" = "Tindakan dasar";
 "tool.material.field.hue" = "Sudut rona";
 "tool.material.field.colour" = "Saturasi warna";
 "tool.material.field.white" = "Pigmen putih";

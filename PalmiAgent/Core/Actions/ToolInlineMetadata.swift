@@ -111,7 +111,7 @@ enum ToolCallInlineMetadataBuilder {
                 targets: Array(targets.prefix(1)),
                 trailingCount: max(0, targets.count - 1)
             )
-        case .systemTime, .location, .generateImage:
+        case .systemTime, .location, .generateImage, .tunePalmi:
             return nil
         case .createBionicPersona:
             return textMetadata(arguments.string("nickname"))

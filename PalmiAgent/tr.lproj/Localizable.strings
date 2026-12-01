@@ -485,7 +485,7 @@
 "settings.row.skills" = "Beceriler";
 "settings.row.systemSettings" = "Sistem Ayarları";
 "settings.row.systemInfo" = "Sistem bilgileri";
-"settings.row.toolManagement" = "Araç Yönetimi";
+"settings.row.toolManagement" = "Araç kataloğu";
 "settings.backgroundProcessing.note" = "Bir sonraki sohbetten itibaren görevler, PalmiAgent'tan çıktıktan veya cihazınızı kilitledikten sonra iOS'un izin verdiği süre boyunca devam edebilir. Genel ilerleme Kilit Ekranı ve Dynamic Island'da görünür; daha fazla veri ve pil tüketilebilir. Bu seçeneği kapatmak, ön plandaki geçerli yanıtı iptal etmeden sistemin arka plan etkinliğini hemen sonlandırır.";
 "settings.backgroundProcessing.toggle" = "Arka Planda İşlemeye Devam Et";
 "settings.section.about" = "Hakkında";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Web Araştırması";
 "tool.group.workspaceFiles.subtitle" = "Dosya G/Ç, dizinler, yönetim ve Python";
 "tool.group.workspaceFiles.title" = "Çalışma Alanı Dosyaları";
-"tool.management.title" = "Araç yönetimi";
+"tool.management.title" = "Araç kataloğu";
 "tool.presentation.action" = "Sistem eylemi";
 "tool.presentation.data" = "Sonuç";
 "tool.presentation.interactive" = "Bekleniyor";
@@ -1992,6 +1992,10 @@
 "chat.action.edit" = "Mesajı düzenle";
 "chat.action.resend" = "Yeniden gönder";
 "chat.action.resendHint" = "Yeniden gönderdiğinizde bu mesaj ve sonraki konuşma değiştirilir.";
+"tool.action.breakDownFile.title" = "Alt Görevlere Ayır";
+"tool.action.breakDownFile.effect" = "Metni, sayfa görsellerini ve gömülü dosyaları çalışma alanına çıkarır.";
+"tool.action.createBionicPersona.title" = "Kişilik oluştur";
+"tool.action.createBionicPersona.effect" = "Biyonik modda bir kişilik oluşturur.";
 "greatPalmi.title" = "Büyük Palmi!";
 "greatPalmi.launch" = "Başlangıçta Palmi’yi göster";
 "greatPalmi.runtime" = "Palmi’yi sohbetlerin üst kısmında göster";
@@ -2005,7 +2009,14 @@
 "chat.quote.custom" = "Bu soruya yanıt yaz";
 "ui.scroll.lock" = "Kaydırmayı kilitle";
 "ui.scroll.unlock" = "Kaydırma kilidini aç";
+"tool.action.tunePalmi.title" = "Palmi görünümünü ayarla";
+"tool.action.tunePalmi.effect" = "Palmi’nin genel malzemesini güncelle";
 "tool.material.invalid" = "Malzeme parametresinin adını, türünü ve aralığını kontrol edin.";
+"tool.browse.runtime" = "Çalışma zamanı araçları";
+"tool.browse.fields" = "Parametreler";
+"tool.browse.noFields" = "Parametre yok";
+"tool.browse.required" = "Zorunlu";
+"tool.browse.actions" = "Temel işlemler";
 "tool.material.field.hue" = "Renk açısı";
 "tool.material.field.colour" = "Doygunluk";
 "tool.material.field.white" = "Beyaz pigment";

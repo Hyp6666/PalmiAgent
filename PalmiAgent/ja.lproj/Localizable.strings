@@ -485,7 +485,7 @@
 "settings.row.skills" = "スキル";
 "settings.row.systemSettings" = "システム設定";
 "settings.row.systemInfo" = "システム情報";
-"settings.row.toolManagement" = "ツール管理";
+"settings.row.toolManagement" = "ツール一覧";
 "settings.backgroundProcessing.note" = "有効にすると、次の会話から、PalmiAgent を離れたり画面をロックした後も、iOS が許可する時間内で処理を継続できます。ロック画面と Dynamic Island に汎用の進捗が表示され、通信量や電池消費が増える場合があります。無効にするとシステムのバックグラウンド表示は直ちに終了しますが、現在のフォアグラウンド応答はキャンセルされません。";
 "settings.backgroundProcessing.toggle" = "バックグラウンドで処理を続ける";
 "settings.section.about" = "情報";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Web リサーチ";
 "tool.group.workspaceFiles.subtitle" = "ファイル読み書き、ディレクトリ、管理、Python";
 "tool.group.workspaceFiles.title" = "ワークスペースファイル";
-"tool.management.title" = "ツール管理";
+"tool.management.title" = "ツール一覧";
 "tool.presentation.action" = "システム操作";
 "tool.presentation.data" = "結果";
 "tool.presentation.interactive" = "待機中";
@@ -2040,6 +2040,10 @@
 "chat.action.edit" = "メッセージを編集";
 "chat.action.resend" = "再送信";
 "chat.action.resendHint" = "再送信すると、このメッセージとそれ以降の会話が置き換わります。";
+"tool.action.breakDownFile.title" = "ファイルを分解";
+"tool.action.breakDownFile.effect" = "文書のテキスト、ページ画像、埋め込みファイルをワークスペースに抽出します。";
+"tool.action.createBionicPersona.title" = "人格を作成";
+"tool.action.createBionicPersona.effect" = "バイオニックモードに新しい人格を作成します。";
 "greatPalmi.title" = "グレートPalmi！";
 "greatPalmi.launch" = "起動時に Palmi を表示";
 "greatPalmi.runtime" = "会話の上部に Palmi を表示";
@@ -2053,7 +2057,14 @@
 "chat.quote.custom" = "この質問への返信を入力";
 "ui.scroll.lock" = "スクロールをロック";
 "ui.scroll.unlock" = "スクロールのロックを解除";
+"tool.action.tunePalmi.title" = "Palmi の外観を調整";
+"tool.action.tunePalmi.effect" = "Palmi の共通マテリアルを更新";
 "tool.material.invalid" = "パラメータの名前・型・範囲を確認してください。";
+"tool.browse.runtime" = "実行時ツール";
+"tool.browse.fields" = "パラメータ";
+"tool.browse.noFields" = "パラメータなし";
+"tool.browse.required" = "必須";
+"tool.browse.actions" = "内部アクション";
 "tool.material.field.hue" = "色相角";
 "tool.material.field.colour" = "彩度";
 "tool.material.field.white" = "白の強さ";

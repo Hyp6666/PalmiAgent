@@ -485,7 +485,7 @@
 "settings.row.skills" = "Compétences";
 "settings.row.systemSettings" = "Réglages système";
 "settings.row.systemInfo" = "Informations système";
-"settings.row.toolManagement" = "Gestion des outils";
+"settings.row.toolManagement" = "Catalogue des outils";
 "settings.backgroundProcessing.note" = "À partir de la prochaine conversation, les tâches pourront continuer aussi longtemps qu’iOS le permet après avoir quitté PalmiAgent ou verrouillé l’appareil. Une progression générale s’affiche sur l’écran verrouillé et la Dynamic Island, avec une consommation de données et de batterie potentiellement accrue. Désactiver ce réglage met immédiatement fin à l’activité système en arrière-plan sans annuler la réponse actuelle au premier plan.";
 "settings.backgroundProcessing.toggle" = "Continuer le traitement en arrière-plan";
 "settings.section.about" = "À propos";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Recherche sur le web";
 "tool.group.workspaceFiles.subtitle" = "Entrées/sorties de fichiers, dossiers, gestion et Python";
 "tool.group.workspaceFiles.title" = "Fichiers de l’espace de travail";
-"tool.management.title" = "Gestion des outils";
+"tool.management.title" = "Catalogue des outils";
 "tool.presentation.action" = "Action système";
 "tool.presentation.data" = "Résultat";
 "tool.presentation.interactive" = "En attente";
@@ -1992,6 +1992,10 @@
 "chat.action.edit" = "Modifier le message";
 "chat.action.resend" = "Renvoyer";
 "chat.action.resendHint" = "Le renvoi remplace ce message et la suite de la conversation.";
+"tool.action.breakDownFile.title" = "Décomposer";
+"tool.action.breakDownFile.effect" = "Extrait le texte, les images des pages et les fichiers intégrés dans l’espace de travail.";
+"tool.action.createBionicPersona.title" = "Créer une personnalité";
+"tool.action.createBionicPersona.effect" = "Crée un personnage en mode bionique.";
 "greatPalmi.title" = "Le grand Palmi !";
 "greatPalmi.launch" = "Afficher Palmi au démarrage";
 "greatPalmi.runtime" = "Afficher Palmi en haut des conversations";
@@ -2005,7 +2009,14 @@
 "chat.quote.custom" = "Saisir une réponse à cette question";
 "ui.scroll.lock" = "Verrouiller le défilement";
 "ui.scroll.unlock" = "Déverrouiller le défilement";
+"tool.action.tunePalmi.title" = "Régler Palmi";
+"tool.action.tunePalmi.effect" = "Modifier le matériau global de Palmi";
 "tool.material.invalid" = "Vérifiez le nom, le type et la plage du paramètre.";
+"tool.browse.runtime" = "Outils d’exécution";
+"tool.browse.fields" = "Paramètres";
+"tool.browse.noFields" = "Aucun paramètre";
+"tool.browse.required" = "Obligatoire";
+"tool.browse.actions" = "Actions sous-jacentes";
 "tool.material.field.hue" = "Angle de teinte";
 "tool.material.field.colour" = "Saturation";
 "tool.material.field.white" = "Pigment blanc";

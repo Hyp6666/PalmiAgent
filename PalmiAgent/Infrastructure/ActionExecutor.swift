@@ -509,6 +509,29 @@ final class ActionExecutor {
                     ]
                 )
 
+            case .tunePalmi:
+                let store = PalmiMaterialStore.shared
+                if let angles = try store.snapshotAngles(arguments) {
+                    let selection = try workspaceManager.currentSelection()
+                    let baseline = store.material
+                    let material = try store.proposedMaterial(arguments)
+                    let png = try await PalmiLaunchRenderer.snapshot(angles: angles, material: .init(material))
+                    try Task.checkCancellation()
+                    let tuning = arguments.keys.count > 1
+                    guard !tuning || baseline == store.material else {
+                        throw AppError.invalidState(PalmiL10n.tr("tool.material.conflict"))
+                    }
+                    let path = "generated/palmi/" + (executionID ?? UUID()).uuidString.lowercased() + ".png"
+                    _ = try workspaceManager.withSelection(selection) { try workspaceManager.writeData(png, to: path) }
+                    if tuning { _ = try store.apply(arguments) }
+                    let output: BionicObject = ["path": .string(path), "mime_type": .string("image/png"),
+                                                "width": .count(768), "height": .count(768)]
+                    return success(action, path, details: try BionicCodec.string(output),
+                                   inlineMetadata: ToolCallInlineMetadataBuilder.workspaceMetadata(path: path))
+                }
+                let values = try store.apply(arguments)
+                return success(action, action.localizedEffectForUI, details: values)
+
             case .askUser:
                 let question = try arguments.requiredString("question")
                 let options = (arguments.stringArray("options") ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }

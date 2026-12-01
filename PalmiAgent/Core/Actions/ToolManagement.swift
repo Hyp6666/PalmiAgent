@@ -163,7 +163,7 @@ enum ToolManagementCatalog {
             sectionID: .nonApp,
             title: PalmiL10n.tr("tool.group.conversationCollaboration.title"),
             subtitle: PalmiL10n.tr("tool.group.conversationCollaboration.subtitle"),
-            actionIDs: [.askUser]
+            actionIDs: [.askUser, .tunePalmi]
         ),
         .init(
             id: .webResearch,
@@ -216,7 +216,7 @@ enum ToolManagementCatalog {
         case .multimodal:
             names = [.ocr, .vision]
         case .conversationCollaboration:
-            names = [.askUser]
+            names = [.askUser, .tunePalmi]
         case .webResearch:
             names = [.webSearch, .fetch, .browser]
         case .bionicPersonas:

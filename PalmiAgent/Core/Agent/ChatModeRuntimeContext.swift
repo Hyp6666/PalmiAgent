@@ -13,6 +13,7 @@ struct ChatModeToolFilter {
         case .chat:
             var allowed: Set<ToolActionID> = [
                 .getCurrentDateTime,
+                .tunePalmi,
                 .requestLocation,
                 .scanImageWithMultimodalModel,
                 .recognizeImageText

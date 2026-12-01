@@ -91,6 +91,9 @@ enum ToolReviewOutcome: Equatable {
 @MainActor
 final class ToolReviewer {
     static let toolName = "submit_tool_review"
+    static var definition: AgentModelToolDefinition {
+        .init(function: .init(name: toolName, description: "提交当前冻结动作的唯一审核决定。", parameters: schema))
+    }
     static let inputBudgetTokens = 32_000
     static let timeoutSeconds: UInt64 = 90
 
@@ -184,9 +187,7 @@ final class ToolReviewer {
 
         let capabilities = (try? await runtime.capabilities(for: selection)) ?? .basicText
         let usesFunction = capabilities.supportsToolCalls
-        let tools = usesFunction ? [AgentModelToolDefinition(function: AgentModelFunctionDefinition(
-            name: Self.toolName, description: "提交当前冻结动作的唯一审核决定。", parameters: Self.schema
-        ))] : []
+        let tools = usesFunction ? [Self.definition] : []
         let intent: AgentModelToolIntent = usesFunction ? (capabilities.supportsRequiredToolChoice ? .required : .auto) : .none
         let channelRule = usesFunction
             ? "只调用一次 submit_tool_review 返回决定，不输出其他工具调用。"

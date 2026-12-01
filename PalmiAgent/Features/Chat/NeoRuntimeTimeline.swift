@@ -63,6 +63,7 @@ struct NeoRuntimeStep: Identifiable {
             case .vision: return "viewfinder"
             case .webSearch, .fetch: return "globe"
             case .browser: return "safari"
+            case .tunePalmi: return "slider.horizontal.3"
             case .askUser: return "questionmark.bubble"
             case .systemTime: return "clock"
             case .location: return "location"

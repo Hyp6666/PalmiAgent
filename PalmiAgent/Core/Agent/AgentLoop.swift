@@ -453,7 +453,7 @@ final class AgentLoop {
         }
         let phaseThoughtEnabled = surface == .chat ? false : isExternalReasoningEnabled
         var tools = LLMToolDefinitionBuilder.makeToolDefinitions(for: actions)
-        if phaseThoughtEnabled { tools.append(phaseThoughtToolDefinition()) }
+        if phaseThoughtEnabled { tools.append(Self.phaseThoughtToolDefinition()) }
         tools.append(contentsOf: AgentInfrastructureToolDefinitionFactory.makeToolDefinitions(
             includesTaskTool: surface == .professional,
             includesAgentTool: surface == .professional && subagentRuntimeBridge != nil
@@ -741,7 +741,7 @@ final class AgentLoop {
                 _ = consumePendingInterruptions()
                 var toolDefinitions = actionToolDefinitions
                 if phaseThoughtEnabled {
-                    toolDefinitions.append(phaseThoughtToolDefinition())
+                    toolDefinitions.append(Self.phaseThoughtToolDefinition())
                 }
                 toolDefinitions.append(contentsOf: AgentInfrastructureToolDefinitionFactory.makeToolDefinitions(
                     includesTaskTool: exposesTaskStateTool,
@@ -1560,7 +1560,7 @@ final class AgentLoop {
                     let activeSkills = skillRegistry.enabledSkills(for: activeProjectID)
                     var summaryToolDefinitions = actionToolDefinitions
                     if phaseThoughtEnabled {
-                        summaryToolDefinitions.append(phaseThoughtToolDefinition())
+                        summaryToolDefinitions.append(Self.phaseThoughtToolDefinition())
                     }
                     summaryToolDefinitions.append(contentsOf: AgentInfrastructureToolDefinitionFactory.makeToolDefinitions(
                         includesTaskTool: exposesTaskStateTool,
@@ -2524,7 +2524,7 @@ final class AgentLoop {
     ) -> (tokens: Int, count: Int) {
         var toolDefinitions = LLMToolDefinitionBuilder.makeToolDefinitions(for: actions)
         if exposesPhaseThought {
-            toolDefinitions.append(phaseThoughtToolDefinition())
+            toolDefinitions.append(Self.phaseThoughtToolDefinition())
         }
         toolDefinitions.append(contentsOf: AgentInfrastructureToolDefinitionFactory.makeToolDefinitions(
             includesTaskTool: exposesTaskStateTool,
@@ -2769,7 +2769,7 @@ final class AgentLoop {
         configuration.userDefaults.object(forKey: Self.externalReasoningDefaultsKey) as? Bool ?? true
     }
 
-    private func phaseThoughtToolDefinition() -> AgentModelToolDefinition {
+    static func phaseThoughtToolDefinition() -> AgentModelToolDefinition {
         AgentModelToolDefinition(
             function: AgentModelFunctionDefinition(
                 name: Self.phaseThoughtToolName,

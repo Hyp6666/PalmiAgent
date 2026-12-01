@@ -485,7 +485,7 @@
 "settings.row.skills" = "Färdigheter";
 "settings.row.systemSettings" = "Systeminställningar";
 "settings.row.systemInfo" = "Systeminformation";
-"settings.row.toolManagement" = "Verktygshantering";
+"settings.row.toolManagement" = "Verktygskatalog";
 "settings.backgroundProcessing.note" = "Från och med nästa konversation kan uppgifter fortsätta så länge iOS tillåter när du lämnar PalmiAgent eller låser enheten. Allmänna förloppsuppgifter visas på låsskärmen och i Dynamic Island och kan använda mer data och batteri. Om du stänger av detta avslutas systemets bakgrundsaktivitet direkt utan att avbryta det aktuella svaret i förgrunden.";
 "settings.backgroundProcessing.toggle" = "Fortsätt bearbeta i bakgrunden";
 "settings.section.about" = "Om";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "Webbundersökning";
 "tool.group.workspaceFiles.subtitle" = "Fil-I/O, kataloger, hantering och Python";
 "tool.group.workspaceFiles.title" = "Arbetsytans filer";
-"tool.management.title" = "Verktygshantering";
+"tool.management.title" = "Verktygskatalog";
 "tool.presentation.action" = "Systemåtgärd";
 "tool.presentation.data" = "Resultat";
 "tool.presentation.interactive" = "Väntar";
@@ -1992,6 +1992,10 @@
 "chat.action.edit" = "Redigera meddelande";
 "chat.action.resend" = "Skicka igen";
 "chat.action.resendHint" = "Om du skickar igen ersätts det här meddelandet och den efterföljande konversationen.";
+"tool.action.breakDownFile.title" = "Dela upp";
+"tool.action.breakDownFile.effect" = "Extraherar text, sidbilder och inbäddade filer till arbetsytan.";
+"tool.action.createBionicPersona.title" = "Skapa persona";
+"tool.action.createBionicPersona.effect" = "Skapar en persona i bioniskt läge.";
 "greatPalmi.title" = "Den store Palmi!";
 "greatPalmi.launch" = "Visa Palmi vid start";
 "greatPalmi.runtime" = "Visa Palmi högst upp i konversationer";
@@ -2005,7 +2009,14 @@
 "chat.quote.custom" = "Skriv ett svar på frågan";
 "ui.scroll.lock" = "Lås rullning";
 "ui.scroll.unlock" = "Lås upp rullning";
+"tool.action.tunePalmi.title" = "Anpassa Palmi";
+"tool.action.tunePalmi.effect" = "Uppdatera Palmis globala material";
 "tool.material.invalid" = "Kontrollera materialparameterns namn, typ och intervall.";
+"tool.browse.runtime" = "Körningsverktyg";
+"tool.browse.fields" = "Parametrar";
+"tool.browse.noFields" = "Inga parametrar";
+"tool.browse.required" = "Obligatorisk";
+"tool.browse.actions" = "Underliggande åtgärder";
 "tool.material.field.hue" = "Nyansvinkel";
 "tool.material.field.colour" = "Färgmättnad";
 "tool.material.field.white" = "Vitt pigment";

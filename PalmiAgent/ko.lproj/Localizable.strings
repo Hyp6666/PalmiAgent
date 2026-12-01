@@ -485,7 +485,7 @@
 "settings.row.skills" = "스킬";
 "settings.row.systemSettings" = "시스템 설정";
 "settings.row.systemInfo" = "시스템 정보";
-"settings.row.toolManagement" = "도구 관리";
+"settings.row.toolManagement" = "도구 둘러보기";
 "settings.backgroundProcessing.note" = "활성화하면 다음 대화부터 PalmiAgent를 나가거나 화면을 잠근 뒤에도 iOS가 허용하는 시간 동안 작업을 계속할 수 있습니다. 잠금 화면과 Dynamic Island에 일반 진행 상태가 표시되며 데이터와 배터리를 더 사용할 수 있습니다. 비활성화하면 시스템 백그라운드 상태는 즉시 종료되지만 현재 포그라운드 응답은 취소되지 않습니다.";
 "settings.backgroundProcessing.toggle" = "백그라운드에서 계속 처리";
 "settings.section.about" = "정보";
@@ -688,7 +688,7 @@
 "tool.group.webResearch.title" = "웹 연구";
 "tool.group.workspaceFiles.subtitle" = "파일 읽기/쓰기, 디렉터리, 관리, Python";
 "tool.group.workspaceFiles.title" = "작업 공간 파일";
-"tool.management.title" = "도구 관리";
+"tool.management.title" = "도구 둘러보기";
 "tool.presentation.action" = "시스템 동작";
 "tool.presentation.data" = "결과";
 "tool.presentation.interactive" = "대기 중";
@@ -2040,6 +2040,10 @@
 "chat.action.edit" = "메시지 편집";
 "chat.action.resend" = "다시 보내기";
 "chat.action.resendHint" = "다시 보내면 이 메시지와 이후 대화가 교체됩니다.";
+"tool.action.breakDownFile.title" = "파일 분해";
+"tool.action.breakDownFile.effect" = "문서 텍스트, 페이지 이미지, 포함된 파일을 작업 공간으로 추출합니다.";
+"tool.action.createBionicPersona.title" = "페르소나 만들기";
+"tool.action.createBionicPersona.effect" = "바이오닉 모드에서 페르소나를 만듭니다.";
 "greatPalmi.title" = "위대한 Palmi!";
 "greatPalmi.launch" = "시작할 때 Palmi 표시";
 "greatPalmi.runtime" = "대화 상단에 Palmi 표시";
@@ -2053,7 +2057,14 @@
 "chat.quote.custom" = "이 질문에 직접 답장하기";
 "ui.scroll.lock" = "스크롤 잠금";
 "ui.scroll.unlock" = "스크롤 잠금 해제";
+"tool.action.tunePalmi.title" = "Palmi 외형 조정";
+"tool.action.tunePalmi.effect" = "Palmi 공통 재질 업데이트";
 "tool.material.invalid" = "재질 매개변수의 이름, 형식 및 범위를 확인하세요.";
+"tool.browse.runtime" = "런타임 도구";
+"tool.browse.fields" = "매개변수";
+"tool.browse.noFields" = "매개변수 없음";
+"tool.browse.required" = "필수";
+"tool.browse.actions" = "내부 동작";
 "tool.material.field.hue" = "색상 각도";
 "tool.material.field.colour" = "채도";
 "tool.material.field.white" = "흰색 강도";

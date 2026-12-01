@@ -1333,10 +1333,7 @@ private struct AppSettingsScreen: View {
         case .toolCapabilities:
             ToolCapabilitiesScreen(store: store)
         case .toolManagement:
-            ToolManagementOverviewScreen(
-                permissionStore: store.toolPermissionStore,
-                actions: store.actions
-            )
+            ToolManagementOverviewScreen()
         case .personalization:
             PersonalizationSettingsScreen()
         case .runtime:

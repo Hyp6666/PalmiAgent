@@ -18,12 +18,14 @@ enum ActionCatalog {
         .fetchStaticWebPage,
         .browser,
         .askUser,
+        .tunePalmi,
         .getCurrentDateTime,
         .requestLocation,
         .createBionicPersona
     ]
 
     static let all: [ToolAction] = [
+        .init(id: .tunePalmi, category: .intelligence, title: "调节 Palmi 外观", effect: "更新全局材质", details: "按字段更新或恢复默认外观。", availability: .live),
         .init(id: .askUser, category: .intelligence, title: "询问用户", effect: "弹出问题，让用户选择推荐答案或自行输入",
               details: "用于执行中必须由用户决定、且会改变后续做法的问题。等待用户作答后返回答案；用户关闭弹窗时返回未回答。", availability: .live),
         .init(id: .browser, category: .web, title: "浏览器", effect: "自主完成网页任务并返回结果", details: "根据完整任务选择入口、标签页和操作步骤；遇到偏好选择询问用户，登录、验证和支付字段由用户亲手处理。同一对话保留浏览器续接记录。", availability: .live),
