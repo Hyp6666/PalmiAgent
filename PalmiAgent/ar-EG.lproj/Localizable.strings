@@ -1981,11 +1981,28 @@
 
 "browser.untitled" = "صفحة بلا عنوان";
 
+"chat.action.regenerate" = "إعادة التوليد";
+"chat.action.branch" = "تفريع المحادثة";
+"chat.action.branchTitle" = "فرع من %@";
+"chat.action.copyMarkdown" = "نسخ بصيغة Markdown";
+"chat.action.exportPDF" = "تصدير PDF";
+"chat.action.readAloud" = "قراءة بصوت عالٍ";
+"chat.action.stopReading" = "إيقاف القراءة";
+"chat.action.more" = "إجراءات أخرى";
+"chat.action.edit" = "تعديل الرسالة";
+"chat.action.resend" = "إعادة الإرسال";
+"chat.action.resendHint" = "ستستبدل إعادة الإرسال هذه الرسالة وما يليها من المحادثة.";
 "greatPalmi.title" = "بالمي العظيم!";
 "greatPalmi.launch" = "إظهار بالمي عند بدء التطبيق";
 "greatPalmi.runtime" = "إظهار Palmi في أعلى المحادثات";
 "greatPalmi.tune" = "ضبط المظهر";
 "greatPalmi.reset" = "استعادة الإعدادات الافتراضية";
+"chat.quote.action" = "اقتباس";
+"chat.quote.number" = "اقتباس %d";
+"chat.quote.comment" = "تعليق أو سؤال";
+"chat.quote.question" = "سؤال Palmi";
+"chat.quote.reply" = "ردك";
+"chat.quote.custom" = "اكتب ردًا على هذا السؤال";
 "ui.scroll.lock" = "قفل التمرير";
 "ui.scroll.unlock" = "فتح قفل التمرير";
 "tool.material.invalid" = "تحقّق من اسم المعامل ونوعه ونطاقه.";

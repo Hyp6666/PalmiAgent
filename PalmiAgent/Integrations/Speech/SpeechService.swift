@@ -10,6 +10,7 @@ struct SpeechPermissionSnapshot: Sendable {
 @MainActor
 final class SpeechService {
     private let synthesizer = AVSpeechSynthesizer()
+    var isSpeaking: Bool { synthesizer.isSpeaking }
 
     func requestPermissions() async -> SpeechPermissionSnapshot {
         let speechStatus = await withCheckedContinuation { continuation in

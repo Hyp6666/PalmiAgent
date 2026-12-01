@@ -2029,11 +2029,28 @@
 
 "browser.untitled" = "未命名網頁";
 
+"chat.action.regenerate" = "重新產生";
+"chat.action.branch" = "建立對話分支";
+"chat.action.branchTitle" = "%@ 的分支";
+"chat.action.copyMarkdown" = "複製 Markdown";
+"chat.action.exportPDF" = "匯出 PDF";
+"chat.action.readAloud" = "朗讀";
+"chat.action.stopReading" = "停止朗讀";
+"chat.action.more" = "更多動作";
+"chat.action.edit" = "編輯訊息";
+"chat.action.resend" = "重新傳送";
+"chat.action.resendHint" = "重新傳送後，這則訊息及之後的對話都會被取代。";
 "greatPalmi.title" = "大Palmi！";
 "greatPalmi.launch" = "啟動時顯示 Palmi";
 "greatPalmi.runtime" = "在對話頂部顯示 Palmi";
 "greatPalmi.tune" = "材質調整";
 "greatPalmi.reset" = "回復預設值";
+"chat.quote.action" = "引用";
+"chat.quote.number" = "引用 %d";
+"chat.quote.comment" = "評論或提問";
+"chat.quote.question" = "Palmi 提問";
+"chat.quote.reply" = "使用者回覆";
+"chat.quote.custom" = "用鍵盤回覆這個問題";
 "ui.scroll.lock" = "鎖定捲動";
 "ui.scroll.unlock" = "解除捲動鎖定";
 "tool.material.invalid" = "材質參數名稱、類型或數值超出允許範圍。";

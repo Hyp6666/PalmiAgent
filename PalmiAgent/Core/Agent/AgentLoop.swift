@@ -8,6 +8,13 @@ enum AgentComposerMode: String, Codable, Equatable, Sendable {
     case deepResearch
 }
 
+/// Only changes at visible output boundaries. Streaming token counts and reasoning
+/// deltas must not invalidate the chat layout once per token.
+@Observable @MainActor
+final class AgentRuntimeActivity {
+    fileprivate(set) var isProcessing = false
+}
+
 @MainActor
 final class AgentLoop {
     private static let phaseThoughtToolName = "phase_thought"
@@ -49,7 +56,15 @@ final class AgentLoop {
     private let taskToolExposurePolicy = TaskToolExposurePolicy()
 
     private(set) var session = AgentSession()
-    private(set) var state: AgentState = .idle
+    let runtimeActivity = AgentRuntimeActivity()
+    private(set) var state: AgentState = .idle {
+        didSet {
+            switch state {
+            case .thinking, .executing: runtimeActivity.isProcessing = true
+            case .idle, .summarizing, .completed, .failed: runtimeActivity.isProcessing = false
+            }
+        }
+    }
     private var pendingInterruptions: [PendingUserGuidance] = []
     private let approvalWaiter = AgentApprovalWaiter()
     private var pendingApprovalRequests: [UUID: AgentApprovalRequest] = [:]
@@ -598,6 +613,8 @@ final class AgentLoop {
         modelOverrides: AgentModelBindings = .unconfigured,
         runLimits: AgentRunLimits? = nil
     ) async throws -> AgentTurnResult {
+        runtimeActivity.isProcessing = true
+        defer { runtimeActivity.isProcessing = false }
         if currentSurface() == .chat {
             return try await runChatConversationTurn(userInput: userInput, providerID: providerID,
                 actions: actions, imagePaths: imagePaths, modelOverrides: modelOverrides, runLimits: runLimits)
@@ -1958,6 +1975,10 @@ final class AgentLoop {
     }
 
     private func emit(_ event: AgentEvent) {
+        if runtimeActivity.isProcessing, case .streamingDelta(let text) = event,
+           !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            runtimeActivity.isProcessing = false
+        }
         eventContinuation.yield(event)
     }
 

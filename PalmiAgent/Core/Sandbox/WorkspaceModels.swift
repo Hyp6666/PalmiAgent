@@ -47,6 +47,12 @@ struct WorkspaceThreadRecord: Identifiable, Hashable, Codable, Sendable {
     var modelPlanOverride: ModelPlanSessionOverride?
     var subagentOrigin: WorkspaceSubagentOrigin? = nil
     var subagentStatus: AgentSubagentStatus? = nil
+    var branchOrigin: WorkspaceBranchOrigin? = nil
+}
+
+struct WorkspaceBranchOrigin: Hashable, Codable, Sendable {
+    let selection: WorkspaceSelection
+    let messageID: UUID
 }
 
 struct WorkspaceSubagentOrigin: Hashable, Codable, Sendable {

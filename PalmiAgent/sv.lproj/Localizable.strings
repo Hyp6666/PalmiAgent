@@ -1981,11 +1981,28 @@
 
 "browser.untitled" = "Namnlös sida";
 
+"chat.action.regenerate" = "Generera igen";
+"chat.action.branch" = "Förgrena konversationen";
+"chat.action.branchTitle" = "Förgrening av %@";
+"chat.action.copyMarkdown" = "Kopiera Markdown";
+"chat.action.exportPDF" = "Exportera PDF";
+"chat.action.readAloud" = "Läs upp";
+"chat.action.stopReading" = "Sluta läsa upp";
+"chat.action.more" = "Fler åtgärder";
+"chat.action.edit" = "Redigera meddelande";
+"chat.action.resend" = "Skicka igen";
+"chat.action.resendHint" = "Om du skickar igen ersätts det här meddelandet och den efterföljande konversationen.";
 "greatPalmi.title" = "Den store Palmi!";
 "greatPalmi.launch" = "Visa Palmi vid start";
 "greatPalmi.runtime" = "Visa Palmi högst upp i konversationer";
 "greatPalmi.tune" = "Material";
 "greatPalmi.reset" = "Återställ";
+"chat.quote.action" = "Citera";
+"chat.quote.number" = "Citat %d";
+"chat.quote.comment" = "Kommentar eller fråga";
+"chat.quote.question" = "Palmis fråga";
+"chat.quote.reply" = "Ditt svar";
+"chat.quote.custom" = "Skriv ett svar på frågan";
 "ui.scroll.lock" = "Lås rullning";
 "ui.scroll.unlock" = "Lås upp rullning";
 "tool.material.invalid" = "Kontrollera materialparameterns namn, typ och intervall.";

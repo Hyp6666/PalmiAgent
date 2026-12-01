@@ -1981,11 +1981,28 @@
 
 "browser.untitled" = "Adsız sayfa";
 
+"chat.action.regenerate" = "Yeniden oluştur";
+"chat.action.branch" = "Sohbeti dallandır";
+"chat.action.branchTitle" = "%@ sohbetinin dalı";
+"chat.action.copyMarkdown" = "Markdown olarak kopyala";
+"chat.action.exportPDF" = "PDF olarak dışa aktar";
+"chat.action.readAloud" = "Sesli oku";
+"chat.action.stopReading" = "Okumayı durdur";
+"chat.action.more" = "Diğer işlemler";
+"chat.action.edit" = "Mesajı düzenle";
+"chat.action.resend" = "Yeniden gönder";
+"chat.action.resendHint" = "Yeniden gönderdiğinizde bu mesaj ve sonraki konuşma değiştirilir.";
 "greatPalmi.title" = "Büyük Palmi!";
 "greatPalmi.launch" = "Başlangıçta Palmi’yi göster";
 "greatPalmi.runtime" = "Palmi’yi sohbetlerin üst kısmında göster";
 "greatPalmi.tune" = "Malzeme";
 "greatPalmi.reset" = "Varsayılana dön";
+"chat.quote.action" = "Alıntıla";
+"chat.quote.number" = "Alıntı %d";
+"chat.quote.comment" = "Yorum veya soru";
+"chat.quote.question" = "Palmi’nin sorusu";
+"chat.quote.reply" = "Yanıtınız";
+"chat.quote.custom" = "Bu soruya yanıt yaz";
 "ui.scroll.lock" = "Kaydırmayı kilitle";
 "ui.scroll.unlock" = "Kaydırma kilidini aç";
 "tool.material.invalid" = "Malzeme parametresinin adını, türünü ve aralığını kontrol edin.";

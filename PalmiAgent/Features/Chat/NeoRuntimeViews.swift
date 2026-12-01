@@ -14,10 +14,13 @@ struct NeoRuntimeCard: View {
     let streamingMessageID: UUID?
     let liveReasoningBuffer: (UUID) -> LiveReasoningBuffer?
     let onOpenRelatedThread: (UUID) -> Void
+    let onBranch: (UUID) -> Void
     let selection: WorkspaceSelection?
 
     @State private var presentation: NeoRuntimePresentation?
     @Environment(BrowserOperatorService.self) private var browser: BrowserOperatorService?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isLive: Bool { isCurrentTurn && header.finishedAt == nil }
 
@@ -44,9 +47,12 @@ struct NeoRuntimeCard: View {
         Button {
             presentation = .init(id: headerID)
         } label: {
-            HStack(spacing: 10) {
-                NeoPalmiProcessingSprite(isLive: isLive)
-                    .frame(width: 39, height: 39)
+            HStack(spacing: 0) {
+                PalmiActivityDots(isLive: isLive, isUsingTool: steps.last?.kind == .tool && steps.last?.state == .running,
+                                  reduceMotion: reduceMotion)
+                    .frame(width: isLive ? 18 : 0)
+                    .padding(.trailing, isLive ? 10 : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: isLive)
                 HStack(spacing: 5) {
                     NeoRuntimeElapsedText(header: header, isLive: isLive)
                         .fixedSize(horizontal: true, vertical: false)
@@ -57,6 +63,7 @@ struct NeoRuntimeCard: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
+                    .padding(.leading, 10)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
@@ -64,13 +71,16 @@ struct NeoRuntimeCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            Button(PalmiL10n.tr("chat.action.branch"), systemImage: "arrow.triangle.branch") { onBranch(headerID) }
+        }
         .accessibilityIdentifier("neo-runtime-card")
         .accessibilityHint(PalmiL10n.tr("neo.runtime.open"))
         .sheet(item: $presentation) { _ in
             NeoRuntimeTimelineSheet(
                 steps: steps, header: header, isLive: isLive,
                 liveReasoningBuffer: liveReasoningBuffer,
-                onOpenRelatedThread: onOpenRelatedThread
+                onOpenRelatedThread: onOpenRelatedThread, onBranch: onBranch
             )
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(30)
@@ -84,6 +94,7 @@ struct NeoRuntimeTimelineSheet: View {
     let isLive: Bool
     let liveReasoningBuffer: (UUID) -> LiveReasoningBuffer?
     let onOpenRelatedThread: (UUID) -> Void
+    let onBranch: (UUID) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var selectedStep: NeoRuntimeStep?
@@ -108,6 +119,14 @@ struct NeoRuntimeTimelineSheet: View {
                             ForEach(steps) { step in
                                 NeoRuntimeTimelineRow(step: step, isLast: step.id == steps.last?.id) {
                                     selectedStep = step
+                                }
+                                .contextMenu {
+                                    if let message = step.messages.last {
+                                        Button(PalmiL10n.tr("chat.action.branch"), systemImage: "arrow.triangle.branch") {
+                                            dismiss()
+                                            onBranch(message.id)
+                                        }
+                                    }
                                 }
                             }
                         }

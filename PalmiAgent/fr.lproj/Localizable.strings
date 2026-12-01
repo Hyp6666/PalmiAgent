@@ -1981,11 +1981,28 @@
 
 "browser.untitled" = "Page sans titre";
 
+"chat.action.regenerate" = "Régénérer";
+"chat.action.branch" = "Créer une branche";
+"chat.action.branchTitle" = "Branche de %@";
+"chat.action.copyMarkdown" = "Copier le Markdown";
+"chat.action.exportPDF" = "Exporter en PDF";
+"chat.action.readAloud" = "Lire à voix haute";
+"chat.action.stopReading" = "Arrêter la lecture";
+"chat.action.more" = "Autres actions";
+"chat.action.edit" = "Modifier le message";
+"chat.action.resend" = "Renvoyer";
+"chat.action.resendHint" = "Le renvoi remplace ce message et la suite de la conversation.";
 "greatPalmi.title" = "Le grand Palmi !";
 "greatPalmi.launch" = "Afficher Palmi au démarrage";
 "greatPalmi.runtime" = "Afficher Palmi en haut des conversations";
 "greatPalmi.tune" = "Matière";
 "greatPalmi.reset" = "Réinitialiser";
+"chat.quote.action" = "Citer";
+"chat.quote.number" = "Citation %d";
+"chat.quote.comment" = "Commentaire ou question";
+"chat.quote.question" = "Question de Palmi";
+"chat.quote.reply" = "Votre réponse";
+"chat.quote.custom" = "Saisir une réponse à cette question";
 "ui.scroll.lock" = "Verrouiller le défilement";
 "ui.scroll.unlock" = "Déverrouiller le défilement";
 "tool.material.invalid" = "Vérifiez le nom, le type et la plage du paramètre.";

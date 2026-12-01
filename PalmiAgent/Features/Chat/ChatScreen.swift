@@ -12,7 +12,6 @@ private let chatCanvasBottomColor = Color.palmiAdaptive(light: Color(red: 0.965,
 
 // 大框底排控制元素（加号圆、极致药丸、模式芯片圆、上下文轮、发送圆）统一的高度/直径。
 private let composerControlSize: CGFloat = 40
-private let palmiProcessingSpriteDisplaySize: CGFloat = 39
 
 private enum QuickConfigurationSheetCoordinateSpace {
     static let name = "quickConfigurationSheet"
@@ -50,6 +49,12 @@ private struct QuickConfigurationCardStyle: ViewModifier {
                 .background(Color.palmiSurface(), in: shape)
         }
     }
+}
+
+private struct ChatEditRequest: Identifiable {
+    let message: PalmiChatMessage
+    let selection: WorkspaceSelection
+    var id: UUID { message.id }
 }
 
 private struct LinkOpenRequest: Identifiable {
@@ -93,7 +98,13 @@ struct ChatScreen: View {
     @State private var expandedToolMessageIDs: Set<UUID> = []
     @State private var collapsedTurnIDs: Set<UUID> = []
     @State private var pendingAutoCollapseTurnID: UUID?
-    @State private var copiedAnswerMessageIDs: Set<UUID> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var copyFeedback: [UUID: UUID] = [:]
+    @State private var quoteRequest: ChatQuoteRequest?
+    @State private var focusAfterQuote: WorkspaceSelection?
+    @State private var editRequest: ChatEditRequest?
+    @State private var actionError: String?
+    @State private var answerSpeech = SpeechService()
     @State private var isShowingContextInfo = false
     @State private var displayedContextSnapshot: ContextCompositionSnapshot?
     @State private var contextRefreshID = UUID()
@@ -112,6 +123,9 @@ struct ChatScreen: View {
     @State private var messageScrollWorkID = UUID()
     @State private var messageListNearBottom = true
     @State private var screenIsVisible = false
+    @Environment(\.palmiLaunchIsCovering) private var launchIsCovering
+    @State private var palmiWellExpanded = false
+    @AppStorage(GreatPalmiSettingsScreen.runtimeKey) private var showsRuntimePalmi = true
     @State private var messageGeometryReady = false
     @State private var markdownImageRoot: URL?
     @State private var showingMarkdownImage = false
@@ -195,7 +209,7 @@ struct ChatScreen: View {
             && store.pendingApprovalRequest == nil && store.browserPresentation == nil
             && !isShowingQuickConfiguration
             && previewedWorkspaceFile == nil && previewedAttachmentFiles == nil
-            && linkSharePayload == nil && attachmentPresentation == nil
+            && linkSharePayload == nil && quoteRequest == nil && editRequest == nil && attachmentPresentation == nil
             && !isShowingPlusMenu && !isShowingContextInfo && pendingLinkAction == nil
             && !isShowingModeInfo && !showingMarkdownImage && !isShowingReasoningPanel
     }
@@ -597,12 +611,6 @@ struct ChatScreen: View {
         150
     }
 
-    // 底部蒙版向上超出输入区的“渗出量”。给渐变留出在最高一排按钮之上
-    // 由透明过渡到不透明的空间，使可见蒙版边缘略高于按钮顶排（而非压在按钮上）。
-    private var bottomMaskTopBleed: CGFloat {
-        60
-    }
-
     private var floatingBubbleAnimation: Animation {
         // 临界阻尼 spring，避免末尾过冲回弹导致的“末端卡顿”观感。
         .spring(response: 0.30, dampingFraction: 1.0, blendDuration: 0)
@@ -629,23 +637,14 @@ struct ChatScreen: View {
         max(96, composerSectionHeight + 10)
     }
 
-    var body: some View {
+    private var chatCanvas: some View {
         ZStack {
             ChatCanvasBackground()
                 .ignoresSafeArea()
 
             ZStack(alignment: .bottom) {
-                ZStack(alignment: .top) {
-                    messageList
-                    startScreen
-                    if shellChrome == nil {
-                        topChromeVisualMask
-                    }
-                    overlayBackdrop
-                }
-                .animation(.easeOut(duration: 0.25), value: showsStartScreen)
-                bottomChromeVisualMask
-                composerSection
+                runtimeTranscript
+                composerSection.disabled(!store.hasLoadedDisplayedConversation)
             }
         }
         .coordinateSpace(name: "chat-root")
@@ -674,13 +673,20 @@ struct ChatScreen: View {
         .overlay {
             linkActionPopoverAnchor
         }
+    }
+
+    private var loadedChat: some View {
+        chatCanvas
         .onAppear {
             cachedModelSelectionState = computedModelSelectionState
             screenIsVisible = true
             contextRefreshID = UUID()
         }
-        .onDisappear { screenIsVisible = false }
-        .task(id: workspaceStore.selectedSelection) {
+        .onDisappear {
+            screenIsVisible = false
+            _ = answerSpeech.stop(boundary: nil)
+        }
+        .task(id: workspaceStore.selectedSelection.map(ChatUnreadStore.key) ?? "draft-" + (shellMode ?? .professional).rawValue) {
             initialUnreadTarget = nil
             markdownImageRoot = nil
             if let selection = workspaceStore.selectedSelection {
@@ -693,7 +699,7 @@ struct ChatScreen: View {
                 }
                 guard !Task.isCancelled, workspaceStore.selectedSelection == selection else { return }
             }
-            store.loadMessagesForActiveThread()
+            store.loadMessagesForActiveThread(draftMode: shellMode)
             initialUnreadTarget = store.unreadStore.firstUnreadID(in: store.messages, selection: workspaceStore.selectedSelection)
             isMessageAutoFollowEnabled = initialUnreadTarget == nil
         }
@@ -709,7 +715,13 @@ struct ChatScreen: View {
             displayedContextSnapshot = store.contextCompositionSnapshot
             contextSnapshotSelection = selection
         }
-        .onChange(of: workspaceStore.selectedSelection) { _, _ in contextRefreshID = UUID() }
+        .onChange(of: workspaceStore.selectedSelection) {
+            palmiWellExpanded = false
+            contextRefreshID = UUID()
+        }
+        .onChange(of: palmiWellAvailable) {
+            if !palmiWellAvailable { palmiWellExpanded = false }
+        }
         .onChange(of: store.messages.count) { _, _ in contextRefreshID = UUID() }
         .onChange(of: store.isLoading) { _, _ in contextRefreshID = UUID() }
         .onChange(of: store.isCompactingContext) { _, _ in contextRefreshID = UUID() }
@@ -721,6 +733,10 @@ struct ChatScreen: View {
             guard height > 0, abs(composerSectionHeight - height) > 0.5 else { return }
             composerSectionHeight = height
         }
+    }
+
+    var body: some View {
+        loadedChat
         .environment(\.openURL, OpenURLAction { url in
             handleOpenURL(url)
         })
@@ -733,6 +749,32 @@ struct ChatScreen: View {
                 files: presentation.files,
                 initialFileID: presentation.initialFileID
             )
+        }
+        .alert(PalmiL10n.tr("bionic.inspect.failure"), isPresented: Binding(
+            get: { actionError != nil }, set: { if !$0 { actionError = nil } }
+        )) {
+            Button(PalmiL10n.tr("common.ok")) { actionError = nil }
+        } message: { Text(actionError ?? "") }
+        .sheet(item: $quoteRequest, onDismiss: {
+            if let selection = focusAfterQuote, selection == workspaceStore.selectedSelection { isFocused = true }
+            focusAfterQuote = nil
+        }) { request in
+            ChatQuoteSheet(request: request) { quote in
+                guard request.selection == workspaceStore.selectedSelection, store.hasLoadedDisplayedConversation else { return }
+                if let index = store.pendingQuotes.firstIndex(where: { $0.id == quote.id }) {
+                    store.pendingQuotes[index] = quote
+                } else {
+                    store.pendingQuotes.append(quote)
+                }
+                focusAfterQuote = request.selection
+            }
+        }
+        .sheet(item: $editRequest) { request in
+            EditChatMessageSheet(message: request.message) { text in
+                feedback()
+                store.resend(request.message, text: text, in: request.selection)
+                actionError = store.errorMessage
+            }
         }
         .sheet(item: $linkSharePayload) { payload in
             ShareSheet(items: [payload.url])
@@ -850,9 +892,63 @@ struct ChatScreen: View {
         .allowsHitTesting(false)
     }
 
-    private var messageList: some View {
+    private var palmiWellAvailable: Bool {
+        showsRuntimePalmi && shellChrome != nil && !isDraft && store.hasLoadedDisplayedConversation
+            && !store.messages.isEmpty && (shellMode == .chat || shellMode == .professional)
+    }
+
+    private var runtimeTranscript: some View {
+        ZStack(alignment: .top) {
+            messageList(bottomClearance: messageBottomClearance)
+            ZStack { startScreen }
+                .animation(.easeOut(duration: 0.25), value: showsStartScreen)
+            if shellChrome == nil { topChromeVisualMask }
+        }
+        .overlay(alignment: .bottom) {
+            ChatBottomChromeVisualMask()
+                .frame(maxWidth: .infinity)
+                .frame(height: composerSectionHeight + 60)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(.container, edges: .bottom)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .overlay(alignment: .top) {
+            if palmiWellAvailable && palmiWellExpanded {
+                GeometryReader { viewport in
+                    // The toolbar already occupies part of the upper third of the window.
+                    let top = max(0, viewport.frame(in: .global).minY)
+                    let third = (top + viewport.size.height + viewport.safeAreaInsets.bottom) / 3
+                    let height = max(0, min(third - top, viewport.size.height - composerSectionHeight))
+                    ZStack(alignment: .top) {
+                        LinearGradient(stops: [
+                            .init(color: chatCanvasTopColor.opacity(0.96), location: 0),
+                            .init(color: chatCanvasTopColor.opacity(0.86), location: 0.36),
+                            .init(color: chatCanvasTopColor.opacity(0.34), location: 0.73),
+                            .init(color: chatCanvasTopColor.opacity(0), location: 1)
+                        ], startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(.container, edges: .top)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+
+                        if height > 0 {
+                            PalmiRuntimeActions(store: store, runID: store.processingRunID,
+                                                playbackActive: mayMarkVisibleAnswersRead && !launchIsCovering)
+                                .frame(maxWidth: min(420, viewport.size.width), maxHeight: min(236, height))
+                        }
+                    }
+                    .frame(height: height)
+                }
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -10)))
+            }
+        }
+        .overlay { overlayBackdrop }
+    }
+
+    private func messageList(bottomClearance: CGFloat) -> some View {
         let readTargets = ChatUnreadStore.readTargets(in: store.messages)
         let readSelection = workspaceStore.selectedSelection
+        let forkHeaderID = readSelection.flatMap { store.nextPromptSuggestions[$0]?.headerID }
         let allTurns = turns
         let shownTurns = windowedTurns(allTurns)
         return ScrollViewReader { proxy in
@@ -860,39 +956,40 @@ struct ChatScreen: View {
             // safeAreaInsets.top 即为被忽略的状态栏高度，用于下方顶部让位 spacer。
             GeometryReader { geometry in
                 ScrollView(.vertical, showsIndicators: true) {
-                    LazyVStack(alignment: .leading, spacing: 26) {
-                        // 顶部让位：与底部 messageBottomClearance 对称的清空高度。
-                        // 让最早的消息滚到顶时停在顶部 chrome（状态栏 + topChromeReservedHeight）
-                        // 下方，而不是被 3 个按钮 / 顶部蒙版永久遮挡。
-                        // 统一外壳用外层量到的系统导航栏高度。
-                        Color.clear
-                            .frame(height: (shellChrome == nil ? geometry.safeAreaInsets.top : navigationBarHeight)
-                                + topChromeReservedHeight)
-
-                        if allTurns.isEmpty {
-                            emptyState
-                        }
-
-                        if shownTurns.count < allTurns.count, let firstShown = shownTurns.first {
-                            // 只在用户亲手滚到这里时展开，避免首帧布局误触发。
+                    VStack(spacing: 0) {
+                        LazyVStack(alignment: .leading, spacing: 26) {
+                            // 顶部让位：与底部 messageBottomClearance 对称的清空高度。
+                            // 让最早的消息滚到顶时停在顶部 chrome（状态栏 + topChromeReservedHeight）
+                            // 下方，而不是被 3 个按钮 / 顶部蒙版永久遮挡。
+                            // 统一外壳用外层量到的系统导航栏高度。
                             Color.clear
-                                .frame(height: 1)
-                                .task(id: messageScrollIsInteracting) {
-                                    guard messageScrollIsInteracting else { return }
-                                    revealEarlierTurns(keeping: firstShown.id, proxy: proxy)
-                                }
-                        }
+                                .frame(height: (shellChrome == nil ? geometry.safeAreaInsets.top : navigationBarHeight)
+                                    + topChromeReservedHeight)
 
-                        ForEach(shownTurns) { turn in
-                            runtimeTurnView(turn, readTargets: readTargets)
-                                .id(turn.id)
-                        }
+                            if allTurns.isEmpty {
+                                emptyState
+                            }
 
-                        Color.clear
-                            .frame(height: messageBottomClearance)
-                            .id(bottomAnchorID)
+                            if shownTurns.count < allTurns.count, let firstShown = shownTurns.first {
+                                // 只在用户亲手滚到这里时展开，避免首帧布局误触发。
+                                Color.clear
+                                    .frame(height: 1)
+                                    .task(id: messageScrollIsInteracting) {
+                                        guard messageScrollIsInteracting else { return }
+                                        revealEarlierTurns(keeping: firstShown.id, proxy: proxy)
+                                    }
+                            }
+
+                            ForEach(shownTurns) { turn in
+                                runtimeTurnView(turn, readTargets: readTargets)
+                                    .id(turn.id)
+                            }
+                        }
+                        .padding(.horizontal, 18)
+                        Spacer(minLength: 0)
+                        Color.clear.frame(height: bottomClearance).id(bottomAnchorID)
                     }
-                    .padding(.horizontal, 18)
+                    .frame(minHeight: geometry.size.height)
                     .background { PalmiChatScrollTopGuard().frame(width: 0, height: 0) }
                 }
                 .palmiReadConversation(
@@ -908,6 +1005,8 @@ struct ChatScreen: View {
                 // 统一外壳：导航栏下沿始终用柔和渐隐，不随内容多少切成带分隔线的硬边。
                 .scrollEdgeEffectStyle(shellChrome == nil ? nil : .soft, for: .top)
                 .defaultScrollAnchor(.bottom, for: .initialOffset)
+                .defaultScrollAnchor(isMessageAutoFollowEnabled ? .bottom : nil, for: .sizeChanges)
+                .scrollBounceBehavior(.always, axes: .vertical)
                 .onScrollPhaseChange { _, phase in
                     messageScrollIsInteracting = phase == .interacting || phase == .decelerating
                 }
@@ -924,7 +1023,7 @@ struct ChatScreen: View {
                               next.isUserMovingToOlder(comparedWith: old) {
                         if isMessageAutoFollowEnabled { isMessageAutoFollowEnabled = false }
                     }
-                    if isMessageAutoFollowEnabled,
+                    if isMessageAutoFollowEnabled, !next.atBottom,
                        (abs(old.contentHeight - next.contentHeight) > 0.5
                         || abs(old.containerHeight - next.containerHeight) > 0.5) {
                         messageScrollWorkID = UUID()
@@ -970,6 +1069,9 @@ struct ChatScreen: View {
                 }
                 // 关键修复：composer 高度变化（图片预览/附件增删/发送清空/多行输入）后重对齐到底部，
                 // 否则底部留白与实际 composer 高度错位，内容会偶发沉到输入框下面被遮住。
+                .onChange(of: forkHeaderID) { _, headerID in
+                    if headerID != nil { scrollToBottomIfFollowing(proxy) }
+                }
                 .onChange(of: composerSectionHeight) {
                     scrollToBottomIfFollowing(proxy, animated: false)
                 }
@@ -984,7 +1086,7 @@ struct ChatScreen: View {
                                 .background(.regularMaterial, in: Circle())
                         }
                         .padding(.trailing, 14)
-                        .padding(.bottom, messageBottomClearance)
+                        .padding(.bottom, bottomClearance)
                         .accessibilityLabel(PalmiL10n.tr("bionic.latestMessages"))
                     }
                 }
@@ -1011,7 +1113,7 @@ struct ChatScreen: View {
                     isCurrentTurn: store.activeTurnHeaderID == headerMessage.id,
                     streamingMessageID: store.activeStreamingMessageIDValue,
                     liveReasoningBuffer: store.liveReasoningBuffer(for:),
-                    onOpenRelatedThread: openRelatedThread,
+                    onOpenRelatedThread: openRelatedThread, onBranch: openBranch,
                     selection: workspaceStore.selectedSelection
                 )
                 // In-turn user guidance remains visible independently of process details.
@@ -1020,11 +1122,7 @@ struct ChatScreen: View {
                 }
                 if let finalMessage = turn.finalMessage {
                     let answerID = readTargets[finalMessage.id] ?? finalMessage.id
-                    assistantMarkdown(for: finalMessage)
-                        .id("unread-" + answerID.uuidString)
-                    if store.activeStreamingMessageIDValue != finalMessage.id {
-                        finalAnswerCompletionRow(for: turn, finalMessage: finalMessage)
-                    }
+                    finalAnswer(turn, message: finalMessage, answerID: answerID)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1052,7 +1150,7 @@ struct ChatScreen: View {
                     isCurrentTurn: store.activeTurnHeaderID == headerMessage.id,
                     streamingMessageID: store.activeStreamingMessageIDValue,
                     liveReasoningBuffer: store.liveReasoningBuffer(for:),
-                    onOpenRelatedThread: openRelatedThread, selection: workspaceStore.selectedSelection
+                    onOpenRelatedThread: openRelatedThread, onBranch: openBranch, selection: workspaceStore.selectedSelection
                 )
             }
             ForEach(guidance) { message in
@@ -1061,13 +1159,14 @@ struct ChatScreen: View {
             if !answers.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(answers) { message in
-                        assistantMarkdown(for: message)
-                            .id("unread-" + (readTargets[message.id] ?? message.id).uuidString)
+                        if message.id == answers.last?.id {
+                            finalAnswer(turn, message: message, answerID: readTargets[message.id] ?? message.id)
+                        } else {
+                            assistantMarkdown(for: message)
+                                .id("unread-" + (readTargets[message.id] ?? message.id).uuidString)
+                        }
                     }
                 }
-            }
-            if turn.headerMessage?.sessionHeader?.finishedAt != nil, let lastAnswer = answers.last {
-                finalAnswerCompletionRow(for: turn, finalMessage: lastAnswer)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1102,6 +1201,7 @@ struct ChatScreen: View {
             if hidesCompletedChatDetails,
                let sessionHeader = turn.headerMessage?.sessionHeader {
                 CompletedTurnStatusRow(header: sessionHeader)
+                    .contextMenu { if let id = turn.headerMessage?.id { branchButton(id) } }
             } else if let headerMessage = turn.headerMessage,
                       let sessionHeader = headerMessage.sessionHeader {
                 SessionHeaderStrip(
@@ -1114,6 +1214,7 @@ struct ChatScreen: View {
                 ) {
                     toggleTurnCollapse(turn.id)
                 }
+                .contextMenu { branchButton(headerMessage.id) }
             }
 
             // 折叠仅隐藏中间处理步骤（工具调用 / 思考等），
@@ -1138,11 +1239,7 @@ struct ChatScreen: View {
                     turnMessageView(message, readTargets: readTargets)
                 }
                 let answerID = readTargets[finalMessage.id] ?? finalMessage.id
-                assistantMarkdown(for: finalMessage)
-                    .id("unread-" + answerID.uuidString)
-                if store.activeStreamingMessageIDValue != finalMessage.id {
-                    finalAnswerCompletionRow(for: turn, finalMessage: finalMessage)
-                }
+                finalAnswer(turn, message: finalMessage, answerID: answerID)
             }
 
             ForEach(Array(visibleAfterFinalMessages.enumerated()), id: \.element.id) { index, message in
@@ -1181,10 +1278,12 @@ struct ChatScreen: View {
                         onToggle: { toggleToolExpansion(message.id) },
                         onOpenRelatedThread: openRelatedThread
                     )
+                    .contextMenu { branchButton(message.id) }
                 }
             case .contextCompaction:
                 if let notice = message.contextCompaction {
                     ContextCompactionDivider(notice: notice)
+                        .contextMenu { branchButton(message.id) }
                 }
             case .summary, .sessionHeader:
                 EmptyView()
@@ -1246,42 +1345,64 @@ struct ChatScreen: View {
     }
 
     private func userBubble(_ message: PalmiChatMessage) -> some View {
-        HStack {
-            Spacer(minLength: 52)
+        VStack(alignment: .trailing, spacing: 8) {
+            if !message.attachments.isEmpty {
+                ChatAttachmentStack(
+                    attachments: message.attachments,
+                    resolvedURL: { try? workspaceStore.workspaceURL(for: $0.relativePath) },
+                    onTap: { previewSessionAttachment($0) }
+                )
+            }
+            let body = message.quotedInput?.text ?? message.content
+            if !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                SelectablePlainTextView(
+                    text: body, textColor: .white, tintColor: .white, widthBehavior: .fitContent
+                )
+                .environment(\.messageTextActions, { textMenuActions(for: message) })
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(Color.accentColor)
+                )
+                .padding(.leading, 52)
+            }
 
-            VStack(alignment: .trailing, spacing: 8) {
-                if !message.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    SelectablePlainTextView(
-                        text: message.content,
-                        textColor: .white,
-                        tintColor: .white,
-                        widthBehavior: .fitContent
-                    )
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Color.accentColor)
-                    )
-                }
-
-                if !message.attachments.isEmpty {
-                    ChatAttachmentStack(
-                        attachments: message.attachments,
-                        resolvedURL: { try? workspaceStore.workspaceURL(for: $0.relativePath) },
-                        onTap: { previewSessionAttachment($0) }
-                    )
-                    .frame(maxWidth: 360, alignment: .trailing)
+            if let quoted = message.quotedInput {
+                ChatQuoteStrip(quotes: quoted.quotes) { quote, number in
+                    presentQuote(quote, number: number, comment: quoted.comment(for: quote), readOnly: true)
                 }
             }
-            .frame(maxWidth: 460, alignment: .trailing)
-            .accessibilityElement(children: .contain)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityElement(children: .contain)
+        .contextMenu {
+            if let selection = workspaceStore.selectedSelection {
+                Button(PalmiL10n.tr("chat.action.edit"), systemImage: "pencil") {
+                    feedback()
+                    editRequest = ChatEditRequest(message: message, selection: selection)
+                }
+                .disabled(store.isLoading || store.isCompactingContext)
+                branchButton(message.id)
+                Button(PalmiL10n.tr("chat.code.copy"), systemImage: "doc.on.doc") {
+                    feedback()
+                    UIPasteboard.general.string = message.content
+                }
+            }
+        }
+    }
+
+    private func assistantMarkdown(for message: PalmiChatMessage) -> some View {
+        let selection = workspaceStore.selectedSelection
+        return assistantContent(for: message)
+            .environment(\.quoteSelectedText, { excerpt in
+                guard selection == workspaceStore.selectedSelection else { return }
+                presentQuote(PalmiComposerQuote(kind: .excerpt, source: excerpt))
+            })
     }
 
     @ViewBuilder
-    private func assistantMarkdown(for message: PalmiChatMessage) -> some View {
+    private func assistantContent(for message: PalmiChatMessage) -> some View {
         let isStreamingMessage = message.responseSegment?.status == .streaming
             || store.activeStreamingMessageIDValue == message.id
         let capturedSelection = workspaceStore.selectedSelection
@@ -1314,99 +1435,169 @@ struct ChatScreen: View {
         }
     }
 
-    private func finalAnswerCompletionRow(
-        for turn: ChatTurn,
-        finalMessage: PalmiChatMessage
-    ) -> some View {
-        let isCopied = copiedAnswerMessageIDs.contains(finalMessage.id)
-
-        return HStack(spacing: 10) {
-            Button {
-                copyAnswer(turn: turn, finalMessage: finalMessage, fullTurn: false, markdown: false)
-                markAnswerCopied(finalMessage.id)
-            } label: {
-                finalAnswerMenuIcon(systemImage: isCopied ? "checkmark" : "doc.on.doc")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isCopied ? PalmiL10n.tr("chat.answer.copied") : PalmiL10n.tr("chat.answer.copy"))
-            .animation(.easeInOut(duration: 0.16), value: isCopied)
-
-            Button {
-                shareAnswer(turn: turn, finalMessage: finalMessage, fullTurn: true, markdown: true)
-            } label: {
-                finalAnswerMenuIcon(systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(PalmiL10n.tr("chat.answer.share"))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func finalAnswerMenuIcon(systemImage: String) -> some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Color(uiColor: .systemBlue))
-            .frame(width: 32, height: 32)
-            .background(Circle().fill(Color.palmiSurface(0.86)))
-            .glassEffect(.regular.interactive(), in: Circle())
-            .overlay {
-                Circle()
-                    .stroke(Color(uiColor: .systemBlue).opacity(0.18), lineWidth: 1)
-            }
-            .contentShape(Circle())
-    }
-
-    private func copyAnswer(
-        turn: ChatTurn,
-        finalMessage: PalmiChatMessage,
-        fullTurn: Bool,
-        markdown: Bool
-    ) {
-        UIPasteboard.general.string = exportedAnswerText(
-            turn: turn,
-            finalMessage: finalMessage,
-            fullTurn: fullTurn,
-            markdown: markdown
-        )
-    }
-
-    private func markAnswerCopied(_ messageID: UUID) {
-        withAnimation(.easeInOut(duration: 0.16)) {
-            _ = copiedAnswerMessageIDs.insert(messageID)
-        }
-
-        Task {
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            await MainActor.run {
-                withAnimation(.easeInOut(duration: 0.16)) {
-                    _ = copiedAnswerMessageIDs.remove(messageID)
+    private func finalAnswer(_ turn: ChatTurn, message: PalmiChatMessage, answerID: UUID) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            assistantMarkdown(for: message)
+                .id("unread-" + answerID.uuidString)
+            if store.activeStreamingMessageIDValue != message.id,
+               turn.headerMessage == nil || turn.headerMessage?.sessionHeader?.finishedAt != nil {
+                finalAnswerCompletionRow(for: turn, finalMessage: message)
+                if !isFocused, let headerID = turn.headerMessage?.id, let fork = store.replyFork(for: headerID) {
+                    PalmiAnswerForkCard(fork: fork, customReply: {
+                        guard store.replyFork(for: headerID) == fork else { return }
+                        if !store.pendingQuotes.contains(where: { $0.kind == .question && $0.source == fork.question }) {
+                            store.pendingQuotes.removeAll { $0.kind == .question }
+                            store.pendingQuotes.append(PalmiComposerQuote(kind: .question, source: fork.question))
+                        }
+                        isFocused = true
+                    }) { choice in
+                        isFocused = false
+                        isMessageAutoFollowEnabled = true
+                        store.sendSuggestedReply(choice, headerID: headerID)
+                    }
+                    .disabled(store.isLoading || store.isCompactingContext)
+                    .padding(.top, 4)
+                    .transition(.opacity)
                 }
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: isFocused)
     }
 
-    private func shareAnswer(
-        turn: ChatTurn,
-        finalMessage: PalmiChatMessage,
-        fullTurn: Bool,
-        markdown: Bool
-    ) {
-        do {
-            let url = try writeTemporaryAnswerFile(
-                exportedAnswerText(
-                    turn: turn,
-                    finalMessage: finalMessage,
-                    fullTurn: fullTurn,
-                    markdown: markdown
-                ),
-                fullTurn: fullTurn,
-                markdown: markdown,
-                title: answerShareTitle()
-            )
-            linkSharePayload = SharePayload(url: url)
-        } catch {
-            assertionFailure("Failed to prepare answer share file: \(error)")
+    private func presentQuote(_ quote: PalmiComposerQuote, number: Int? = nil, comment: String? = nil, readOnly: Bool = false) {
+        guard let selection = workspaceStore.selectedSelection, store.hasLoadedDisplayedConversation else { return }
+        quoteRequest = ChatQuoteRequest(quote: quote, selection: selection, number: number ?? store.pendingQuotes.count + 1,
+                                        displayedComment: comment ?? quote.comment, readOnly: readOnly || quote.kind == .question)
+    }
+
+    private func feedback() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    private func textMenuActions(for message: PalmiChatMessage) -> [UIMenuElement] {
+        guard let selection = workspaceStore.selectedSelection else { return [] }
+        let branch = UIAction(title: PalmiL10n.tr("chat.action.branch"), image: UIImage(systemName: "arrow.triangle.branch")) { _ in
+            guard workspaceStore.selectedSelection == selection else { return }
+            openBranch(message.id)
         }
+        guard message.role == .user, !store.isLoading, !store.isCompactingContext else { return [branch] }
+        let edit = UIAction(title: PalmiL10n.tr("chat.action.edit"), image: UIImage(systemName: "pencil")) { _ in
+            guard workspaceStore.selectedSelection == selection else { return }
+            feedback()
+            editRequest = ChatEditRequest(message: message, selection: selection)
+        }
+        return [edit, branch]
+    }
+
+    private func branchButton(_ id: UUID) -> some View {
+        Button(PalmiL10n.tr("chat.action.branch"), systemImage: "arrow.triangle.branch") { openBranch(id) }
+    }
+
+    private func openBranch(_ id: UUID) {
+        guard let selection = workspaceStore.selectedSelection else { return }
+        feedback()
+        guard let target = store.branch(through: id, in: selection) else {
+            actionError = store.errorMessage
+            return
+        }
+        navigateToBranch(target)
+    }
+
+    private func navigateToBranch(_ target: WorkspaceSelection) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            if let shellChrome { shellChrome.onOpenRelatedThread(target.threadID) }
+            else { _ = workspaceStore.activateConversation(target) }
+        }
+    }
+
+    private func finalAnswerCompletionRow(for turn: ChatTurn, finalMessage: PalmiChatMessage) -> some View {
+        let copied = copyFeedback[finalMessage.id] != nil
+        let selection = workspaceStore.selectedSelection
+        let user = turn.userMessage ?? store.messages.prefix { $0.id != finalMessage.id }.last(where: \.isLeadingUserMessage)
+        func answer(_ markdown: Bool) -> String {
+            exportedAnswerText(turn: turn, finalMessage: finalMessage, fullTurn: false, markdown: markdown)
+        }
+        func copy(_ markdown: Bool) {
+            feedback()
+            UIPasteboard.general.string = answer(markdown)
+            let token = UUID()
+            copyFeedback[finalMessage.id] = token
+            Task {
+                try? await Task.sleep(for: .milliseconds(1500))
+                if copyFeedback[finalMessage.id] == token { copyFeedback.removeValue(forKey: finalMessage.id) }
+            }
+        }
+
+        return HStack(spacing: 5) {
+            Button { copy(false) } label: {
+                answerIcon(copied ? "checkmark" : "doc.on.doc")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: copied)
+            }
+            .accessibilityLabel(PalmiL10n.tr(copied ? "chat.answer.copied" : "chat.answer.copy"))
+            Button {
+                if let selection, let user {
+                    feedback()
+                    if let target = store.regenerate(user, answerID: finalMessage.id, in: selection) {
+                        navigateToBranch(target)
+                    }
+                    actionError = store.errorMessage
+                }
+            } label: { answerIcon("arrow.clockwise") }
+            .disabled(user == nil || store.isLoading || store.isCompactingContext)
+            .accessibilityLabel(PalmiL10n.tr("chat.action.regenerate"))
+            Button { openBranch(finalMessage.id) } label: { answerIcon("arrow.triangle.branch") }
+                .accessibilityLabel(PalmiL10n.tr("chat.action.branch"))
+            Menu {
+                Button(PalmiL10n.tr("chat.action.copyMarkdown"), systemImage: "doc.on.doc") { copy(true) }
+                Button(PalmiL10n.tr("chat.action.exportPDF"), systemImage: "doc.richtext") {
+                    feedback()
+                    let title = answerShareTitle()
+                    let source = answer(true)
+                    Task {
+                        do {
+                            let bytes = try await OfficePDFService.styledTextPDF(source, title: title, markdown: true)
+                            let url = try temporaryAnswerURL(title: title, extension: "pdf")
+                            try bytes.write(to: url, options: .atomic)
+                            if workspaceStore.selectedSelection == selection { linkSharePayload = SharePayload(url: url) }
+                        } catch { actionError = error.localizedDescription }
+                    }
+                }
+                Button(PalmiL10n.tr("chat.answer.share"), systemImage: "square.and.arrow.up") {
+                    feedback()
+                    do {
+                        let url = try temporaryAnswerURL(title: answerShareTitle(), extension: "md")
+                        let shared = exportedAnswerText(turn: turn, finalMessage: finalMessage, fullTurn: true, markdown: true)
+                        try shared.write(to: url, atomically: true, encoding: .utf8)
+                        linkSharePayload = SharePayload(url: url)
+                    } catch { actionError = error.localizedDescription }
+                }
+                Button(PalmiL10n.tr("chat.action.readAloud"), systemImage: "speaker.wave.2") {
+                    feedback()
+                    let text = answer(false)
+                    answerSpeech.speak(text: text, language: GeneratedTextLanguagePolicy.languageHint(
+                        for: text, fallback: .current), rate: nil, queueBehavior: "replace")
+                }
+                if answerSpeech.isSpeaking {
+                    Button(PalmiL10n.tr("chat.action.stopReading"), systemImage: "speaker.slash") {
+                        feedback()
+                        _ = answerSpeech.stop(boundary: nil)
+                    }
+                }
+            } label: { answerIcon("ellipsis") }
+            .simultaneousGesture(TapGesture().onEnded { feedback() })
+            .accessibilityLabel(PalmiL10n.tr("chat.action.more"))
+        }
+        .buttonStyle(AnswerActionButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func answerIcon(_ systemImage: String) -> some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 15, weight: .regular))
+            .foregroundStyle(Color(uiColor: .secondaryLabel))
+            .frame(width: 34, height: 34)
+            .contentShape(Rectangle())
     }
 
     private func answerShareTitle() -> String {
@@ -1461,25 +1652,11 @@ struct ChatScreen: View {
         return Self.plainText(fromMarkdown: exportSource)
     }
 
-    private func writeTemporaryAnswerFile(
-        _ content: String,
-        fullTurn: Bool,
-        markdown: Bool,
-        title: String? = nil
-    ) throws -> URL {
-        let fileManager = FileManager.default
-        let directory = fileManager.temporaryDirectory
-            .appendingPathComponent("palmi-answer-share", isDirectory: true)
-        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true, attributes: nil)
-
-        let fallbackTitle = fullTurn ? PalmiL10n.tr("chat.share.fullAnswer") : PalmiL10n.tr("chat.share.answer")
-        let fileExtension = markdown ? "md" : "txt"
-        let fileStem = Self.sanitizedShareFileStem(from: title ?? "", fallback: fallbackTitle)
-        let url = directory
-            .appendingPathComponent(fileStem)
-            .appendingPathExtension(fileExtension)
-        try content.write(to: url, atomically: true, encoding: .utf8)
-        return url
+    private func temporaryAnswerURL(title: String, extension fileExtension: String) throws -> URL {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("palmi-answer-share/\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let name = Self.sanitizedShareFileStem(from: title, fallback: PalmiL10n.tr("chat.share.answer"))
+        return directory.appendingPathComponent(name).appendingPathExtension(fileExtension)
     }
 
     private static func sanitizedShareFileStem(from title: String, fallback: String) -> String {
@@ -1608,13 +1785,22 @@ struct ChatScreen: View {
     }
 
     private var composerSection: some View {
-        PalmiComposerSurface(hasAttachments: !store.pendingAttachments.isEmpty,
-                             dismissKeyboard: { isFocused = false }) {
-            composerAttachmentTiles
-        } editor: {
-            ComposerTextEditor(store: store, isFocused: $isFocused)
-        } controls: {
-            composerControlRow
+        VStack(spacing: 0) {
+            PalmiComposerSurface(hasAttachments: !store.pendingAttachments.isEmpty,
+                                 dismissKeyboard: { isFocused = false }) {
+                composerAttachmentTiles
+            } editor: {
+                ComposerTextEditor(store: store, isFocused: $isFocused)
+            } controls: {
+                composerControlRow
+            }
+            if !store.pendingQuotes.isEmpty {
+                ChatQuoteStrip(quotes: store.pendingQuotes, open: { quote, number in
+                    presentQuote(quote, number: number, comment: quote.kind == .question ? store.inputText : quote.comment)
+                },
+                               remove: { id in store.pendingQuotes.removeAll { $0.id == id } })
+                    .padding(.horizontal, 20)
+            }
         }
         .background(
             GeometryReader { proxy in
@@ -1624,20 +1810,6 @@ struct ChatScreen: View {
                 )
             }
         )
-    }
-
-    private var bottomChromeVisualMask: some View {
-        // 高度只用 composerSectionHeight + bleed，不再读 safeAreaInsets.bottom：
-        // 一旦尊重键盘，proxy.safeAreaInsets.bottom 会变成键盘高度，蒙版会过高。
-        // Home 指示条由下方 .ignoresSafeArea(.container) 跨过（只跨容器区、不跨键盘），
-        // 这样键盘抬起时蒙版随 composerSection 一起上浮，而不是钉死在屏幕物理底。
-        ChatBottomChromeVisualMask()
-            .frame(maxWidth: .infinity)
-            .frame(height: composerSectionHeight + bottomMaskTopBleed)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .ignoresSafeArea(.container, edges: .bottom)
-            .allowsHitTesting(false)
-            .zIndex(0.5)
     }
 
     @ViewBuilder
@@ -1853,8 +2025,6 @@ struct ChatScreen: View {
             }
 
             composerModeChip
-
-            ComposerSuggestionButton(store: store, controlSize: composerControlSize)
 
             Spacer(minLength: 8)
 
@@ -2116,12 +2286,10 @@ struct ChatScreen: View {
         }
     }
 
-    // Images use a three-column gallery; document attachments use the shared file cards.
     private var composerAttachmentTiles: some View {
         PalmiAttachmentGallery(
             attachments: store.pendingAttachments.map(\.chatAttachment),
             presentation: .composer,
-            composerIsFocused: isFocused,
             resolvedURL: { try? workspaceStore.workspaceURL(for: $0.relativePath) },
             onTap: { previewSessionAttachment($0) },
             onRemove: { attachment in
@@ -2728,6 +2896,16 @@ struct ChatScreen: View {
                     }
                 }
             } else {
+                if palmiWellAvailable {
+                    ToolbarItem(placement: .principal) {
+                        PalmiWellButton(expanded: palmiWellExpanded) {
+                            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.28)) {
+                                palmiWellExpanded.toggle()
+                            }
+                        }
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
                         dismissTransientUI()
@@ -3104,7 +3282,7 @@ struct ChatScreen: View {
 
     private func presentAttachmentImport(_ presentation: PalmiAttachmentImportPresentation) {
         // 附件要放进会话工作区：草稿先落库，再导入。
-        if isDraft, materializeDraft() == nil { return }
+        if isDraft, store.materializeComposerDraft(using: materializeDraft) == nil { return }
         attachmentPresentation = presentation
     }
 
@@ -3345,6 +3523,18 @@ struct ChatScreen: View {
     }
 
     private func handleOpenURL(_ url: URL) -> OpenURLAction.Result {
+        if url.scheme?.lowercased() == "palmi-quote" {
+            guard store.hasLoadedDisplayedConversation, url.host == "ref",
+                  let id = UUID(uuidString: url.lastPathComponent) else { return .discarded }
+            for message in store.messages.reversed() {
+                guard let input = message.quotedInput,
+                      let index = input.quotes.firstIndex(where: { $0.id == id }) else { continue }
+                let quote = input.quotes[index]
+                presentQuote(quote, number: index + 1, comment: input.comment(for: quote), readOnly: true)
+                return .handled
+            }
+            return .discarded
+        }
         if let relativePath = workspaceRelativePath(from: url) {
             return previewWorkspaceFile(at: relativePath)
         }
@@ -3665,13 +3855,7 @@ struct ChatScreen: View {
     }
 
     private func linkifyBacktickedWorkspacePaths(in text: String) -> String {
-        guard let regex = try? NSRegularExpression(
-            pattern: #"`([^`\n]+?\.(?:md|markdown|txt|json|csv|log|html|py|js|ts|tsx|swift|yaml|yml|doc|docx|ppt|pptx|xls|xlsx|pdf|rtf|png|jpg|jpeg|gif|heic|webp|mp4|mov|m4v|mp3|wav))`"#,
-            options: [.caseInsensitive]
-        ) else {
-            return text
-        }
-
+        let regex = ConversationHistory.backtickedPath
         let nsRange = NSRange(text.startIndex..., in: text)
         let matches = regex.matches(in: text, range: nsRange)
         guard !matches.isEmpty else { return text }
@@ -3695,16 +3879,6 @@ struct ChatScreen: View {
 
 }
 
-// Neo reuses the existing sprite and incremental text renderer without altering them.
-struct NeoPalmiProcessingSprite: View {
-    let isLive: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        PalmiProcessingSpriteView(reduceMotion: !isLive || reduceMotion)
-    }
-}
-
 struct NeoReasoningText: View {
     let messageID: UUID
     let staticText: String
@@ -3723,36 +3897,8 @@ private struct ComposerTextEditor: View {
     @FocusState.Binding var isFocused: Bool
 
     var body: some View {
-        // 有推荐的下一句时，它以灰色占位字出现在输入框里。
         PalmiComposerTextEditor(text: $store.inputText, isFocused: $isFocused,
-                                placeholder: store.nextPromptSuggestion ?? PalmiL10n.tr("chat.input.placeholder"))
-    }
-}
-
-// 输入框下方的「填入」：一键把推荐的下一句放进输入框。只在输入框为空时出现。
-private struct ComposerSuggestionButton: View {
-    @Bindable var store: ChatStore
-    let controlSize: CGFloat
-
-    var body: some View {
-        if store.nextPromptSuggestion != nil,
-           store.inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Button { store.acceptNextPromptSuggestion() } label: {
-                Label(PalmiL10n.tr("chat.suggestion.fill"), systemImage: "text.insert")
-                    .font(.system(size: 14, weight: .semibold))
-                    .labelStyle(.titleAndIcon)
-                    .foregroundStyle(Color.primary.opacity(0.85))
-                    .padding(.horizontal, 12)
-                    .frame(height: controlSize)
-                    .contentShape(Capsule())
-                    .glassEffect(.regular.interactive(), in: .capsule)
-            }
-            .buttonStyle(.plain)
-            .lineLimit(1)
-            .fixedSize()
-            .accessibilityLabel(PalmiL10n.tr("chat.suggestion.fillAccessibility"))
-            .accessibilityIdentifier("chat.suggestion.fill")
-        }
+                                placeholder: PalmiL10n.tr("chat.input.placeholder"))
     }
 }
 
@@ -3788,11 +3934,39 @@ private struct ChatTopChromeVisualMask: View {
     }
 }
 
+private struct PalmiWellButton: View {
+    let expanded: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        let tone = PalmiMaterialStore.shared.material.color(accent: false)
+        let tint = Color(red: Double(tone.x), green: Double(tone.y), blue: Double(tone.z))
+        Button(action: toggle) {
+            ZStack {
+                if expanded {
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 15, weight: .semibold))
+                } else {
+                    Image("GreatPalmiOutline")
+                        .renderingMode(.template)
+                        .resizable().scaledToFit()
+                        .frame(width: 25, height: 25)
+                }
+            }
+            .foregroundStyle(.primary)
+            .frame(width: 44, height: 44)
+            .glassEffect(.regular.tint(tint.opacity(0.14)).interactive(), in: .circle)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(PalmiL10n.tr("greatPalmi.title"))
+        .accessibilityHint(PalmiL10n.tr(expanded ? "browser.live.collapse" : "ui.expand"))
+        .accessibilityIdentifier("chat.palmi.well")
+    }
+}
+
 private struct ChatBottomChromeVisualMask: View {
     var body: some View {
-        // 实色端取画布底端中性灰，与画布同色，拼接零色差。
-        // 实色拐点上移（0.18/0.40）：不透明区扩到约 60%，配合 bottomMaskTopBleed，
-        // 让可见蒙版边缘能高过 composer 最高一排按钮。
         LinearGradient(
             stops: [
                 .init(color: chatCanvasBottomColor.opacity(0), location: 0),
@@ -3922,12 +4096,6 @@ private struct CompletedTurnStatusContent: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            PalmiProcessingSpriteView(reduceMotion: true)
-                .frame(
-                    width: palmiProcessingSpriteDisplaySize,
-                    height: palmiProcessingSpriteDisplaySize
-                )
-
             Text(TurnCompletionStatusFormatter.completionText(for: header))
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
@@ -4075,22 +4243,17 @@ private struct SessionHeaderStrip: View {
 
     @ViewBuilder
     private var statusContent: some View {
-        if isLive {
-            HStack(spacing: 10) {
-                PalmiProcessingSpriteView(reduceMotion: reduceMotion)
-                    .frame(
-                        width: palmiProcessingSpriteDisplaySize,
-                        height: palmiProcessingSpriteDisplaySize
-                    )
-
-                ProcessingPhraseText(
-                    startedAt: header.startedAt,
-                    phraseKind: processingPhraseKind
-                )
+        HStack(spacing: 0) {
+            PalmiActivityDots(isLive: isLive, isUsingTool: processingPhraseKind == .tool, reduceMotion: reduceMotion)
+                .frame(width: isLive ? 18 : 0)
+                .padding(.trailing, isLive ? 8 : 0)
+            if isLive {
+                ProcessingPhraseText(startedAt: header.startedAt, phraseKind: processingPhraseKind)
+            } else {
+                CompletedTurnStatusContent(header: header)
             }
-        } else {
-            CompletedTurnStatusContent(header: header)
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: isLive)
     }
 
     private var compactTokenText: String {
@@ -4275,117 +4438,6 @@ private struct ProcessingElapsedText: View {
         let minutes = totalSeconds / 60
         let seconds = totalSeconds % 60
         return "\(minutes)m \(seconds)s"
-    }
-}
-
-private struct PalmiProcessingSpriteView: UIViewRepresentable {
-    let reduceMotion: Bool
-
-    func makeUIView(context: Context) -> PalmiProcessingSpriteUIView {
-        let view = PalmiProcessingSpriteUIView()
-        view.configure(reduceMotion: reduceMotion)
-        return view
-    }
-
-    func updateUIView(_ uiView: PalmiProcessingSpriteUIView, context: Context) {
-        uiView.configure(reduceMotion: reduceMotion)
-    }
-
-    static func dismantleUIView(_ uiView: PalmiProcessingSpriteUIView, coordinator: ()) {
-        uiView.stopAnimating()
-    }
-}
-
-private final class PalmiProcessingSpriteUIView: UIView {
-    private static let imageName = "PalmiProcessingSprite"
-    private static let spriteImage = UIImage(named: imageName)?.cgImage
-    private static let frameCount = 20
-    private static let animationDuration: CFTimeInterval = 1.3
-    private static let animationKey = "palmi-processing-contents-rect"
-
-    private let spriteLayer = CALayer()
-    private var lastReduceMotion: Bool?
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isUserInteractionEnabled = false
-        isOpaque = false
-        backgroundColor = .clear
-        spriteLayer.contentsGravity = .resizeAspect
-        spriteLayer.magnificationFilter = .linear
-        spriteLayer.minificationFilter = .linear
-        spriteLayer.contentsScale = traitCollection.displayScale
-        layer.addSublayer(spriteLayer)
-        setFirstFrame()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        spriteLayer.frame = bounds
-    }
-
-    func configure(reduceMotion: Bool) {
-        if spriteLayer.contents == nil {
-            spriteLayer.contents = Self.spriteImage
-            setFirstFrame()
-        }
-
-        if lastReduceMotion == reduceMotion {
-            if reduceMotion || spriteLayer.animation(forKey: Self.animationKey) != nil {
-                return
-            }
-        }
-
-        guard spriteLayer.contents != nil else {
-            return
-        }
-
-        lastReduceMotion = reduceMotion
-        if reduceMotion {
-            stopAnimating()
-        } else {
-            startAnimating()
-        }
-    }
-
-    func stopAnimating() {
-        spriteLayer.removeAnimation(forKey: Self.animationKey)
-        setFirstFrame()
-    }
-
-    private func startAnimating() {
-        guard spriteLayer.contents != nil else { return }
-
-        let frameWidth = 1.0 / CGFloat(Self.frameCount)
-        let rects = (0..<Self.frameCount).map { index in
-            NSValue(cgRect: CGRect(
-                x: CGFloat(index) * frameWidth,
-                y: 0,
-                width: frameWidth,
-                height: 1
-            ))
-        }
-
-        let animation = CAKeyframeAnimation(keyPath: "contentsRect")
-        animation.values = rects
-        animation.duration = Self.animationDuration
-        animation.repeatCount = .infinity
-        animation.calculationMode = .discrete
-        animation.isRemovedOnCompletion = false
-        spriteLayer.add(animation, forKey: Self.animationKey)
-    }
-
-    private func setFirstFrame() {
-        spriteLayer.contentsRect = CGRect(
-            x: 0,
-            y: 0,
-            width: 1.0 / CGFloat(Self.frameCount),
-            height: 1
-        )
     }
 }
 
@@ -5972,6 +6024,12 @@ private struct ChatTurn: Identifiable {
                 return
             }
 
+            // Older stores may persist a completed answer as ordinary agent text.
+            if currentFinal == nil, currentHeader == nil || currentHeader?.sessionHeader?.finishedAt != nil,
+               let last = currentMessagesBeforeFinal.last, last.role == .agent, last.kind == .normal {
+                currentFinal = currentMessagesBeforeFinal.removeLast()
+            }
+
             let id = currentHeader?.id
                 ?? currentFinal?.id
                 ?? currentMessagesBeforeFinal.first?.id
@@ -6009,7 +6067,7 @@ private struct ChatTurn: Identifiable {
 
         func appendStandaloneTurn(for message: PalmiChatMessage) {
             switch message.kind {
-            case .summary:
+            case .summary where message.role == .agent, .normal where message.role == .agent:
                 turns.append(
                     ChatTurn(
                         id: message.id,

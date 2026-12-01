@@ -639,23 +639,26 @@ final class WorkspaceManager {
             return []
         }
 
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .creationDateKey]
         let entries = try fileManager.contentsOfDirectory(
             at: directoryURL,
-            includingPropertiesForKeys: [.isDirectoryKey],
+            includingPropertiesForKeys: Array(keys),
             options: [.skipsHiddenFiles]
         )
 
-        return try entries.compactMap { url in
-            let values = try url.resourceValues(forKeys: [.isDirectoryKey])
-            guard values.isDirectory == true else { return nil }
-            return try? readThread(at: url)
+        return try entries.compactMap { url -> (thread: WorkspaceThreadRecord, created: Date)? in
+            let values = try url.resourceValues(forKeys: keys)
+            guard values.isDirectory == true, let thread = try? readThread(at: url) else { return nil }
+            return (thread, values.creationDate ?? thread.createdAt)
         }
         .sorted { lhs, rhs in
-            if lhs.updatedAt != rhs.updatedAt {
-                return lhs.updatedAt > rhs.updatedAt
-            }
-            return lhs.createdAt > rhs.createdAt
+            if lhs.thread.updatedAt != rhs.thread.updatedAt { return lhs.thread.updatedAt > rhs.thread.updatedAt }
+            if lhs.thread.createdAt != rhs.thread.createdAt { return lhs.thread.createdAt > rhs.thread.createdAt }
+            // Existing manifests store whole seconds. Branches or imports can create two in that interval.
+            if lhs.created != rhs.created { return lhs.created > rhs.created }
+            return lhs.thread.id.uuidString < rhs.thread.id.uuidString
         }
+        .map(\.thread)
     }
 
     func createThread(
@@ -871,6 +874,18 @@ final class WorkspaceManager {
         onChatMessagesSaved?(selection, messages)
     }
 
+    func composerDraftURL(for selection: WorkspaceSelection?, mode: String) -> URL {
+        if let selection {
+            return threadDirectoryURL(for: selection.projectID, threadID: selection.threadID)
+                .appendingPathComponent("composer-draft.json")
+        }
+        return storageRoot.appendingPathComponent("composer-draft-" + mode + ".json")
+    }
+
+    func replySuggestionURL(for selection: WorkspaceSelection) -> URL {
+        threadDirectoryURL(for: selection.projectID, threadID: selection.threadID)
+            .appendingPathComponent("reply-suggestion.json")
+    }
     func loadChatMessagesForCurrentThread() throws -> [PalmiChatMessage] {
         let selection = try currentSelection()
         if let cached = conversationCache[selection] { return cached.messages }
@@ -1506,5 +1521,100 @@ extension WorkspaceManager: ModelLibraryThreadSource {
 
     func patchModelPlanOverride(_ override: ModelPlanSessionOverride?, projectID: UUID, threadID: UUID) throws {
         try patchThreadModelPlanOverride(projectID: projectID, threadID: threadID, override: override)
+    }
+}
+
+extension WorkspaceManager {
+    /// Swap a complete thread directory so UI and model history always cross the boundary together.
+    func replaceHistory(_ messages: [PalmiChatMessage], session: AgentSession, in selection: WorkspaceSelection) throws {
+        let directory = threadDirectoryURL(for: selection.projectID, threadID: selection.threadID)
+        let staging = directory.deletingLastPathComponent().appendingPathComponent(".history-\(UUID())")
+        defer { try? fileManager.removeItem(at: staging) }
+        try fileManager.copyItem(at: directory, to: staging)
+        try writeJSON(messages, to: staging.appendingPathComponent("chat-messages.json"))
+        try writeJSON(session, to: staging.appendingPathComponent("agent-session.json"))
+        let ledger = staging.appendingPathComponent("run-ledger.json")
+        if fileManager.fileExists(atPath: ledger.path) { try fileManager.removeItem(at: ledger) }
+        _ = try fileManager.replaceItemAt(directory, withItemAt: staging)
+        invalidateConversation(selection)
+        onChatMessagesSaved?(selection, messages)
+    }
+
+    func branchHistory(_ messages: [PalmiChatMessage], through messageID: UUID, in source: WorkspaceSelection,
+                       configure: (WorkspaceSelection) throws -> Void = { _ in }) throws -> WorkspaceSelection {
+        let prefix = try ConversationHistory.snapshot(messages, through: messageID)
+        let project = try readProject(at: projectDirectoryURL(for: source.projectID))
+        let oldThread = try readThread(at: threadDirectoryURL(for: source.projectID, threadID: source.threadID))
+        let title = PalmiL10n.tr("chat.action.branchTitle", project.surface == .chat ? project.name : oldThread.name)
+        let newProject = project.surface == .chat
+            ? try createProject(named: title, surface: .chat, initialThreadName: nil, activate: false) : nil
+        var createdThread: WorkspaceThreadRecord?
+        var ownedFiles: URL?
+        do {
+            let thread = try createThread(named: title, in: newProject?.id ?? project.id)
+            createdThread = thread
+            let target = WorkspaceSelection(projectID: thread.projectID, threadID: thread.id)
+            let sourceRoot = try ensureProjectWorkspace(for: source.projectID).resolvingSymlinksInPath()
+            let targetRoot = try ensureProjectWorkspace(for: target.projectID)
+            let branchFolder = ".files/branches/\(thread.id.uuidString)"
+            ownedFiles = try withSelection(target) { try resolvePath(branchFolder) }
+            var copies: [String: String] = [:]
+            for attachment in prefix.flatMap(\.attachments) where copies[attachment.relativePath] == nil {
+                let relative = attachment.relativePath
+                let url = sourceRoot.appendingPathComponent(relative).standardizedFileURL.resolvingSymlinksInPath()
+                guard !relative.hasPrefix("/"), !relative.split(separator: "/").contains(".."),
+                      url.pathComponents.starts(with: sourceRoot.pathComponents),
+                      try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true
+                else { throw CocoaError(.fileReadNoPermission) }
+                let newPath = newProject == nil ? "\(branchFolder)/\(attachment.id)/\(url.lastPathComponent)" : relative
+                let destination = try withSelection(target) { try resolvePath(newPath) }
+                try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try fileManager.copyItem(at: url, to: destination)
+                copies[relative] = newPath
+            }
+            // Chat conversations have separate workspace roots. Preserve files displayed
+            // in the copied answers, including generated images and tool output links.
+            if newProject != nil {
+                let linkedFiles = Set(prefix.flatMap { message -> [String] in
+                    let images = PalmiMarkdownImageParser.split(message.content).compactMap { piece -> String? in
+                        guard case .image(let image) = piece, URL(string: image.source)?.scheme == nil else { return nil }
+                        return image.source.removingPercentEncoding ?? image.source
+                    }
+                    let targets = message.toolCall?.inlineMetadata?.targets.filter { $0.kind == .workspacePath } ?? []
+                    return images + targets.map(\.value) + ConversationHistory.linkedPaths(in: message.content)
+                })
+                for path in linkedFiles where copies[path] == nil && !path.isEmpty && !path.hasPrefix("/")
+                    && !path.split(separator: "/").contains("..") {
+                    let file = sourceRoot.appendingPathComponent(path).standardizedFileURL.resolvingSymlinksInPath()
+                    guard file.pathComponents.starts(with: sourceRoot.pathComponents),
+                          (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
+                    let destination = targetRoot.appendingPathComponent(path)
+                    if fileManager.fileExists(atPath: destination.path) { continue }
+                    try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try fileManager.copyItem(at: file, to: destination)
+                }
+            }
+            let history = prefix.map { message in
+                let attachments = message.attachments.map { item in
+                    PalmiChatAttachment(id: item.id, name: item.name, relativePath: copies[item.relativePath] ?? item.relativePath,
+                                        source: item.source)
+                }
+                return message.copyingAttachments(attachments)
+            }
+            var branch = thread
+            branch.modelPlanOverride = oldThread.modelPlanOverride
+            branch.branchOrigin = WorkspaceBranchOrigin(selection: source, messageID: messageID)
+            try writeJSON(branch, to: threadManifestURL(for: target.projectID, threadID: target.threadID))
+            try replaceHistory(history, session: ConversationHistory.session(for: history), in: target)
+            try configure(target)
+            return target
+        } catch {
+            if let newProject { try? deleteProject(projectID: newProject.id) }
+            else if let createdThread {
+                try? deleteThread(projectID: createdThread.projectID, threadID: createdThread.id)
+                if let ownedFiles { try? fileManager.removeItem(at: ownedFiles) }
+            }
+            throw error
+        }
     }
 }

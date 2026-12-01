@@ -1981,11 +1981,28 @@
 
 "browser.untitled" = "Unbenannte Seite";
 
+"chat.action.regenerate" = "Neu generieren";
+"chat.action.branch" = "Unterhaltung verzweigen";
+"chat.action.branchTitle" = "Abzweigung von %@";
+"chat.action.copyMarkdown" = "Markdown kopieren";
+"chat.action.exportPDF" = "PDF exportieren";
+"chat.action.readAloud" = "Vorlesen";
+"chat.action.stopReading" = "Vorlesen beenden";
+"chat.action.more" = "Weitere Aktionen";
+"chat.action.edit" = "Nachricht bearbeiten";
+"chat.action.resend" = "Erneut senden";
+"chat.action.resendHint" = "Beim erneuten Senden werden diese Nachricht und der anschließende Gesprächsverlauf ersetzt.";
 "greatPalmi.title" = "Der große Palmi!";
 "greatPalmi.launch" = "Palmi beim Start anzeigen";
 "greatPalmi.runtime" = "Palmi oben in Unterhaltungen anzeigen";
 "greatPalmi.tune" = "Material";
 "greatPalmi.reset" = "Zurücksetzen";
+"chat.quote.action" = "Zitieren";
+"chat.quote.number" = "Zitat %d";
+"chat.quote.comment" = "Kommentar oder Frage";
+"chat.quote.question" = "Palmis Frage";
+"chat.quote.reply" = "Deine Antwort";
+"chat.quote.custom" = "Antwort auf diese Frage eingeben";
 "ui.scroll.lock" = "Scrollen sperren";
 "ui.scroll.unlock" = "Scrollen entsperren";
 "tool.material.invalid" = "Name, Typ oder Wertebereich des Materialparameters ist ungültig.";

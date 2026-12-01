@@ -32,7 +32,7 @@ final class PalmiAttachmentGalleryTests: XCTestCase {
         ]
         for (name, focused, vertical, limit) in configurations {
             let gallery = PalmiAttachmentGallery(attachments: attachments, presentation: .composer,
-                composerIsFocused: focused, resolvedURL: { root.appendingPathComponent($0.relativePath) }, onTap: { _ in }, onRemove: { _ in })
+                resolvedURL: { root.appendingPathComponent($0.relativePath) }, onTap: { _ in }, onRemove: { _ in })
                 .environment(\.verticalSizeClass, vertical)
                 .environment(\.dynamicTypeSize, name == "landscape" ? .accessibility3 : .large)
                 .preferredColorScheme(name == "focused" ? .dark : .light)
@@ -50,21 +50,21 @@ final class PalmiAttachmentGalleryTests: XCTestCase {
             host.view.layoutIfNeeded()
             let scroll = try XCTUnwrap(findScrollView(in: host.view), name)
             XCTAssertLessThanOrEqual(scroll.bounds.height, limit, name)
-            // Fifteen images occupy five rows; all rows must remain in the scrollable content.
-            XCTAssertGreaterThan(scroll.contentSize.height, 500, name)
-            XCTAssertGreaterThan(scroll.contentSize.height, scroll.bounds.height, name)
-            scroll.setContentOffset(CGPoint(x: 0, y: scroll.contentSize.height - scroll.bounds.height), animated: false)
+            // Attachments share one compact strip and remain reachable horizontally.
+            XCTAssertGreaterThan(scroll.contentSize.width, 500, name)
+            XCTAssertGreaterThan(scroll.contentSize.width, scroll.bounds.width, name)
+            scroll.setContentOffset(CGPoint(x: scroll.contentSize.width - scroll.bounds.width, y: 0), animated: false)
             try await Task.sleep(for: .milliseconds(100))
             host.view.layoutIfNeeded()
-            // Lazy grid measurements can settle after the first scroll; use its final extent.
-            scroll.setContentOffset(CGPoint(x: 0, y: scroll.contentSize.height - scroll.bounds.height), animated: false)
+            // Use the final extent after the scroll view settles.
+            scroll.setContentOffset(CGPoint(x: scroll.contentSize.width - scroll.bounds.width, y: 0), animated: false)
             try await Task.sleep(for: .milliseconds(50))
-            XCTAssertGreaterThan(scroll.contentOffset.y, 200, name)
+            XCTAssertGreaterThan(scroll.contentOffset.x, 200, name)
             let image = UIGraphicsImageRenderer(bounds: host.view.bounds).image { _ in
                 host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true)
             }
             let attachment = XCTAttachment(image: image)
-            attachment.name = "FifteenAttachments-\(name)-lastRow"
+            attachment.name = "FifteenAttachments-\(name)-lastChip"
             attachment.lifetime = .keepAlways
             add(attachment)
         }

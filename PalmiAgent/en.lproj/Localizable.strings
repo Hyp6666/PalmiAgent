@@ -2029,11 +2029,28 @@
 
 "browser.untitled" = "Untitled Page";
 
+"chat.action.regenerate" = "Regenerate";
+"chat.action.branch" = "Branch conversation";
+"chat.action.branchTitle" = "Branch of %@";
+"chat.action.copyMarkdown" = "Copy Markdown";
+"chat.action.exportPDF" = "Export PDF";
+"chat.action.readAloud" = "Read aloud";
+"chat.action.stopReading" = "Stop reading";
+"chat.action.more" = "More actions";
+"chat.action.edit" = "Edit message";
+"chat.action.resend" = "Resend";
+"chat.action.resendHint" = "Resending replaces this message and the conversation after it.";
 "greatPalmi.title" = "The Great Palmi !";
 "greatPalmi.launch" = "Show Palmi at launch";
 "greatPalmi.runtime" = "Show Palmi at the top of conversations";
 "greatPalmi.tune" = "Tune";
 "greatPalmi.reset" = "Restore defaults";
+"chat.quote.action" = "Quote";
+"chat.quote.number" = "Quote %d";
+"chat.quote.comment" = "Comment or question";
+"chat.quote.question" = "Palmi’s question";
+"chat.quote.reply" = "Your reply";
+"chat.quote.custom" = "Type a reply to this question";
 "ui.scroll.lock" = "Lock scrolling";
 "ui.scroll.unlock" = "Unlock scrolling";
 "tool.material.invalid" = "Use a supported material field, type and range.";

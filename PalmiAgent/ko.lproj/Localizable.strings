@@ -2029,11 +2029,28 @@
 
 "browser.untitled" = "제목 없는 페이지";
 
+"chat.action.regenerate" = "다시 생성";
+"chat.action.branch" = "여기서 대화 분기";
+"chat.action.branchTitle" = "%@에서 분기한 대화";
+"chat.action.copyMarkdown" = "마크다운 복사";
+"chat.action.exportPDF" = "PDF 내보내기";
+"chat.action.readAloud" = "소리 내어 읽기";
+"chat.action.stopReading" = "읽기 중지";
+"chat.action.more" = "추가 작업";
+"chat.action.edit" = "메시지 편집";
+"chat.action.resend" = "다시 보내기";
+"chat.action.resendHint" = "다시 보내면 이 메시지와 이후 대화가 교체됩니다.";
 "greatPalmi.title" = "위대한 Palmi!";
 "greatPalmi.launch" = "시작할 때 Palmi 표시";
 "greatPalmi.runtime" = "대화 상단에 Palmi 표시";
 "greatPalmi.tune" = "재질 조정";
 "greatPalmi.reset" = "기본값 복원";
+"chat.quote.action" = "인용";
+"chat.quote.number" = "인용 %d";
+"chat.quote.comment" = "의견 또는 질문";
+"chat.quote.question" = "Palmi의 질문";
+"chat.quote.reply" = "내 답장";
+"chat.quote.custom" = "이 질문에 직접 답장하기";
 "ui.scroll.lock" = "스크롤 잠금";
 "ui.scroll.unlock" = "스크롤 잠금 해제";
 "tool.material.invalid" = "재질 매개변수의 이름, 형식 및 범위를 확인하세요.";

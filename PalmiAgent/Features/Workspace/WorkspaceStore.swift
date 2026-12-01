@@ -143,6 +143,14 @@ final class WorkspaceStore {
         (selectedThreadID == selection.threadID ? selectedThread : nil)
     }
 
+    func registerBranch(_ branch: WorkspaceSelection) throws {
+        let project = try projectForActivation(branch.projectID)
+        if project.surface == .chat, !chatProjects.contains(where: { $0.id == project.id }) {
+            chatProjects.append(project)
+        }
+        try refreshThreads(for: project.id)
+    }
+
     func refreshThreadMetadata(in projectID: UUID) {
         do {
             try refreshThreads(for: projectID)

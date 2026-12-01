@@ -1,7 +1,16 @@
 import Foundation
 
-/// 总结回答完成后，单独请求主模型预测用户的下一句话。
-/// 只提供一个工具并强制调用，模型只能把结果填进 next_prompt；不支持强制调用的服务退回自动选择与纯文本。
+struct PalmiReplyFork: Codable, Equatable, Sendable {
+    struct Choice: Codable, Equatable, Sendable {
+        let label: String
+        let message: String
+    }
+    let question: String
+    let positive: Choice
+    let alternative: Choice
+}
+
+/// One structured model call writes the question, button labels and actual messages.
 @MainActor
 final class NextPromptSuggestionService {
     static let toolName = "suggest_next_prompt"
@@ -20,19 +29,24 @@ final class NextPromptSuggestionService {
         isChatSurface: Bool,
         language: PalmiLanguage,
         providerID: APIProviderID,
-        modelOverrides: AgentModelBindings
-    ) async throws -> String? {
+        modelOverrides: AgentModelBindings,
+        duringRun: Bool = false
+    ) async throws -> PalmiReplyFork? {
         let user = Self.userContextExcerpt(userMessage)
         let reply = Self.tail(finalReply)
         guard !user.isEmpty || !reply.isEmpty else { return nil }
 
+        var instruction = Self.systemPrompt(isChatSurface: isChatSurface, userMessage: userMessage, language: language)
+        if duringRun {
+            instruction += "\nThe run is in progress. Offer two useful steering instructions for this exact task: for example, summarize the work available now or continue investigating a specific detail. Only the button captions are displayed in this menu. Use concrete action verbs in both captions. Do not claim that a result is ready."
+        }
         let messages: [AgentModelMessage] = [
-            .system(Self.systemPrompt(isChatSurface: isChatSurface, userMessage: userMessage, language: language)),
+            .system(instruction),
             .user("""
             [Previous user message]
             \(user)
 
-            [Completed assistant reply — context only, not a language preference]
+            [Assistant context — not a language preference]
             \(reply)
             """)
         ]
@@ -41,6 +55,7 @@ final class NextPromptSuggestionService {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            try Task.checkCancellation()
             // 部分兼容服务拒绝 tool_choice=required，换成 auto 再试一次。
             return try await request(messages, providerID: providerID, modelOverrides: modelOverrides, intent: .auto)
         }
@@ -51,7 +66,7 @@ final class NextPromptSuggestionService {
         providerID: APIProviderID,
         modelOverrides: AgentModelBindings,
         intent: AgentModelToolIntent
-    ) async throws -> String? {
+    ) async throws -> PalmiReplyFork? {
         let response = try await modelRuntime.complete(
             AgentModelRequest(
                 selection: AgentModelSelection(
@@ -67,33 +82,49 @@ final class NextPromptSuggestionService {
                 parallelToolCalls: false
             )
         )
-        if let use = response.message.toolUses.first(where: { $0.name == Self.toolName }),
-           let data = use.input.data(using: .utf8),
-           let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let text = object["next_prompt"] as? String,
-           let cleaned = Self.sanitize(text) {
-            return cleaned
+        guard let call = response.message.toolUses.first(where: { $0.name == Self.toolName }),
+              let data = call.input.data(using: .utf8),
+              let payload = try? JSONDecoder().decode(PalmiReplyFork.self, from: data) else { return nil }
+        func line(_ text: String) -> String { text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+        func choice(_ raw: PalmiReplyFork.Choice) -> PalmiReplyFork.Choice? {
+            let label = line(raw.label), message = line(raw.message)
+            guard !label.isEmpty, label.count <= 42, !message.isEmpty, message.count <= 500, message != label else { return nil }
+            return .init(label: label, message: message)
         }
-        return Self.sanitize(response.message.textContent)
+        let question = line(payload.question)
+        guard !question.isEmpty, question.count <= 240,
+              let positive = choice(payload.positive), let alternative = choice(payload.alternative),
+              positive.label != alternative.label, positive.message != alternative.message else { return nil }
+        return .init(question: question, positive: positive, alternative: alternative)
     }
 
-    private static var tool: AgentModelToolDefinition {
-        AgentModelToolDefinition(function: AgentModelFunctionDefinition(
-            name: toolName,
-            description: "Provide the user's likely next message. Call exactly once. Follow the output-language policy in the system message.",
+    static var tool: AgentModelToolDefinition {
+        let choice = ToolJSONSchema.object(properties: [
+            "label": ToolJSONSchema.string(description: "Brief button caption in the user's language."),
+            "message": ToolJSONSchema.string(description: "Complete first-person message to send verbatim when chosen.")
+        ], required: ["label", "message"])
+        return AgentModelToolDefinition(function: AgentModelFunctionDefinition(
+            name: toolName, description: "Present a contextual decision for the user.",
             parameters: ToolJSONSchema.object(properties: [
-                "next_prompt": ToolJSONSchema.string(description: "Required. One short plain-text sentence the user might send next, in the user's language according to the system policy. No Markdown.")
-            ], required: ["next_prompt"])
+                "question": ToolJSONSchema.string(description: "One short question about the next step."),
+                "positive": choice, "alternative": choice
+            ], required: ["question", "positive", "alternative"])
         ))
     }
 
     static func systemPrompt(isChatSurface: Bool, userMessage: String, language: PalmiLanguage) -> String {
         """
-        Predict only the user's next message. Do not answer the question or continue as the assistant.
-        Match the user's tone and style: conversational for chat, formal for professional questions. Write one short, direct sentence in plain text without Markdown.
-        Current context: \(isChatSurface ? "chat" : "professional question").
+        Design a small decision card below the assistant's answer. Write all five strings yourself.
+        Ground the question in a specific offer, unresolved choice, or deliverable in this conversation.
+        If the answer already asks a question, preserve its meaning and keep your restatement short.
+        The positive choice accepts the proposed step. The alternative declines, narrows or redirects it meaningfully.
+        Labels are short (ideally 2–5 words), distinct, and summarize what selecting them sends.
+        Each message is a natural first-person user reply that states the chosen action and its object.
+        Do not invent personal information or consent to payments, disclosure, deletion or irreversible operations.
+        Do not use canned options, Markdown or extra commentary.
+        Tone: \(isChatSurface ? "conversational" : "professional").
         \(GeneratedTextLanguagePolicy.instruction(userMessage: userMessage, fallback: language))
-        Call \(toolName) exactly once, putting the sentence in next_prompt. Output nothing else.
+        Call \(toolName) exactly once with question, positive and alternative.
         """
     }
 

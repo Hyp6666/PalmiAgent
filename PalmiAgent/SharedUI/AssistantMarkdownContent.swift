@@ -418,11 +418,7 @@ private struct CodeBlockCard: View {
                 .overlay(Color.primary.opacity(0.04))
 
             ScrollView(.horizontal, showsIndicators: true) {
-                CodeSyntaxTextBuilder.text(for: block)
-                    .font(.system(.callout, design: .monospaced))
-                    .lineSpacing(3)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: true, vertical: true)
+                SelectableAttributedTextView(attributedText: CodeSyntaxTextBuilder.text(for: block), widthBehavior: .fitContent)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 13)
             }
@@ -484,59 +480,29 @@ private struct CodeBlockCard: View {
 }
 
 private enum CodeSyntaxTextBuilder {
-    static func text(for block: CodeBlockContent) -> Text {
-        let source = block.code as NSString
-        let tokens = CodeSyntaxHighlighter.tokens(in: block.code, language: block.language)
-        var result = Text(verbatim: "")
-        var cursor = 0
-
-        for token in tokens {
-            if token.range.location > cursor {
-                let plainRange = NSRange(
-                    location: cursor,
-                    length: token.range.location - cursor
-                )
-                result = concatenating(
-                    result,
-                    styledText(source.substring(with: plainRange), color: Color.primary)
-                )
-            }
-
-            result = concatenating(
-                result,
-                styledText(source.substring(with: token.range), color: color(for: token.kind))
-            )
-            cursor = NSMaxRange(token.range)
+    static func text(for block: CodeBlockContent) -> NSAttributedString {
+        let font = UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .callout).pointSize, weight: .regular)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = 3
+        let result = NSMutableAttributedString(string: block.code, attributes: [
+            .font: font, .foregroundColor: UIColor.label, .paragraphStyle: paragraph
+        ])
+        for token in CodeSyntaxHighlighter.tokens(in: block.code, language: block.language) {
+            result.addAttribute(.foregroundColor, value: color(for: token.kind), range: token.range)
         }
-
-        if cursor < source.length {
-            result = concatenating(
-                result,
-                styledText(source.substring(from: cursor), color: Color.primary)
-            )
-        }
-
         return result
     }
 
-    private static func styledText(_ value: String, color: Color) -> Text {
-        Text(verbatim: value).foregroundColor(color)
-    }
-
-    private static func concatenating(_ leading: Text, _ trailing: Text) -> Text {
-        Text("\(leading)\(trailing)")
-    }
-
-    private static func color(for kind: CodeSyntaxToken.Kind) -> Color {
+    private static func color(for kind: CodeSyntaxToken.Kind) -> UIColor {
         switch kind {
         case .comment:
-            return Color(uiColor: .secondaryLabel)
+            return .secondaryLabel
         case .string:
-            return Color(uiColor: .systemRed)
+            return .systemRed
         case .keyword:
-            return Color(uiColor: .systemPurple)
+            return .systemPurple
         case .number:
-            return Color(uiColor: .systemBlue)
+            return .systemBlue
         }
     }
 }

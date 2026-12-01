@@ -226,6 +226,48 @@ struct PalmiChatAttachment: Identifiable, Hashable, Codable, Sendable {
     let source: WorkspaceAttachmentSource
 }
 
+struct PalmiComposerQuote: Identifiable, Codable, Equatable, Sendable {
+    enum Kind: String, Codable, Sendable { case excerpt, question }
+    var id = UUID()
+    let kind: Kind
+    let source: String
+    var comment = ""
+
+    static func label(_ number: Int) -> String {
+        PalmiL10n.tr("chat.quote.number", number)
+    }
+
+    var link: String { "palmi-quote://ref/" + id.uuidString.lowercased() }
+}
+
+struct PalmiQuotedInput: Codable, Equatable, Sendable {
+    let quotes: [PalmiComposerQuote]
+    let text: String
+
+    var formatted: String { render(forModel: false) }
+    var modelText: String { render(forModel: true) }
+
+    func comment(for quote: PalmiComposerQuote) -> String {
+        quote.kind == .question ? text : quote.comment
+    }
+
+    private func render(forModel: Bool) -> String {
+        var blocks = quotes.enumerated().map { index, quote in
+            let label = PalmiComposerQuote.label(index + 1)
+            let heading = forModel ? "[\(label)](\(quote.link))" : label
+            let source = forModel
+                ? quote.source.components(separatedBy: .newlines).map { "> " + $0 }.joined(separator: "\n")
+                : quote.source
+            var sections = [heading, source]
+            let comment = comment(for: quote)
+            if !comment.isEmpty { sections += [PalmiL10n.tr("chat.quote.comment"), comment] }
+            return sections.joined(separator: "\n")
+        }
+        if !text.isEmpty && !quotes.contains(where: { $0.kind == .question }) { blocks.append(text) }
+        return blocks.joined(separator: "\n\n")
+    }
+}
+
 struct PalmiChatMessage: Identifiable, Codable, Sendable {
     enum Role: String, Codable, Sendable {
         case user
@@ -248,6 +290,7 @@ struct PalmiChatMessage: Identifiable, Codable, Sendable {
     let sessionHeader: PalmiChatSessionHeader?
     let contextCompaction: PalmiContextCompactionNotice?
     let attachments: [PalmiChatAttachment]
+    let quotedInput: PalmiQuotedInput?
     let turnPlacement: PalmiChatTurnPlacement
     let foldBehavior: PalmiChatFoldBehavior
     let responseSegment: PalmiResponseSegment?
@@ -263,6 +306,7 @@ struct PalmiChatMessage: Identifiable, Codable, Sendable {
         sessionHeader: PalmiChatSessionHeader? = nil,
         contextCompaction: PalmiContextCompactionNotice? = nil,
         attachments: [PalmiChatAttachment] = [],
+        quotedInput: PalmiQuotedInput? = nil,
         turnPlacement: PalmiChatTurnPlacement? = nil,
         foldBehavior: PalmiChatFoldBehavior? = nil,
         responseSegment: PalmiResponseSegment? = nil,
@@ -276,6 +320,7 @@ struct PalmiChatMessage: Identifiable, Codable, Sendable {
         self.toolCall = toolCall
         self.sessionHeader = sessionHeader
         self.contextCompaction = contextCompaction
+        self.quotedInput = quotedInput
         self.attachments = attachments
         self.turnPlacement = turnPlacement ?? Self.defaultTurnPlacement(for: role, kind: kind)
         self.foldBehavior = foldBehavior ?? Self.defaultFoldBehavior(for: role, kind: kind)
@@ -293,6 +338,7 @@ struct PalmiChatMessage: Identifiable, Codable, Sendable {
         case sessionHeader
         case contextCompaction
         case attachments
+        case quotedInput
         case turnPlacement
         case foldBehavior
         case responseSegment
@@ -335,6 +381,7 @@ struct PalmiChatMessage: Identifiable, Codable, Sendable {
             sessionHeader: sessionHeader,
             contextCompaction: contextCompaction,
             attachments: attachments,
+            quotedInput: try container.decodeIfPresent(PalmiQuotedInput.self, forKey: .quotedInput),
             turnPlacement: turnPlacement,
             foldBehavior: foldBehavior,
             responseSegment: try container.decodeIfPresent(PalmiResponseSegment.self, forKey: .responseSegment),

@@ -1981,11 +1981,28 @@
 
 "browser.untitled" = "Halaman tanpa judul";
 
+"chat.action.regenerate" = "Buat ulang";
+"chat.action.branch" = "Cabangkan percakapan";
+"chat.action.branchTitle" = "Cabang dari %@";
+"chat.action.copyMarkdown" = "Salin Markdown";
+"chat.action.exportPDF" = "Ekspor PDF";
+"chat.action.readAloud" = "Bacakan";
+"chat.action.stopReading" = "Berhenti membaca";
+"chat.action.more" = "Tindakan lainnya";
+"chat.action.edit" = "Edit pesan";
+"chat.action.resend" = "Kirim ulang";
+"chat.action.resendHint" = "Mengirim ulang akan mengganti pesan ini dan percakapan setelahnya.";
 "greatPalmi.title" = "Palmi yang Hebat!";
 "greatPalmi.launch" = "Tampilkan Palmi saat aplikasi dibuka";
 "greatPalmi.runtime" = "Tampilkan Palmi di bagian atas percakapan";
 "greatPalmi.tune" = "Material";
 "greatPalmi.reset" = "Pulihkan default";
+"chat.quote.action" = "Kutip";
+"chat.quote.number" = "Kutipan %d";
+"chat.quote.comment" = "Komentar atau pertanyaan";
+"chat.quote.question" = "Pertanyaan Palmi";
+"chat.quote.reply" = "Balasan Anda";
+"chat.quote.custom" = "Ketik balasan untuk pertanyaan ini";
 "ui.scroll.lock" = "Kunci gulir";
 "ui.scroll.unlock" = "Buka kunci gulir";
 "tool.material.invalid" = "Periksa nama, jenis, dan rentang parameter material.";

@@ -18,6 +18,19 @@ struct SelectableLinkInteraction {
     let sourceRect: CGRect?
 }
 
+private struct MessageTextMenuKey: EnvironmentKey {
+    static let defaultValue: (@MainActor () -> [UIMenuElement])? = nil
+}
+
+extension EnvironmentValues {
+    @Entry var quoteSelectedText: ((String) -> Void)?
+
+    var messageTextActions: (@MainActor () -> [UIMenuElement])? {
+        get { self[MessageTextMenuKey.self] }
+        set { self[MessageTextMenuKey.self] = newValue }
+    }
+}
+
 private struct SelectableLinkInteractionHandlerKey: EnvironmentKey {
     static let defaultValue: ((SelectableLinkInteraction) -> Void)? = nil
 }
@@ -58,15 +71,20 @@ struct SelectableMarkdownTextView: View {
     var baseFont: UIFont = .preferredFont(forTextStyle: .body)
     var widthBehavior: SelectableTextWidthBehavior = .fillWidth
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
     @Environment(\.selectableLinkInteractionHandler) private var linkInteractionHandler
     @State private var renderer = SelectableMarkdownRenderState()
 
+    private var colorTraits: UITraitCollection {
+        UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+    }
+
     private var renderKey: String {
         [
             markdown,
-            textColor.description,
-            tintColor.description,
+            textColor.resolvedColor(with: colorTraits).cssRGBAString,
+            tintColor.resolvedColor(with: colorTraits).cssRGBAString,
             baseFont.fontName,
             String(format: "%.2f", baseFont.pointSize)
         ].joined(separator: "|")
@@ -78,7 +96,7 @@ struct SelectableMarkdownTextView: View {
         // 这样流式输出时不会在“纯文本 ↔ Markdown”之间来回闪烁。
         let attributedText = renderer.attributedText(for: key)
             ?? renderer.latest
-            ?? NSAttributedString(string: markdown, attributes: [.font: baseFont, .foregroundColor: textColor])
+            ?? MarkdownAttributedTextRenderer.inlinePreview(markdown, font: baseFont, color: textColor)
 
         SelectableAttributedTextView(
             attributedText: attributedText,
@@ -92,7 +110,8 @@ struct SelectableMarkdownTextView: View {
             }
         }
         .onChange(of: key, initial: true) {
-            renderer.request(key: key, markdown: markdown, textColor: textColor, tintColor: tintColor, baseFont: baseFont)
+            renderer.request(key: key, markdown: markdown, textColor: textColor.resolvedColor(with: colorTraits),
+                             tintColor: tintColor.resolvedColor(with: colorTraits), baseFont: baseFont)
         }
     }
 }
@@ -161,7 +180,9 @@ final class SelectableMarkdownRenderState {
     }
 }
 
-private struct SelectableAttributedTextView: UIViewRepresentable {
+struct SelectableAttributedTextView: UIViewRepresentable {
+    @Environment(\.quoteSelectedText) private var quoteSelectedText
+    @Environment(\.messageTextActions) private var messageTextActions
     let attributedText: NSAttributedString
     var tintColor: UIColor = .systemBlue
     var widthBehavior: SelectableTextWidthBehavior = .fillWidth
@@ -179,6 +200,7 @@ private struct SelectableAttributedTextView: UIViewRepresentable {
         textView.isOpaque = false
         textView.isEditable = false
         textView.isSelectable = true
+        textView.delegate = context.coordinator
         textView.isScrollEnabled = false
         textView.showsVerticalScrollIndicator = false
         textView.showsHorizontalScrollIndicator = false
@@ -209,7 +231,7 @@ private struct SelectableAttributedTextView: UIViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
-        guard let width = proposal.width else { return nil }
+        let width = proposal.width ?? ceil(attributedText.size().width + 1)
         let availableWidth = max(1, width)
 
         switch widthBehavior {
@@ -243,6 +265,8 @@ private struct SelectableAttributedTextView: UIViewRepresentable {
     }
 
     private func applyConfiguration(to textView: UITextView, coordinator: Coordinator) {
+        coordinator.quoteSelectedText = quoteSelectedText
+        coordinator.messageTextActions = messageTextActions
         let displayText = SelectableLinkTextStorage.displayText(
             from: attributedText,
             tintColor: tintColor
@@ -258,7 +282,34 @@ private struct SelectableAttributedTextView: UIViewRepresentable {
         textView.tintColor = tintColor
     }
 
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate, UITextViewDelegate {
+        var quoteSelectedText: ((String) -> Void)?
+        var messageTextActions: (@MainActor () -> [UIMenuElement])?
+
+        func textView(_ textView: UITextView, editMenuForTextInRanges ranges: [NSValue],
+                      suggestedActions: [UIMenuElement]) -> UIMenu? {
+            if let quoteSelectedText, let text = textView.attributedText {
+                let selections = ranges.map(\.rangeValue).sorted { $0.location < $1.location }
+                let excerpts = selections.compactMap { range -> String? in
+                    guard range.location != NSNotFound, range.length > 0,
+                          range.location <= text.length, range.length <= text.length - range.location else { return nil }
+                    return SelectableMathTextStorage.copyableText(from: text, range: range)
+                }
+                let excerpt = excerpts.joined(separator: "\n")
+                guard !excerpt.isEmpty else { return nil }
+                return UIMenu(children: [
+                    UIAction(title: PalmiL10n.tr("chat.code.copy"), image: UIImage(systemName: "doc.on.doc")) { _ in
+                        UIPasteboard.general.string = excerpt
+                    },
+                    UIAction(title: PalmiL10n.tr("chat.quote.action"), image: UIImage(systemName: "text.quote")) { _ in
+                        quoteSelectedText(excerpt)
+                    }
+                ])
+            }
+            guard let actions = messageTextActions?(), !actions.isEmpty else { return nil }
+            return UIMenu(children: actions + suggestedActions)
+        }
+
         var onOpenURL: ((SelectableLinkInteraction) -> Void)?
         var displayText: NSAttributedString?
 
@@ -502,6 +553,29 @@ enum SelectableMathTextStorage {
 }
 
 enum MarkdownAttributedTextRenderer {
+    /// TextKit's HTML import can finish after the first visible frame. Foundation's
+    /// inline parser keeps emphasis and links readable while block layout is pending.
+    static func inlinePreview(_ source: String, font: UIFont, color: UIColor) -> NSAttributedString {
+        guard let markdown = try? AttributedString(markdown: source, options: .init(
+            interpretedSyntax: .inlineOnlyPreservingWhitespace, failurePolicy: .returnPartiallyParsedIfPossible))
+        else { return NSAttributedString(string: source, attributes: [.font: font, .foregroundColor: color]) }
+        let preview = NSMutableAttributedString(string: "")
+        for run in markdown.runs {
+            let intent = run.inlinePresentationIntent ?? []
+            var traits = font.fontDescriptor.symbolicTraits
+            if intent.contains(.stronglyEmphasized) { traits.insert(.traitBold) }
+            if intent.contains(.emphasized) { traits.insert(.traitItalic) }
+            let descriptor = font.fontDescriptor.withSymbolicTraits(traits) ?? font.fontDescriptor
+            let runFont = intent.contains(.code) ? UIFont.monospacedSystemFont(ofSize: font.pointSize, weight: .regular)
+                : UIFont(descriptor: descriptor, size: font.pointSize)
+            var attributes: [NSAttributedString.Key: Any] = [.font: runFont, .foregroundColor: color]
+            if let link = run.link { attributes[.link] = link }
+            if intent.contains(.strikethrough) { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+            preview.append(NSAttributedString(string: String(markdown[run.range].characters), attributes: attributes))
+        }
+        return preview
+    }
+
     static func render(
         markdown: String,
         textColor: UIColor,
@@ -529,13 +603,7 @@ enum MarkdownAttributedTextRenderer {
                   ],
                   documentAttributes: nil
               ) else {
-            return NSAttributedString(
-                string: markdown,
-                attributes: [
-                    .font: baseFont,
-                    .foregroundColor: textColor
-                ]
-            )
+            return inlinePreview(markdown, font: baseFont, color: textColor)
         }
 
         materializeMathFragments(
@@ -699,7 +767,7 @@ enum MarkdownAttributedTextRenderer {
         return (boxed, padding)
     }
 
-    private static func markdownToHTML(_ markdown: String) -> String {
+    static func markdownToHTML(_ markdown: String) -> String {
         cmark_gfm_core_extensions_ensure_registered()
 
         guard let parser = cmark_parser_new(CMARK_OPT_DEFAULT) else {

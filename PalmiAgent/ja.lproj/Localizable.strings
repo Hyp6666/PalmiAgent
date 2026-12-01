@@ -2029,11 +2029,28 @@
 
 "browser.untitled" = "名称未設定のページ";
 
+"chat.action.regenerate" = "再生成";
+"chat.action.branch" = "ここから会話を分岐";
+"chat.action.branchTitle" = "%@ の分岐";
+"chat.action.copyMarkdown" = "Markdown をコピー";
+"chat.action.exportPDF" = "PDF を書き出す";
+"chat.action.readAloud" = "読み上げ";
+"chat.action.stopReading" = "読み上げを停止";
+"chat.action.more" = "その他の操作";
+"chat.action.edit" = "メッセージを編集";
+"chat.action.resend" = "再送信";
+"chat.action.resendHint" = "再送信すると、このメッセージとそれ以降の会話が置き換わります。";
 "greatPalmi.title" = "グレートPalmi！";
 "greatPalmi.launch" = "起動時に Palmi を表示";
 "greatPalmi.runtime" = "会話の上部に Palmi を表示";
 "greatPalmi.tune" = "質感の調整";
 "greatPalmi.reset" = "初期値に戻す";
+"chat.quote.action" = "引用";
+"chat.quote.number" = "引用 %d";
+"chat.quote.comment" = "コメントまたは質問";
+"chat.quote.question" = "Palmi の質問";
+"chat.quote.reply" = "返信";
+"chat.quote.custom" = "この質問への返信を入力";
 "ui.scroll.lock" = "スクロールをロック";
 "ui.scroll.unlock" = "スクロールのロックを解除";
 "tool.material.invalid" = "パラメータの名前・型・範囲を確認してください。";

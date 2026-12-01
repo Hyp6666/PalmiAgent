@@ -114,22 +114,25 @@ final class ChatStore {
         let id: UUID
         let content: String
         let attachments: [PalmiChatAttachment]
+        let quotedInput: PalmiQuotedInput?
         let createdAt: Date
 
         init(
             id: UUID = UUID(),
             content: String,
             attachments: [PalmiChatAttachment] = [],
+            quotedInput: PalmiQuotedInput? = nil,
             createdAt: Date = .now
         ) {
             self.id = id
             self.content = content
             self.attachments = attachments
+            self.quotedInput = quotedInput
             self.createdAt = createdAt
         }
     }
 
-    struct PendingAttachment: Identifiable, Equatable {
+    struct PendingAttachment: Identifiable, Equatable, Codable {
         let id: UUID
         let name: String
         let relativePath: String
@@ -148,16 +151,28 @@ final class ChatStore {
     private struct SessionComposerState: Equatable {
         var inputText: String = ""
         var pendingAttachments: [PendingAttachment] = []
+        var quotes: [PalmiComposerQuote] = []
         var composerMode: AgentComposerMode = .standard
         var queuedUserGuidance: [QueuedUserGuidance] = []
 
         var isEmptyDefault: Bool {
             inputText.isEmpty &&
-                pendingAttachments.isEmpty &&
+                pendingAttachments.isEmpty && quotes.isEmpty &&
                 composerMode == .standard &&
                 queuedUserGuidance.isEmpty
         }
     }
+
+    private struct SavedDraft: Codable, Equatable {
+        let text: String
+        let attachments: [PendingAttachment]
+        let quotes: [PalmiComposerQuote]
+        let mode: AgentComposerMode
+    }
+
+    @ObservationIgnored private var draftMode: AppShellMode = .chat
+    @ObservationIgnored private var draftSaveTask: Task<Void, Never>?
+    @ObservationIgnored private var lastWrittenDrafts: [URL: SavedDraft] = [:]
 
     private final class ActiveRun {
         let selection: WorkspaceSelection
@@ -211,8 +226,12 @@ final class ChatStore {
     let toolAuthorizationStore: ToolAuthorizationStore
     let unreadStore: ChatUnreadStore
     let nextPromptSuggestionService: NextPromptSuggestionService
-    /// 每个会话最近一次总结后预测的用户下一句（聊天与专业模式）。
-    private(set) var nextPromptSuggestions: [WorkspaceSelection: String] = [:]
+    struct AnswerFork: Codable {
+        let headerID: UUID
+        let content: PalmiReplyFork
+    }
+
+    private(set) var nextPromptSuggestions: [WorkspaceSelection: AnswerFork] = [:]
     @ObservationIgnored private var nextPromptSuggestionTasks: [WorkspaceSelection: Task<Void, Never>] = [:]
     @ObservationIgnored private var nextPromptSuggestionTokens: [WorkspaceSelection: UUID] = [:]
 
@@ -221,8 +240,9 @@ final class ChatStore {
     }
     @ObservationIgnored private var messagesNeedPersistence = false
     var queuedUserGuidance: [QueuedUserGuidance] = []
-    var pendingAttachments: [PendingAttachment] = []
-    var inputText = ""
+    var pendingAttachments: [PendingAttachment] = [] { didSet { scheduleDraftSave() } }
+    var pendingQuotes: [PalmiComposerQuote] = [] { didSet { scheduleDraftSave() } }
+    var inputText = "" { didSet { scheduleDraftSave() } }
     // 目标 / 深度研究模式开关（一次性）。选中后保持到本轮最终总结结束，再由 send() 收尾清回 .standard。
     var composerMode: AgentComposerMode = .standard
     var isLoading = false
@@ -256,6 +276,12 @@ final class ChatStore {
     private var pendingApprovalRequestsBySelection: [WorkspaceSelection: AgentApprovalRequest] = [:]
     private var activeSessionViewStatesBySelection: [WorkspaceSelection: ActiveSessionViewState] = [:]
     private var subagentRecordsByThreadID: [UUID: AgentSubagentRecord] = [:]
+
+    var processingRunID: UUID? {
+        guard let selection = displayedSelection, let run = activeRuns[selection],
+              run.loop.runtimeActivity.isProcessing else { return nil }
+        return run.runID
+    }
 
     var activeTurnHeaderID: UUID? {
         activeSessionHeaderID
@@ -370,7 +396,7 @@ final class ChatStore {
     var canSend: Bool {
         guard hasLoadedDisplayedConversation else { return false }
         let trimmedInput = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedInput.isEmpty || !pendingAttachments.isEmpty else { return false }
+        guard !trimmedInput.isEmpty || !pendingAttachments.isEmpty || pendingQuotes.contains(where: { !$0.comment.isEmpty }) else { return false }
         guard let displayedSelection,
               let run = activeRuns[displayedSelection] else {
             return !isLoading
@@ -439,16 +465,104 @@ final class ChatStore {
     /// 新会话草稿的首次发送：先由外壳落库会话，再把草稿里的输入原样带过去发送。
     func sendFromDraft(materialize: () -> WorkspaceSelection?) {
         guard !composedInputText().isEmpty else { return }
-        let draft = currentComposerState()
-        guard materialize() != nil else { return }
-        loadMessagesForActiveThread()
-        applyComposerState(draft)
+        guard materializeComposerDraft(using: materialize) != nil else { return }
         send()
     }
 
-    func send() {
-        let visibleText = visibleInputText()
-        let hiddenText = composedInputText()
+    func materializeComposerDraft(using materialize: () -> WorkspaceSelection?) -> WorkspaceSelection? {
+        let draft = currentComposerState()
+        guard let selection = materialize() else { return nil }
+        loadMessagesForActiveThread()
+        guard hasLoadedDisplayedConversation else { return nil }
+        applyComposerState(draft)
+        saveVisibleComposerState()
+        persistComposerDraft(SessionComposerState(), selection: nil)
+        return selection
+    }
+
+    func resend(_ message: PalmiChatMessage, text: String, in selection: WorkspaceSelection) {
+        guard selection == loadedSelection, selection == displayedSelection, loadedProjectionSucceeded,
+              activeRuns[selection] == nil, !isCompactingContext, message.role == .user,
+              let index = messages.firstIndex(where: { $0.id == message.id }),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !message.attachments.isEmpty || message.quotedInput != nil
+        else { return }
+        do {
+            let preceding = index == 0 ? [] : try ConversationHistory.snapshot(messages, through: messages[index - 1].id)
+            let edited = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let quoted = message.quotedInput.map { PalmiQuotedInput(quotes: $0.quotes, text: edited) }
+            let revised = PalmiChatMessage(role: .user, content: quoted?.formatted ?? edited,
+                                           attachments: message.attachments, quotedInput: quoted)
+            let history = preceding + [revised]
+            let committed = ConversationHistory.session(for: history)
+            try workspaceManager.replaceHistory(history, session: committed, in: selection)
+            agentLoop.replaceSession(committed)
+            clearActiveSessionState()
+            messages = history
+            messagesNeedPersistence = false
+            let draft = currentComposerState()
+            inputText = text
+            pendingQuotes = message.quotedInput?.quotes ?? []
+            pendingAttachments = message.attachments.map {
+                PendingAttachment(id: $0.id, name: $0.name, relativePath: $0.relativePath, source: $0.source)
+            }
+            // The normal run loop appends the submitted user input. The committed
+            // disk snapshot already includes it, even if the app exits before the run.
+            var beforeInput = committed
+            beforeInput.messages.removeLast()
+            send(stagedSessionBeforeInput: beforeInput)
+            inputText = draft.inputText
+            pendingAttachments = draft.pendingAttachments
+            pendingQuotes = draft.quotes
+            saveVisibleComposerState()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// Historical retries get their own thread so subsequent rounds survive.
+    /// A retry of the last question reuses the current thread.
+    func regenerate(_ prompt: PalmiChatMessage, answerID: UUID, in selection: WorkspaceSelection) -> WorkspaceSelection? {
+        guard selection == loadedSelection, selection == displayedSelection,
+              activeRuns[selection] == nil, !isCompactingContext,
+              let answerIndex = messages.firstIndex(where: { $0.id == answerID }) else { return nil }
+        guard messages.dropFirst(answerIndex + 1).contains(where: \.isLeadingUserMessage) else {
+            resend(prompt, text: prompt.quotedInput?.text ?? prompt.content, in: selection)
+            return nil
+        }
+        guard let target = branch(through: prompt.id, in: selection),
+              workspaceStore.activateConversation(target) else { return nil }
+        loadMessagesForActiveThread()
+        if let copiedPrompt = messages.first(where: { $0.id == prompt.id }) {
+            resend(copiedPrompt, text: copiedPrompt.quotedInput?.text ?? copiedPrompt.content, in: target)
+        }
+        return target
+    }
+
+    func branch(through messageID: UUID, in selection: WorkspaceSelection) -> WorkspaceSelection? {
+        guard selection == loadedSelection, selection == displayedSelection, loadedProjectionSucceeded else { return nil }
+        do {
+            flushDisplay(for: selection)
+            materializeActiveStreamingReasoningIntoMessageIfNeeded()
+            let snapshot = finalizedDanglingSessionMessages(messages, outputTokens: nil, finishedAt: .now)
+            let binding = modelLibrary.scopeBinding(.thread(selection.threadID))
+            let target = try workspaceManager.branchHistory(snapshot, through: messageID, in: selection) { target in
+                if !binding.isInherit {
+                    try self.modelLibrary.setScopeBinding(binding, scope: .thread(target.threadID))
+                }
+            }
+            try workspaceStore.registerBranch(target)
+            return target
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
+    func send() { send(stagedSessionBeforeInput: nil) }
+
+    private func send(stagedSessionBeforeInput: AgentSession?, quickReply: String? = nil) {
+        let quoted = quickReply == nil ? quotedInput : nil
+        let visibleText = quickReply ?? visibleInputText()
+        let hiddenText = quickReply ?? composedInputText()
+        let attachments = quickReply == nil ? pendingAttachments : []
         guard !hiddenText.isEmpty else { return }
 
         guard let turnSelection = workspaceStore.selectedSelection ?? (try? workspaceManager.currentSelection()) else {
@@ -475,11 +589,14 @@ final class ChatStore {
                 errorMessage = PalmiL10n.tr("chat.error.sessionBusy")
                 return
             }
-            let guidanceAttachments = pendingAttachments.map(\.chatAttachment)
-            let guidanceImagePaths = pendingAttachments.filter { isImageAttachment($0) }.map(\.relativePath)
-            enqueueQueuedUserGuidance(visibleText, attachments: guidanceAttachments)
-            inputText = ""
-            pendingAttachments = []
+            let guidanceAttachments = attachments.map(\.chatAttachment)
+            let guidanceImagePaths = attachments.filter { isImageAttachment($0) }.map(\.relativePath)
+            enqueueQueuedUserGuidance(visibleText, attachments: guidanceAttachments, quotedInput: quoted)
+            if quickReply == nil {
+                pendingQuotes = []
+                inputText = ""
+                pendingAttachments = []
+            }
             errorMessage = nil
             saveVisibleComposerState()
             Task { @MainActor in
@@ -496,15 +613,15 @@ final class ChatStore {
         }
 
         // 在清空输入前捕获本轮模式；聊天模式不启用目标/深度研究注入。
-        let turnMode: AgentComposerMode = turnSurface == .chat ? .standard : composerMode
+        let turnMode: AgentComposerMode = turnSurface == .chat || quickReply != nil ? .standard : composerMode
         // 本轮图片附件（相对路径）交给 AgentLoop；聊天模式不内联图片，专业模式仍按自身路由处理。
-        let turnImagePaths = pendingAttachments
+        let turnImagePaths = attachments
             .filter { isImageAttachment($0) }
             .map { $0.relativePath }
-        let messageAttachments = pendingAttachments.map(\.chatAttachment)
+        let messageAttachments = attachments.map(\.chatAttachment)
 
         let startedAt = Date()
-        let runLoop = makePreparedRunLoop(for: turnSelection)
+        let runLoop = makePreparedRunLoop(for: turnSelection, staged: stagedSessionBeforeInput)
         let pendingAutoTitleTarget = autoTitleTargetIfNeeded(for: turnSelection, loop: runLoop)
         let runID = UUID()
         let activeRun = ActiveRun(selection: turnSelection, loop: runLoop, runID: runID)
@@ -543,7 +660,7 @@ final class ChatStore {
         let userMessage = PalmiChatMessage(
             role: .user,
             content: visibleText,
-            attachments: messageAttachments
+            attachments: messageAttachments, quotedInput: quoted
         )
         let headerMessage = PalmiChatMessage(
             role: .agent,
@@ -553,8 +670,11 @@ final class ChatStore {
                 responsePresentation: turnSurface == .chat ? .progressive : .final),
             timestamp: startedAt
         )
-        messages.append(userMessage)
+        if stagedSessionBeforeInput == nil { messages.append(userMessage) }
         messages.append(headerMessage)
+        if quickReply != nil, let question = nextPromptSuggestions[turnSelection]?.content.question {
+            pendingQuotes.removeAll { $0.kind == .question && $0.source == question }
+        }
         clearNextPromptSuggestion(for: turnSelection)
         saveRunLedger(runLedger, for: turnSelection)
         activeSessionHeaderID = headerMessage.id
@@ -565,8 +685,11 @@ final class ChatStore {
         activeContextCompactionMessageID = nil
         saveActiveSessionViewState(for: turnSelection)
         persistMessages(for: turnSelection)
-        inputText = ""
-        pendingAttachments = []
+        if quickReply == nil {
+            pendingQuotes = []
+            inputText = ""
+            pendingAttachments = []
+        }
         isLoading = isRunSelectionDisplayed(turnSelection)
         errorMessage = nil
         saveVisibleComposerState()
@@ -649,7 +772,7 @@ final class ChatStore {
                         success: true
                     )
                     triggerNextPromptSuggestion(
-                        for: turnSelection,
+                        for: turnSelection, headerID: headerMessage.id,
                         userMessage: visibleText,
                         finalReply: result.finalReply,
                         isChatSurface: turnSurface == .chat,
@@ -747,7 +870,7 @@ final class ChatStore {
             }
 
             // 一次性模式：本轮（最终总结）结束后关闭，无论成功失败、是否仍在当前会话展示。
-            resetComposerMode(for: turnSelection)
+            if quickReply == nil { resetComposerMode(for: turnSelection) }
 
             let didRunForDisplayedSession = isRunSelectionDisplayed(turnSelection)
             let finishedRun = activeRuns.removeValue(forKey: turnSelection)
@@ -1723,28 +1846,53 @@ final class ChatStore {
         }
     }
 
-    var nextPromptSuggestion: String? {
-        workspaceStore.selectedSelection.flatMap { nextPromptSuggestions[$0] }
+    func replyFork(for headerID: UUID?) -> PalmiReplyFork? {
+        guard let selection = displayedSelection, let fork = nextPromptSuggestions[selection],
+              fork.headerID == headerID else { return nil }
+        return fork.content
     }
 
-    /// 把推荐的下一句填进输入框（只在输入框为空时）。
-    func acceptNextPromptSuggestion() {
-        guard let selection = workspaceStore.selectedSelection,
-              let suggestion = nextPromptSuggestions[selection],
-              inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        inputText = suggestion
-        clearNextPromptSuggestion(for: selection)
+    func sendSuggestedReply(_ choice: PalmiReplyFork.Choice, headerID: UUID) {
+        guard let selection = displayedSelection, hasLoadedDisplayedConversation,
+              activeRuns[selection] == nil, !isCompactingContext, let fork = replyFork(for: headerID),
+              choice == fork.positive || choice == fork.alternative else { return }
+        send(stagedSessionBeforeInput: nil, quickReply: choice.message)
+    }
+
+    func runtimeChoices(for runID: UUID) async -> PalmiReplyFork? {
+        guard let selection = displayedSelection, processingRunID == runID,
+              let headerID = activeTurnHeaderID,
+              let index = messages.lastIndex(where: { $0.id == headerID }),
+              let user = messages[..<index].last(where: { $0.role == .user }) else { return nil }
+        let bindings = modelRoleOverrides(for: selection)
+        // Only pass public conversation text. Tool inputs and private reasoning are not context for this menu.
+        let answer = messages.suffix(from: messages.index(after: index)).last {
+            $0.role == .agent && $0.kind == .normal && !$0.content.isEmpty
+        }?.content ?? ""
+        let fork = try? await nextPromptSuggestionService.suggest(userMessage: user.content, finalReply: answer,
+            isChatSurface: surface(for: selection) == .chat, language: .current,
+            providerID: bindings.primaryProviderID ?? .customOpenAI, modelOverrides: bindings, duringRun: true)
+        guard !Task.isCancelled, processingRunID == runID, displayedSelection == selection else { return nil }
+        return fork
+    }
+
+    func sendRuntimeChoice(_ choice: PalmiReplyFork.Choice, runID: UUID) {
+        guard let selection = displayedSelection, processingRunID == runID,
+              activeRuns[selection]?.loop.acceptsQueuedUserGuidance == true else { return }
+        send(stagedSessionBeforeInput: nil, quickReply: choice.message)
     }
 
     private func clearNextPromptSuggestion(for selection: WorkspaceSelection) {
         nextPromptSuggestionTasks.removeValue(forKey: selection)?.cancel()
         nextPromptSuggestionTokens.removeValue(forKey: selection)
-        if nextPromptSuggestions[selection] != nil { nextPromptSuggestions.removeValue(forKey: selection) }
+        if nextPromptSuggestions.removeValue(forKey: selection) != nil {
+            try? FileManager.default.removeItem(at: workspaceManager.replySuggestionURL(for: selection))
+        }
     }
 
     /// 总结完成后的独立小请求；失败静默，不影响本轮结果。
     private func triggerNextPromptSuggestion(
-        for selection: WorkspaceSelection,
+        for selection: WorkspaceSelection, headerID: UUID,
         userMessage: String,
         finalReply: String,
         isChatSurface: Bool,
@@ -1770,7 +1918,11 @@ final class ChatStore {
             guard !Task.isCancelled, nextPromptSuggestionTokens[selection] == token else { return }
             nextPromptSuggestionTasks.removeValue(forKey: selection)
             nextPromptSuggestionTokens.removeValue(forKey: selection)
-            if let suggestion { nextPromptSuggestions[selection] = suggestion }
+            if let suggestion {
+                let fork = AnswerFork(headerID: headerID, content: suggestion)
+                nextPromptSuggestions[selection] = fork
+                try? JSONEncoder().encode(fork).write(to: workspaceManager.replySuggestionURL(for: selection), options: .atomic)
+            }
         }
     }
 
@@ -1795,10 +1947,10 @@ final class ChatStore {
         }
     }
 
-    func loadMessagesForActiveThread() {
+    func loadMessagesForActiveThread(draftMode requestedMode: AppShellMode? = nil) {
         for selection in Array(pendingDisplay.keys) { flushDisplay(for: selection) }
-        if let selection = workspaceStore.selectedSelection,
-           selection == loadedSelection, loadedProjectionSucceeded {
+        if workspaceStore.selectedSelection == loadedSelection, loadedProjectionSucceeded,
+           loadedSelection != nil || requestedMode == nil || requestedMode == draftMode {
             return
         }
         saveVisibleComposerState()
@@ -1812,10 +1964,8 @@ final class ChatStore {
             loadedSelection = nil
             loadedProjectionSucceeded = true
             messages = []
-            queuedUserGuidance = []
-            pendingAttachments = []
-            inputText = ""
-            composerMode = .standard
+            draftMode = requestedMode ?? draftMode
+            applyComposerState(restoredDraft(selection: nil, fallback: SessionComposerState()))
             errorMessage = nil
             pendingApprovalRequest = nil
             if activeRuns.isEmpty {
@@ -1840,6 +1990,12 @@ final class ChatStore {
             loadedSelection = selection
             loadedProjectionSucceeded = true
             messagesNeedPersistence = false
+            if nextPromptSuggestions[selection] == nil,
+               let data = try? Data(contentsOf: workspaceManager.replySuggestionURL(for: selection)),
+               let fork = try? JSONDecoder().decode(AnswerFork.self, from: data),
+               messages.last(where: { $0.kind == .sessionHeader || $0.isLeadingUserMessage })?.id == fork.headerID {
+                nextPromptSuggestions[selection] = fork
+            }
             activeRuns[selection]?.backgroundMessages = nil
             activeRuns[selection]?.backgroundProjectionDirty = false
             if workspaceStore.thread(for: selection)?.subagentOrigin == nil {
@@ -1878,7 +2034,7 @@ final class ChatStore {
     }
 
     private func composedInputText() -> String {
-        let trimmedInput = visibleInputText()
+        let trimmedInput = quotedInput?.modelText ?? inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !pendingAttachments.isEmpty else {
             return trimmedInput
         }
@@ -1893,8 +2049,13 @@ final class ChatStore {
         return "\(trimmedInput)\n\n\(attachmentBlock)"
     }
 
+    private var quotedInput: PalmiQuotedInput? {
+        guard !pendingQuotes.isEmpty else { return nil }
+        return PalmiQuotedInput(quotes: pendingQuotes, text: inputText.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     private func visibleInputText() -> String {
-        inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        quotedInput?.formatted ?? inputText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func inputWithAgentRuntimeContext(
@@ -1965,8 +2126,12 @@ final class ChatStore {
         return String(normalized.prefix(240))
     }
 
-    private func makePreparedRunLoop(for selection: WorkspaceSelection) -> AgentLoop {
+    private func makePreparedRunLoop(for selection: WorkspaceSelection, staged: AgentSession? = nil) -> AgentLoop {
         let loop = makeAgentLoop()
+        if let staged {
+            loop.replaceSession(staged)
+            return loop
+        }
         do {
             let persistedSession = try workspaceManager.withSelection(selection) {
                 try workspaceManager.loadAgentSessionForCurrentThread() ?? AgentSession()
@@ -2350,15 +2515,59 @@ final class ChatStore {
         ]
     }
 
+    private func scheduleDraftSave() {
+        draftSaveTask?.cancel()
+        draftSaveTask = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
+            self?.saveVisibleComposerState()
+        }
+    }
+
+    private func persistComposerDraft(_ state: SessionComposerState, selection: WorkspaceSelection?) {
+        let url = workspaceManager.composerDraftURL(for: selection, mode: draftMode.rawValue)
+        let draft = SavedDraft(text: state.inputText, attachments: state.pendingAttachments, quotes: state.quotes, mode: state.composerMode)
+        do {
+            if draft.text.isEmpty && draft.attachments.isEmpty && draft.quotes.isEmpty && draft.mode == .standard {
+                if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+                lastWrittenDrafts.removeValue(forKey: url)
+            } else if lastWrittenDrafts[url] != draft {
+                if selection == nil {
+                    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                }
+                try JSONEncoder().encode(draft).write(to: url, options: .atomic)
+                lastWrittenDrafts[url] = draft
+            }
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    private func restoredDraft(selection: WorkspaceSelection?, fallback: SessionComposerState) -> SessionComposerState {
+        let url = workspaceManager.composerDraftURL(for: selection, mode: draftMode.rawValue)
+        guard FileManager.default.fileExists(atPath: url.path) else { return fallback }
+        do {
+            let draft = try JSONDecoder().decode(SavedDraft.self, from: Data(contentsOf: url))
+            lastWrittenDrafts[url] = draft
+            var state = fallback
+            state.inputText = draft.text
+            state.pendingAttachments = draft.attachments
+            state.quotes = draft.quotes
+            state.composerMode = draft.mode
+            return state
+        } catch { errorMessage = error.localizedDescription; return fallback }
+    }
+
     private func saveVisibleComposerState() {
-        guard let selection = loadedSelection ?? displayedSelection else { return }
-        storeComposerState(currentComposerState(), for: selection)
+        guard loadedProjectionSucceeded else { return }
+        let state = currentComposerState()
+        persistComposerDraft(state, selection: loadedSelection)
+        guard let selection = loadedSelection else { return }
+        storeComposerState(state, for: selection)
     }
 
     private func currentComposerState() -> SessionComposerState {
         SessionComposerState(
             inputText: inputText,
             pendingAttachments: pendingAttachments,
+            quotes: pendingQuotes,
             composerMode: composerMode,
             queuedUserGuidance: queuedUserGuidance
         )
@@ -2367,6 +2576,7 @@ final class ChatStore {
     private func applyComposerState(_ state: SessionComposerState) {
         inputText = state.inputText
         pendingAttachments = state.pendingAttachments
+        pendingQuotes = state.quotes
         composerMode = state.composerMode
         queuedUserGuidance = state.queuedUserGuidance
     }
@@ -2380,12 +2590,12 @@ final class ChatStore {
     }
 
     private func restoreComposerState(for selection: WorkspaceSelection) {
-        let state = composerStatesBySelection[selection] ?? SessionComposerState()
+        let state = composerStatesBySelection[selection] ?? restoredDraft(selection: selection, fallback: SessionComposerState())
         applyComposerState(state)
     }
 
     private func resetComposerMode(for selection: WorkspaceSelection) {
-        if loadedSelection == selection || displayedSelection == selection {
+        if loadedSelection == selection {
             composerMode = .standard
             saveVisibleComposerState()
             return
@@ -2401,7 +2611,7 @@ final class ChatStore {
     }
 
     private func clearQueuedGuidance(for selection: WorkspaceSelection) {
-        if loadedSelection == selection || displayedSelection == selection {
+        if loadedSelection == selection {
             queuedUserGuidance.removeAll()
             saveVisibleComposerState()
             return
@@ -3074,6 +3284,7 @@ final class ChatStore {
                     kind: .normal,
                     content: offset < queued.count ? queued[offset].content : text,
                     attachments: offset < queued.count ? queued[offset].attachments : [],
+                    quotedInput: offset < queued.count ? queued[offset].quotedInput : nil,
                     turnPlacement: viewState.activeSessionHeaderID == nil ? .standalone : .inTurn,
                     foldBehavior: viewState.activeSessionHeaderID == nil ? .alwaysVisible : .withTurn
                 )
@@ -3434,10 +3645,13 @@ final class ChatStore {
     }
 
     private func restoreUnsentGuidance(for selection: WorkspaceSelection) {
-        let displayed = loadedSelection == selection || displayedSelection == selection
+        let displayed = loadedSelection == selection
         var state = displayed ? currentComposerState() : (composerStatesBySelection[selection] ?? SessionComposerState())
         guard !state.queuedUserGuidance.isEmpty else { return }
-        state.inputText = (state.queuedUserGuidance.map(\.content) + [state.inputText])
+        var restoredIDs = Set<UUID>()
+        state.quotes = (state.queuedUserGuidance.flatMap { $0.quotedInput?.quotes ?? [] } + state.quotes)
+            .filter { restoredIDs.insert($0.id).inserted }
+        state.inputText = (state.queuedUserGuidance.map { $0.quotedInput?.text ?? $0.content } + [state.inputText])
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
         var seen = Set(state.pendingAttachments.map(\.id))
         for queued in state.queuedUserGuidance {
@@ -3447,6 +3661,7 @@ final class ChatStore {
             }
         }
         state.queuedUserGuidance = []
+        persistComposerDraft(state, selection: selection)
         storeComposerState(state, for: selection)
         if displayed { applyComposerState(state) }
     }
@@ -3473,6 +3688,7 @@ final class ChatStore {
             sessionHeader: sessionHeader ?? message.sessionHeader,
             contextCompaction: contextCompaction ?? message.contextCompaction,
             attachments: attachments ?? message.attachments,
+            quotedInput: message.quotedInput,
             turnPlacement: turnPlacement ?? message.turnPlacement,
             foldBehavior: foldBehavior ?? message.foldBehavior,
             responseSegment: responseSegment ?? message.responseSegment,
@@ -3506,8 +3722,8 @@ final class ChatStore {
         activeToolMessageIDs[stepID] = message.id
     }
 
-    private func enqueueQueuedUserGuidance(_ text: String, attachments: [PalmiChatAttachment] = []) {
-        queuedUserGuidance.append(QueuedUserGuidance(content: text, attachments: attachments))
+    private func enqueueQueuedUserGuidance(_ text: String, attachments: [PalmiChatAttachment] = [], quotedInput: PalmiQuotedInput? = nil) {
+        queuedUserGuidance.append(QueuedUserGuidance(content: text, attachments: attachments, quotedInput: quotedInput))
     }
 
     private func applyInjectedQueuedUserGuidance(_ injectedMessages: [String]) {
@@ -3526,6 +3742,7 @@ final class ChatStore {
                     kind: .normal,
                     content: offset < queued.count ? queued[offset].content : text,
                     attachments: offset < queued.count ? queued[offset].attachments : [],
+                    quotedInput: offset < queued.count ? queued[offset].quotedInput : nil,
                     turnPlacement: activeSessionHeaderID == nil ? .standalone : .inTurn,
                     foldBehavior: activeSessionHeaderID == nil ? .alwaysVisible : .withTurn
                 )
@@ -4516,7 +4733,7 @@ final class ChatStore {
     private func normalizeVisibleAttachmentBlock(in message: PalmiChatMessage) -> PalmiChatMessage {
         guard message.role == .user,
               message.kind == .normal,
-              message.attachments.isEmpty,
+              message.attachments.isEmpty, message.quotedInput == nil,
               let parsed = Self.splitAttachmentBlock(from: message.content) else {
             return message
         }
