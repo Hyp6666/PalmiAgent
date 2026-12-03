@@ -236,9 +236,33 @@ final class ChatStore {
     @ObservationIgnored private var nextPromptSuggestionTokens: [WorkspaceSelection: UUID] = [:]
 
     var messages: [PalmiChatMessage] = [] {
-        didSet { messagesNeedPersistence = true }
+        didSet {
+            messagesNeedPersistence = true
+            cachedTurns = nil
+            cachedReadTargets = nil
+        }
     }
     @ObservationIgnored private var messagesNeedPersistence = false
+    @ObservationIgnored private var cachedTurns: [ChatTurn]?
+    @ObservationIgnored private var cachedReadTargets: [UUID: UUID]?
+
+    var displayedTurns: [ChatTurn] {
+        // Register a messages dependency even when the projection is already cached.
+        let source = messages
+        if let cachedTurns { return cachedTurns }
+        let turns = ChatTurn.build(from: source)
+        cachedTurns = turns
+        return turns
+    }
+
+    var displayedReadTargets: [UUID: UUID] {
+        let source = messages
+        if let cachedReadTargets { return cachedReadTargets }
+        let targets = ChatUnreadStore.readTargets(in: source)
+        cachedReadTargets = targets
+        return targets
+    }
+
     var queuedUserGuidance: [QueuedUserGuidance] = []
     var pendingAttachments: [PendingAttachment] = [] { didSet { scheduleDraftSave() } }
     var pendingQuotes: [PalmiComposerQuote] = [] { didSet { scheduleDraftSave() } }

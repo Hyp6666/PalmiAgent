@@ -2,13 +2,15 @@ import Foundation
 import SwiftUI
 
 nonisolated enum PalmiL10n {
+    // The shipped lproj bundles are immutable. Keep language selection dynamic.
+    private static let bundles = NSCache<NSString, Bundle>()
+
     static func tr(_ key: String, _ args: CVarArg...) -> String {
         let language = PalmiLanguage.current
         let localizedBundle = Self.bundle(for: language)
-        let fallbackBundle = Self.bundle(for: .zhHans)
         let localized = localizedBundle.localizedString(forKey: key, value: nil, table: "Localizable")
         let format = localized == key
-            ? fallbackBundle.localizedString(forKey: key, value: key, table: "Localizable")
+            ? bundle(for: .zhHans).localizedString(forKey: key, value: key, table: "Localizable")
             : localized
         guard !args.isEmpty else { return format }
         return String(format: format, locale: language.locale, arguments: args)
@@ -16,18 +18,20 @@ nonisolated enum PalmiL10n {
 
     static func tr(_ key: String, language: PalmiLanguage) -> String {
         let localizedBundle = Self.bundle(for: language)
-        let fallbackBundle = Self.bundle(for: .zhHans)
         let localized = localizedBundle.localizedString(forKey: key, value: nil, table: "Localizable")
         return localized == key
-            ? fallbackBundle.localizedString(forKey: key, value: key, table: "Localizable")
+            ? bundle(for: .zhHans).localizedString(forKey: key, value: key, table: "Localizable")
             : localized
     }
 
     static func bundle(for language: PalmiLanguage) -> Bundle {
+        let key = language.rawValue as NSString
+        if let cached = bundles.object(forKey: key) { return cached }
         guard let path = Bundle.main.path(forResource: language.rawValue, ofType: "lproj"),
               let bundle = Bundle(path: path) else {
             return .main
         }
+        bundles.setObject(bundle, forKey: key)
         return bundle
     }
 }

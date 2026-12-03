@@ -5,6 +5,24 @@ import UIKit
 
 @MainActor
 final class ConversationHistoryTests: XCTestCase {
+    func testDisplayedProjectionRefreshesWhenMessageChangesAtSameIndex() throws {
+        let fixture = try ChatReadFixture(surface: .chat)
+        defer { fixture.cleanUp() }
+        let store = fixture.store
+        let header = PalmiChatMessage(role: .agent, kind: .sessionHeader, content: "",
+                                      sessionHeader: .init(startedAt: .now, finishedAt: .now))
+        let answer = PalmiChatMessage(role: .agent, kind: .summary, content: "")
+        store.messages = [header, answer]
+        XCTAssertEqual(store.displayedTurns.last?.finalMessage?.content, "")
+        XCTAssertNil(store.displayedReadTargets[answer.id])
+        store.messages[1] = .init(id: answer.id, role: .agent, kind: .summary, content: "Final")
+        XCTAssertEqual(store.displayedTurns.last?.finalMessage?.content, "Final")
+        XCTAssertEqual(store.displayedReadTargets[answer.id], header.id)
+        store.messages = []
+        XCTAssertTrue(store.displayedTurns.isEmpty)
+        XCTAssertTrue(store.displayedReadTargets.isEmpty)
+    }
+
     func testUnsentRecommendationRestoresOnlyForItsOwnLatestTurn() throws {
         for hasNewTurn in [false, true] {
             let fixture = try ChatReadFixture(surface: .chat)

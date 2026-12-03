@@ -229,7 +229,7 @@ struct ChatScreen: View {
     @State private var turnWindow = ChatTurnWindow()
 
     private var turns: [ChatTurn] {
-        store.hasLoadedDisplayedConversation ? ChatTurn.build(from: store.messages) : []
+        store.hasLoadedDisplayedConversation ? store.displayedTurns : []
     }
 
     private var showsContextWheel: Bool {
@@ -428,9 +428,9 @@ struct ChatScreen: View {
                 Label(PalmiL10n.tr("chat.thinking.configure"), systemImage: "slider.horizontal.3")
             }
         } label: {
-            Label(selectedThinkingTitle, systemImage: "brain")
+            Text(selectedThinkingTitle)
                 .font(.system(size: 13, weight: .semibold))
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 14)
                 .frame(height: composerControlSize)
                 .glassEffect(.regular.interactive(), in: Capsule())
                 .contentShape(Capsule())
@@ -442,57 +442,39 @@ struct ChatScreen: View {
 
     // MARK: - 推理面板（统一外壳）：配置 · 思考强度滑条 · 模型
 
-    private struct ThinkingLevel {
-        let title: String
-        /// nil 表示关闭思考。
-        let effort: String?
-    }
-
-    private var thinkingLevels: [ThinkingLevel] {
-        [ThinkingLevel(title: PalmiL10n.tr("chat.thinking.off"), effort: nil)]
-            + modelEffortMenuOptions.compactMap { option in
-                guard case .effort(let effort, _) = option.action else { return nil }
-                return ThinkingLevel(title: thinkingLevelTitle(effort.rawValue), effort: effort.rawValue)
-            }
-    }
-
-    private var selectedThinkingLevelIndex: Int {
-        guard isSelectedModelThinkingEnabled else { return 0 }
-        let efforts = modelEffortMenuOptions
-        guard let index = efforts.firstIndex(where: { isSelectedModelReasoningOption($0) }) else { return 0 }
-        return index + 1
-    }
-
-    private func applyThinkingLevel(_ index: Int) {
-        let levels = thinkingLevels
-        guard levels.indices.contains(index), index != selectedThinkingLevelIndex else { return }
-        performQuickSettingsMutation {
-            if let effort = levels[index].effort {
-                setModelThinkingEnabled(true)
-                setSelectedModelEffort(effort)
-            } else {
-                setModelThinkingEnabled(false)
-            }
+    @ViewBuilder
+    private func thinkingSelection<Content: View>(
+        @ViewBuilder content: @escaping (PalmiThinkingSelection, @escaping (Int) -> Void) -> Content
+    ) -> some View {
+        let state = modelSelectionState
+        if let profile = state.connectionID {
+            PalmiThinkingPreferenceView(provider: state.selectedProviderID, profile: profile,
+                                        model: state.selectedModel.id, content: content)
+        } else {
+            content(PalmiThinkingSelection(enabled: nil, effort: nil), { _ in })
         }
     }
 
-    /// 聊天与专业共用：输入栏上一颗「🧠 档位」按钮，点开是推理面板。
+    /// 聊天与专业共用：输入栏上一颗「档位」按钮，点开是推理面板。
     private var unifiedReasoningButton: some View {
-        Button {
-            prepareQuickSettingsMenu()
-            isShowingReasoningPanel = true
-        } label: {
-            Label(selectedThinkingTitle, systemImage: "brain")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .padding(.horizontal, 12)
-                .frame(height: composerControlSize)
-                .glassEffect(.regular.interactive(), in: Capsule())
-                .contentShape(Capsule())
+        thinkingSelection { selection, _ in
+            let title = selection.title
+            Button {
+                prepareQuickSettingsMenu()
+                isShowingReasoningPanel = true
+            } label: {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(PalmiThinkingEffortSlider.accentColor(for: selection.index, count: selection.count))
+                    .padding(.horizontal, 14)
+                    .frame(height: composerControlSize)
+                    .glassEffect(.regular.interactive(), in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(PalmiL10n.tr("chat.thinking.title"))
+            .accessibilityValue(title)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(PalmiL10n.tr("chat.thinking.title"))
-        .accessibilityValue(selectedThinkingTitle)
         .popover(isPresented: $isShowingReasoningPanel, arrowEdge: .bottom) {
             reasoningPanel
                 .presentationCompactAdaptation(.popover)
@@ -500,8 +482,6 @@ struct ChatScreen: View {
     }
 
     private var reasoningPanel: some View {
-        let levels = thinkingLevels
-        let selectedIndex = min(selectedThinkingLevelIndex, levels.count - 1)
         let state = modelSelectionState
         return VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -513,9 +493,6 @@ struct ChatScreen: View {
                 }
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 17, weight: .medium))
-                        .frame(width: 24)
                     Text(PalmiL10n.tr("common.configure"))
                         .font(.body)
                     Spacer(minLength: 8)
@@ -530,40 +507,35 @@ struct ChatScreen: View {
             }
             .buttonStyle(.plain)
 
-            Divider().padding(.leading, 52)
+            Divider().padding(.horizontal, 16)
 
-            VStack(spacing: 14) {
-                HStack {
-                    Label(PalmiL10n.tr("chat.quickConfig.thinkingStrength"), systemImage: "brain")
-                        .font(.body)
-                    Spacer()
-                    Text(levels[selectedIndex].title)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .contentTransition(.numericText())
-                        .animation(.snappy(duration: 0.2), value: selectedIndex)
+            thinkingSelection { selection, select in
+                VStack(spacing: 14) {
+                    HStack {
+                        Text(PalmiL10n.tr("chat.quickConfig.thinkingStrength"))
+                            .font(.body)
+                        Spacer()
+                        Text(selection.title)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(PalmiThinkingEffortSlider.accentColor(for: selection.index, count: selection.count))
+                            .contentTransition(.numericText())
+                            .animation(.snappy(duration: 0.2), value: selection.index)
+                    }
+                    PalmiThinkingEffortSlider(
+                        selectedIndex: selection.index,
+                        count: selection.count,
+                        isDisabled: store.isLoading || state.model == nil,
+                        onSelect: select
+                    )
                 }
-                Slider(
-                    value: Binding(
-                        get: { Double(selectedIndex) },
-                        set: { applyThinkingLevel(Int($0.rounded())) }
-                    ),
-                    in: 0...Double(max(1, levels.count - 1)),
-                    step: 1
-                )
-                .disabled(store.isLoading || state.model == nil)
-                .sensoryFeedback(.selection, trigger: selectedIndex)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
 
-            Divider().padding(.leading, 52)
+            Divider().padding(.horizontal, 16)
 
             // 只有右侧的模型名是菜单按钮（系统弹出菜单从它本身展开），整行其余部分只是标签。
             HStack(spacing: 12) {
-                Image(systemName: "cpu")
-                    .font(.system(size: 17, weight: .medium))
-                    .frame(width: 24)
                 Text(PalmiL10n.tr("chat.model"))
                     .font(.body)
                 Spacer(minLength: 8)
@@ -595,7 +567,7 @@ struct ChatScreen: View {
             .frame(height: 50)
         }
         .padding(.vertical, 6)
-        .frame(width: 310)
+        .frame(width: 318)
     }
 
     private func makeSelectedModelReasoningOptions(
@@ -1139,7 +1111,7 @@ struct ChatScreen: View {
     }
 
     private func messageList(bottomClearance: CGFloat) -> some View {
-        let readTargets = ChatUnreadStore.readTargets(in: store.messages)
+        let readTargets = store.displayedReadTargets
         let readSelection = workspaceStore.selectedSelection
         let forkHeaderID = readSelection.flatMap { store.nextPromptSuggestions[$0]?.headerID }
         let allTurns = turns
@@ -6123,7 +6095,7 @@ private struct ChatTurnWindow {
     var limit = initialLimit
 }
 
-private struct ChatTurn: Identifiable {
+struct ChatTurn: Identifiable {
     let id: UUID
     let userMessage: PalmiChatMessage?
     let headerMessage: PalmiChatMessage?

@@ -211,35 +211,41 @@ struct CodeSyntaxToken: Equatable, Sendable {
 }
 
 enum CodeSyntaxHighlighter {
+    private struct Rules {
+        let lexical: NSRegularExpression?
+        let keywords: NSRegularExpression?
+    }
+
+    private static var rulesByLanguage: [String: Rules] = [:]
+    private static let numbers = try? NSRegularExpression(
+        pattern: #"(?<![\p{L}\p{N}_.])(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![\p{L}\p{N}_.])"#
+    )
+
     static func tokens(in code: String, language: String) -> [CodeSyntaxToken] {
         let language = CodeBlockContent(language: language, code: "").language
         guard supportedLanguages.contains(language), !code.isEmpty else { return [] }
 
-        let fullRange = NSRange(code.startIndex..<code.endIndex, in: code)
-        var tokens = lexicalTokens(in: code, language: language, range: fullRange)
-
-        appendMatches(
-            pattern: keywordPattern(for: language),
-            kind: .keyword,
-            in: code,
-            range: fullRange,
-            options: language == "sql" ? [.caseInsensitive] : [],
-            to: &tokens
-        )
-        appendMatches(
-            pattern: #"(?<![\p{L}\p{N}_.])(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![\p{L}\p{N}_.])"#,
-            kind: .number,
-            in: code,
-            range: fullRange,
-            to: &tokens
-        )
-
-        return tokens.sorted {
-            if $0.range.location == $1.range.location {
-                return $0.range.length > $1.range.length
-            }
-            return $0.range.location < $1.range.location
+        let rules: Rules
+        if let cached = rulesByLanguage[language] {
+            rules = cached
+        } else {
+            rules = Rules(
+                lexical: lexicalExpression(for: language),
+                keywords: keywordPattern(for: language).flatMap {
+                    try? NSRegularExpression(pattern: $0, options: language == "sql" ? [.caseInsensitive] : [])
+                }
+            )
+            rulesByLanguage[language] = rules
         }
+        let fullRange = NSRange(code.startIndex..<code.endIndex, in: code)
+        var tokens = rules.lexical?.matches(in: code, range: fullRange).compactMap { match -> CodeSyntaxToken? in
+            guard match.range.length > 0 else { return nil }
+            let kind: CodeSyntaxToken.Kind = match.range(at: 1).location == NSNotFound ? .string : .comment
+            return CodeSyntaxToken(kind: kind, range: match.range)
+        } ?? []
+        mergeMatches(rules.keywords, kind: .keyword, in: code, range: fullRange, into: &tokens)
+        mergeMatches(numbers, kind: .number, in: code, range: fullRange, into: &tokens)
+        return tokens
     }
 
     private static let supportedLanguages: Set<String> = [
@@ -247,11 +253,7 @@ enum CodeSyntaxHighlighter {
         "markdown", "python", "sql", "swift", "typescript", "xml", "yaml"
     ]
 
-    private static func lexicalTokens(
-        in code: String,
-        language: String,
-        range: NSRange
-    ) -> [CodeSyntaxToken] {
+    private static func lexicalExpression(for language: String) -> NSRegularExpression? {
         let commentPattern: String
         switch language {
         case "python", "bash", "yaml":
@@ -268,36 +270,31 @@ enum CodeSyntaxHighlighter {
 
         let stringPattern = #"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`"#
         let pattern = "(?:(\(commentPattern)))|(?:(\(stringPattern)))"
-        guard let expression = try? NSRegularExpression(pattern: pattern) else { return [] }
-
-        return expression.matches(in: code, range: range).compactMap { match in
-            let kind: CodeSyntaxToken.Kind = match.range(at: 1).location == NSNotFound
-                ? .string
-                : .comment
-            guard match.range.length > 0 else { return nil }
-            return CodeSyntaxToken(kind: kind, range: match.range)
-        }
+        return try? NSRegularExpression(pattern: pattern)
     }
 
-    private static func appendMatches(
-        pattern: String?,
-        kind: CodeSyntaxToken.Kind,
-        in code: String,
-        range: NSRange,
-        options: NSRegularExpression.Options = [],
-        to tokens: inout [CodeSyntaxToken]
+    // Both inputs are ordered and internally disjoint. Earlier passes own any overlap.
+    private static func mergeMatches(
+        _ expression: NSRegularExpression?, kind: CodeSyntaxToken.Kind, in code: String,
+        range: NSRange, into tokens: inout [CodeSyntaxToken]
     ) {
-        guard let pattern, !pattern.isEmpty,
-              let expression = try? NSRegularExpression(pattern: pattern, options: options) else {
-            return
-        }
-
-        for match in expression.matches(in: code, range: range) where match.range.length > 0 {
-            guard !tokens.contains(where: { NSIntersectionRange($0.range, match.range).length > 0 }) else {
-                continue
+        guard let expression else { return }
+        let matches = expression.matches(in: code, range: range)
+        guard !matches.isEmpty else { return }
+        var merged: [CodeSyntaxToken] = []
+        merged.reserveCapacity(tokens.count + matches.count)
+        var index = 0
+        for match in matches where match.range.length > 0 {
+            while index < tokens.count, NSMaxRange(tokens[index].range) <= match.range.location {
+                merged.append(tokens[index])
+                index += 1
             }
-            tokens.append(CodeSyntaxToken(kind: kind, range: match.range))
+            if index == tokens.count || NSMaxRange(match.range) <= tokens[index].range.location {
+                merged.append(CodeSyntaxToken(kind: kind, range: match.range))
+            }
         }
+        merged.append(contentsOf: tokens[index...])
+        tokens = merged
     }
 
     private static func keywordPattern(for language: String) -> String? {
@@ -386,13 +383,24 @@ enum CodeSyntaxHighlighter {
 struct AssistantMarkdownContentView: View {
     let markdown: String
 
-    private var blocks: [MarkdownContentBlock] {
-        MarkdownContentBlockParser.parse(markdown)
+    // Each visible message retains only its latest parse, including during streaming.
+    @State private var parsed = ParsedContent()
+
+    private final class ParsedContent {
+        private var source: String?
+        private var blocks: [MarkdownContentBlock] = []
+
+        func blocks(for markdown: String) -> [MarkdownContentBlock] {
+            if let source, source.utf8.elementsEqual(markdown.utf8) { return blocks }
+            blocks = MarkdownContentBlockParser.parse(markdown)
+            source = markdown
+            return blocks
+        }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+            ForEach(Array(parsed.blocks(for: markdown).enumerated()), id: \.offset) { _, block in
                 content(for: block)
             }
         }

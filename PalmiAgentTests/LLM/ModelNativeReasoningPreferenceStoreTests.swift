@@ -1,7 +1,38 @@
+import SwiftUI
 import XCTest
 @testable import PalmiAgent
 
 final class ModelNativeReasoningPreferenceStoreTests: XCTestCase {
+    @MainActor
+    func testRapidDetentsReachRequestReaderBeforeViewRefresh() throws {
+        let profile = UUID()
+        let model = APIModelDefinition(id: "slider-test", title: "Slider", summary: "")
+        typealias Preferences = ModelNativeReasoningPreferenceStore
+        defer {
+            UserDefaults.standard.removeObject(forKey: Preferences.enabledKey(providerID: .customOpenAI, profileID: profile, modelID: model.id))
+            UserDefaults.standard.removeObject(forKey: Preferences.effortKey(providerID: .customOpenAI, profileID: profile, modelID: model.id))
+        }
+        let checked = expectation(description: "Observed every selection synchronously")
+        let control = PalmiThinkingPreferenceView(provider: .customOpenAI, profile: profile, model: model.id) { _, select in
+            Color.clear.onAppear {
+                let requests: [ModelReasoningRequest] = [.off, .low, .medium, .high, .xhigh, .max]
+                for index in [3, 4, 5, 4, 3, 2, 1, 0, 5, 0] {
+                    select(index)
+                    XCTAssertEqual(Preferences.request(providerID: .customOpenAI, profileID: profile,
+                                                       model: model, fallback: .automatic), requests[index])
+                }
+                XCTAssertEqual(Preferences.effort(providerID: .customOpenAI, profileID: profile, modelID: model.id), "max")
+                checked.fulfill()
+            }
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: control)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        wait(for: [checked], timeout: 5)
+    }
+
     func testPreferencesAreIsolatedByConnectionProfile() throws {
         let defaults = try makeUserDefaults()
         let firstProfileID = UUID()

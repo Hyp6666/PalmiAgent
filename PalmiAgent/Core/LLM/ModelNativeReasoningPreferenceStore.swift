@@ -90,7 +90,7 @@ enum ModelNativeReasoningPreferenceStore {
         }
     }
 
-    private static func supportedEffort(_ rawValue: String) -> LLMReasoningEffort {
+    static func supportedEffort(_ rawValue: String) -> LLMReasoningEffort {
         switch LLMReasoningEffort(rawValue: rawValue) {
         case .low: return .low
         case .medium: return .medium
@@ -100,11 +100,11 @@ enum ModelNativeReasoningPreferenceStore {
         }
     }
 
-    private static func enabledKey(providerID: APIProviderID, profileID: UUID, modelID: String) -> String {
+    static func enabledKey(providerID: APIProviderID, profileID: UUID, modelID: String) -> String {
         "\(keyPrefix).enabled.\(providerID.rawValue).\(profileID.uuidString.lowercased()).\(modelID)"
     }
 
-    private static func effortKey(providerID: APIProviderID, profileID: UUID, modelID: String) -> String {
+    static func effortKey(providerID: APIProviderID, profileID: UUID, modelID: String) -> String {
         "\(keyPrefix).effort.\(providerID.rawValue).\(profileID.uuidString.lowercased()).\(modelID)"
     }
 }
