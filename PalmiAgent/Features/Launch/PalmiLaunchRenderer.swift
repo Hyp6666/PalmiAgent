@@ -82,17 +82,37 @@ private nonisolated final class FaceResources: @unchecked Sendable {
     let indices: MTLBuffer
     let indexCount: Int
     let noise: MTLTexture
-    init?(device: MTLDevice) async {
-        guard let queue = device.makeCommandQueue(),
-              let library = device.makeDefaultLibrary(),
+    @MainActor private(set) var neutralPipeline: MTLRenderPipelineState?
+    @MainActor private var requestedNeutralPipeline = false
+
+    private static func makePipeline(device: MTLDevice, neutralShapes: Bool) async -> MTLRenderPipelineState? {
+        let constants = MTLFunctionConstantValues()
+        var neutral = neutralShapes
+        constants.setConstantValue(&neutral, type: .bool, index: 0)
+        guard let library = device.makeDefaultLibrary(),
               let vertex = library.makeFunction(name: "launchFaceVertex"),
-              let fragment = library.makeFunction(name: "launchFaceFragment") else { return nil }
+              let fragment = try? await library.makeFunction(name: "launchFaceFragment", constantValues: constants)
+        else { return nil }
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = vertex
         descriptor.fragmentFunction = fragment
         descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
         descriptor.depthAttachmentPixelFormat = .depth32Float
-        guard let pipeline = try? await device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
+        return try? await device.makeRenderPipelineState(descriptor: descriptor)
+    }
+
+    // Draw with the full shader until the optional specialization is ready.
+    @MainActor func prepareNeutralPipeline() {
+        guard !requestedNeutralPipeline else { return }
+        requestedNeutralPipeline = true
+        Task(priority: .utility) {
+            neutralPipeline = await Self.makePipeline(device: queue.device, neutralShapes: true)
+        }
+    }
+
+    init?(device: MTLDevice) async {
+        guard let queue = device.makeCommandQueue(),
+              let pipeline = await Self.makePipeline(device: device, neutralShapes: false) else { return nil }
         let mesh = LaunchMesh()
         let depthConfig = MTLDepthStencilDescriptor()
         depthConfig.depthCompareFunction = .less
@@ -110,8 +130,10 @@ private nonisolated final class FaceResources: @unchecked Sendable {
         self.noise = noise
     }
 
-    func encode(_ frame: inout FaceFrame, into encoder: MTLRenderCommandEncoder) {
-        encoder.setRenderPipelineState(pipeline)
+    func encode(_ frame: inout FaceFrame, into encoder: MTLRenderCommandEncoder,
+                neutralPipeline: MTLRenderPipelineState? = nil) {
+        let neutralShapes = frame.mood.z == 0 && frame.material.face.z == 0
+        encoder.setRenderPipelineState(neutralShapes ? (neutralPipeline ?? pipeline) : pipeline)
         encoder.setDepthStencilState(depth)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
         encoder.setVertexBytes(&frame, length: MemoryLayout<FaceFrame>.stride, index: 1)
@@ -372,14 +394,22 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
                           touch: SIMD4(motion.touch.x, motion.touch.y, motion.press, flood),
                           mood: SIMD4(motion.mood, 0),
                           light: SIMD4(light, waveGate), halfway: SIMD4(halfway, 0), material: material)
-        resources.encode(&frame, into: encoder)
+        resources.encode(&frame, into: encoder, neutralPipeline: resources.neutralPipeline)
         let slots = self.slots
         command.addCompletedHandler { _ in slots.signal() }
         if let onFirstFrame {
             self.onFirstFrame = nil
+            resources.prepareNeutralPipeline()
+            #if targetEnvironment(simulator)
+            // The simulator SDK doesn't expose MTLDrawable's presentation callback.
+            command.addCompletedHandler { _ in
+                Task { @MainActor in onFirstFrame() }
+            }
+            #else
             drawable.addPresentedHandler { _ in
                 Task { @MainActor in onFirstFrame() }
             }
+            #endif
         }
         command.present(drawable)
         command.commit()

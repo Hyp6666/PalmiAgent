@@ -1,7 +1,32 @@
+import MetalKit
+import SwiftUI
 import XCTest
 @testable import PalmiAgent
 
 final class PalmiCompanionTests: XCTestCase {
+    @MainActor
+    func testRuntimeDrawableTracksNativePixelsAtBothPanelSizes() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let host = UIHostingController(rootView: PalmiRuntimeFace(playbackActive: false, tapped: {}))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func surface(in view: UIView) -> MTKView? {
+            if let metal = view as? MTKView { return metal }
+            return view.subviews.lazy.compactMap { surface(in: $0) }.first
+        }
+        for side: CGFloat in [220, 124] {
+            host.view.bounds.size = CGSize(width: side, height: side)
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            let metal = try XCTUnwrap(surface(in: host.view))
+            XCTAssertGreaterThan(metal.bounds.width, 0)
+            XCTAssertEqual(metal.drawableSize.width, (metal.bounds.width * scene.screen.nativeScale).rounded())
+            XCTAssertEqual(metal.drawableSize.height, (metal.bounds.height * scene.screen.nativeScale).rounded())
+        }
+    }
+
     func testBottomWaitAppearsRetractsOnOutputAndRespectsTouch() {
         var state = PalmiCompanionPresentation()
         let run = UUID()

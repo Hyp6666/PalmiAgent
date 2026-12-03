@@ -291,7 +291,7 @@ private struct LaunchSurface: UIViewRepresentable {
         override func layoutSubviews() {
             super.layoutSubviews()
             guard bounds.width > 0, bounds.height > 0 else { return }
-            let scale: CGFloat = lowPower ? 1 : 1.5
+            let scale = window?.windowScene?.screen.nativeScale ?? traitCollection.displayScale
             let size = CGSize(width: max(1, (bounds.width * scale).rounded()),
                               height: max(1, (bounds.height * scale).rounded()))
             if drawableSize != size { drawableSize = size }
@@ -363,6 +363,7 @@ private struct LaunchSurface: UIViewRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
+            setNeedsLayout()
             applyClock()
         }
 

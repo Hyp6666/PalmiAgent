@@ -91,6 +91,8 @@ float inkAt(float distance) {
     return 1.0 - smoothstep(-aa, aa, distance);
 }
 
+constant bool neutralFeatureShapes [[function_constant(0)]];
+
 fragment half4 launchFaceFragment(Surface in [[stage_in]], constant Frame &frame [[buffer(1)]],
                                  texture3d<float> lattice [[texture(0)]]) {
     float3 n = normalize(in.normal);
@@ -154,9 +156,13 @@ fragment half4 launchFaceFragment(Surface in [[stage_in]], constant Frame &frame
     // Bend the existing eye shape continuously as the cheeks lift.
     eye.y -= smile * (0.014 * eye.x * eye.x - 4.5);
     float relaxedEye = capsule(eye,float2(26, mix(44.0, 10.0, smile) * opening));
-    float2 tilted = float2(eye.x+eye.y, eye.x-eye.y)*0.7071;
-    float dizzyEye = min(capsule(tilted,float2(23,6)), capsule(tilted.yx,float2(23,6)));
-    float eyeInk = inkAt(mix(relaxedEye,dizzyEye,frame.mood.z));
+    float eyeDistance = relaxedEye;
+    if (!neutralFeatureShapes) {
+        float2 tilted = float2(eye.x+eye.y, eye.x-eye.y)*0.7071;
+        float dizzyEye = min(capsule(tilted,float2(23,6)), capsule(tilted.yx,float2(23,6)));
+        eyeDistance = mix(relaxedEye,dizzyEye,frame.mood.z);
+    }
+    float eyeInk = inkAt(eyeDistance);
     float glint = inkAt(length(eye-float2(-11,-23*opening))-6) * eyeInk * opening;
     // M473 610 Q512 619 551 610, with round 15-unit stroke.
     float pucker = frame.touch.z;
@@ -167,7 +173,9 @@ fragment half4 launchFaceFragment(Surface in [[stage_in]], constant Frame &frame
     float mouthDistance = length(p-float2(x+512.0,smileY))-7.5;
     float2 lips = (p-float2(512,613))/float2(16,12);
     float mouth = inkAt(mix(mouthDistance,(length(lips)-1.0)*12,smoothstep(0.35,1.0,pucker)));
-    mouth = mix(mouth, inkAt(length((p-float2(512,616))/float2(15,21))*15.0-15.0), frame.face.z);
+    if (!neutralFeatureShapes) {
+        mouth = mix(mouth, inkAt(length((p-float2(512,616))/float2(15,21))*15.0-15.0), frame.face.z);
+    }
     float front = smoothstep(0.02,0.20,in.objectNormal.z);
     color = mix(color,float3(0.071,0.125,0.165),front*max(eyeInk*0.92,mouth*0.72));
     color = mix(color,float3(0.98,1,1),glint*front*0.82);
