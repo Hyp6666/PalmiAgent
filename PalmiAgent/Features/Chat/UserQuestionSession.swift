@@ -102,21 +102,44 @@ enum UserQuestionAnswer: Equatable, Sendable {
     }
 }
 
-/// A question can use the most recently visible host for its originating conversation.
-struct UserQuestionHosts {
-    private var visible: [(id: UUID, selection: WorkspaceSelection)] = []
+/// Tracks visible conversation presentation contexts so `ask_user` anchors above active bottom controls
+/// and only shows "return to conversation" when viewing a different thread.
+struct UserQuestionPresentationContexts {
+    static let defaultBottomClearance: CGFloat = 12
 
-    func host(for source: WorkspaceSelection?) -> UUID? {
-        guard let source else { return nil }
-        return visible.last { $0.selection == source }?.id
+    private struct Entry {
+        let id: UUID
+        var selection: WorkspaceSelection?
+        var bottomClearance: CGFloat
+    }
+
+    private var entries: [Entry] = []
+
+    var activeSelection: WorkspaceSelection? {
+        entries.last?.selection
+    }
+
+    var activeBottomClearance: CGFloat {
+        entries.last?.bottomClearance ?? Self.defaultBottomClearance
     }
 
     @discardableResult
-    mutating func update(_ id: UUID, selection: WorkspaceSelection?) -> Bool {
-        guard visible.first(where: { $0.id == id })?.selection != selection else { return false }
-        visible.removeAll { $0.id == id }
-        if let selection { visible.append((id, selection)) }
+    mutating func update(_ id: UUID, selection: WorkspaceSelection?, bottomClearance: CGFloat) -> Bool {
+        let clamped = max(Self.defaultBottomClearance, bottomClearance)
+        if let last = entries.last, last.id == id,
+           last.selection == selection, abs(last.bottomClearance - clamped) < 0.5 {
+            return false
+        }
+        entries.removeAll { $0.id == id }
+        entries.append(Entry(id: id, selection: selection, bottomClearance: clamped))
         return true
+    }
+
+    @discardableResult
+    mutating func remove(_ id: UUID) -> Bool {
+        let countBefore = entries.count
+        entries.removeAll { $0.id == id }
+        return entries.count != countBefore
     }
 }
 

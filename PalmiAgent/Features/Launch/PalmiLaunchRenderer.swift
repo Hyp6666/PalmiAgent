@@ -220,7 +220,6 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
     private let launch: Bool
     var reducedMotion = false
     var previewBlink: Float?
-    var gazeBias: Float = 0
     private weak var companionPose: PalmiCompanionPose?
     func restorePose(from pose: PalmiCompanionPose?) {
         companionPose = pose
@@ -354,7 +353,7 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
         let b2 = (time + 1.1).truncatingRemainder(dividingBy: 9.3)
         let blink: Float = reducedMotion ? 1 : 1 - 0.94 * max(exp(-pow((b-0.2)/0.07,2)), exp(-pow((b2-0.2)/0.07,2)))
         if previewBlink == nil { companionPose?.rotation = motion.rotation }
-        let gaze = motion.gaze * SIMD2<Float>(22,13) + SIMD2(0, gazeBias * 8)
+        let gaze = motion.gaze * SIMD2<Float>(22,13)
         let t: Float = reducedMotion ? 0 : time
         let light = simd_normalize(SIMD3(-0.35 + 0.7 * motion.touch.x + 0.12 * sin(t * 0.85),
                                          0.55 - 0.7 * motion.touch.y + 0.055 * sin(t * 0.61), 0.8))

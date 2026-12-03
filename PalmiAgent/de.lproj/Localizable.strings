@@ -2049,3 +2049,6 @@
 "greatPalmi.palette.tide" = "Gezeiten";
 "greatPalmi.palette.dusk" = "Abendrot";
 "greatPalmi.palette.ember" = "Glut";
+"chat.quote.followUp" = "Rückfrage";
+"chat.action.regenerate.confirmTitle" = "Antwort neu generieren?";
+"chat.action.regenerate.confirmMessage" = "Beim erneuten Generieren wird Ihre Nachricht noch einmal verarbeitet. Die neue Antwort kann vom aktuellen Ergebnis abweichen. Möchten Sie fortfahren?";

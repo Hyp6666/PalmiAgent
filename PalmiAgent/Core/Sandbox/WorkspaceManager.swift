@@ -1540,12 +1540,35 @@ extension WorkspaceManager {
         onChatMessagesSaved?(selection, messages)
     }
 
+    static func nextBranchTitle(from baseName: String, existingTitles: [String]) -> String {
+        let trimmed = baseName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let root = trimmed.replacingOccurrences(
+            of: #"\s+\(\d+\)$"#,
+            with: "",
+            options: .regularExpression
+        )
+        let effectiveRoot = root.isEmpty ? trimmed : root
+        let existing = Set(existingTitles.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+        var number = 2
+        while existing.contains("\(effectiveRoot) (\(number))") {
+            number += 1
+        }
+        return "\(effectiveRoot) (\(number))"
+    }
+
     func branchHistory(_ messages: [PalmiChatMessage], through messageID: UUID, in source: WorkspaceSelection,
                        configure: (WorkspaceSelection) throws -> Void = { _ in }) throws -> WorkspaceSelection {
         let prefix = try ConversationHistory.snapshot(messages, through: messageID)
         let project = try readProject(at: projectDirectoryURL(for: source.projectID))
         let oldThread = try readThread(at: threadDirectoryURL(for: source.projectID, threadID: source.threadID))
-        let title = PalmiL10n.tr("chat.action.branchTitle", project.surface == .chat ? project.name : oldThread.name)
+        let title: String
+        if project.surface == .chat {
+            let existing = ((try? listProjects(on: .chat)) ?? []).map(\.name)
+            title = Self.nextBranchTitle(from: project.name, existingTitles: existing)
+        } else {
+            let existing = ((try? listThreads(in: project.id)) ?? []).map(\.name)
+            title = Self.nextBranchTitle(from: oldThread.name, existingTitles: existing)
+        }
         let newProject = project.surface == .chat
             ? try createProject(named: title, surface: .chat, initialThreadName: nil, activate: false) : nil
         var createdThread: WorkspaceThreadRecord?

@@ -2049,3 +2049,6 @@
 "greatPalmi.palette.tide" = "المد";
 "greatPalmi.palette.dusk" = "الغسق";
 "greatPalmi.palette.ember" = "الجمر";
+"chat.quote.followUp" = "متابعة";
+"chat.action.regenerate.confirmTitle" = "هل تريد إعادة توليد الإجابة؟";
+"chat.action.regenerate.confirmMessage" = "ستؤدي إعادة التوليد إلى معالجة رسالتك مرة أخرى، وقد يختلف الرد الجديد عن النتيجة الحالية. يرجى التأكيد إذا كنت ترغب في المتابعة.";

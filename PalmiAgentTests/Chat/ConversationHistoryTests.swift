@@ -73,9 +73,49 @@ final class ConversationHistoryTests: XCTestCase {
         let input = PalmiQuotedInput(quotes: [excerpt, question], text: "Go east.")
         XCTAssertEqual(input.comment(for: excerpt), "Why?")
         XCTAssertEqual(input.comment(for: question), "Go east.")
-        XCTAssertTrue(input.modelText.contains("[\(PalmiComposerQuote.label(2))](\(question.link))\n> Which direction?"))
+        XCTAssertTrue(input.modelText.contains("[\(PalmiL10n.tr("chat.quote.followUp"))](\(question.link))\n> Which direction?"))
         XCTAssertEqual(input.modelText.components(separatedBy: "Go east.").count, 2)
         XCTAssertFalse(input.formatted.contains("palmi-quote://"))
+
+        let editedQuestion = PalmiComposerQuote(kind: .question, source: "Which direction?", comment: "Go east.")
+        let editedInput = PalmiQuotedInput(quotes: [excerpt, editedQuestion], text: "Extra note.")
+        XCTAssertEqual(editedInput.comment(for: editedQuestion), "Go east.")
+        XCTAssertTrue(editedInput.modelText.contains("[\(PalmiL10n.tr("chat.quote.followUp"))](\(editedQuestion.link))\n> Which direction?"))
+        XCTAssertTrue(editedInput.modelText.hasSuffix("Extra note."))
+    }
+
+    func testNextBranchTitleUsesParenthesizedNumbersWithoutNesting() throws {
+        XCTAssertEqual(WorkspaceManager.nextBranchTitle(from: "Topic", existingTitles: ["Topic"]), "Topic (2)")
+        XCTAssertEqual(WorkspaceManager.nextBranchTitle(from: "Topic", existingTitles: ["Topic", "Topic (2)"]), "Topic (3)")
+        XCTAssertEqual(WorkspaceManager.nextBranchTitle(from: "Topic (2)", existingTitles: ["Topic", "Topic (2)"]), "Topic (3)")
+
+        for surface in [WorkspaceProjectSurface.professional, .chat] {
+            let fixture = try ChatReadFixture(surface: surface)
+            defer { fixture.cleanUp() }
+            let source = fixture.selection
+            let baseTitle = surface == .chat
+                ? (fixture.workspace.selectedProject?.name ?? "")
+                : (fixture.workspace.selectedThread?.name ?? "")
+            let question = PalmiChatMessage(role: .user, content: "Start")
+            let answer = PalmiChatMessage(role: .agent, kind: .summary, content: "Reply")
+            try fixture.save([question, answer])
+            fixture.store.loadMessagesForActiveThread()
+
+            let firstBranch = try XCTUnwrap(fixture.store.branch(through: answer.id, in: source))
+            XCTAssertTrue(fixture.workspace.activateConversation(firstBranch))
+            let firstTitle = surface == .chat
+                ? fixture.workspace.selectedProject?.name
+                : fixture.workspace.selectedThread?.name
+            XCTAssertEqual(firstTitle, "\(baseTitle) (2)")
+
+            fixture.store.loadMessagesForActiveThread()
+            let secondBranch = try XCTUnwrap(fixture.store.branch(through: answer.id, in: firstBranch))
+            XCTAssertTrue(fixture.workspace.activateConversation(secondBranch))
+            let secondTitle = surface == .chat
+                ? fixture.workspace.selectedProject?.name
+                : fixture.workspace.selectedThread?.name
+            XCTAssertEqual(secondTitle, "\(baseTitle) (3)")
+        }
     }
 
     func testActionRowFitsPhoneAndNarrowTabletInBothAppearances() async throws {

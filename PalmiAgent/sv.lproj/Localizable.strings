@@ -2049,3 +2049,6 @@
 "greatPalmi.palette.tide" = "Tidvatten";
 "greatPalmi.palette.dusk" = "Skymning";
 "greatPalmi.palette.ember" = "Glöd";
+"chat.quote.followUp" = "Följdfråga";
+"chat.action.regenerate.confirmTitle" = "Generera om svaret?";
+"chat.action.regenerate.confirmMessage" = "Om du genererar om behandlas ditt meddelande på nytt och det nya svaret kan skilja sig från det nuvarande. Vill du fortsätta?";

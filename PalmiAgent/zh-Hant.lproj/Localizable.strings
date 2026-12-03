@@ -2097,3 +2097,6 @@
 "greatPalmi.palette.tide" = "潮汐";
 "greatPalmi.palette.dusk" = "晚霞";
 "greatPalmi.palette.ember" = "餘燼";
+"chat.quote.followUp" = "追問";
+"chat.action.regenerate.confirmTitle" = "確認重新生成回答？";
+"chat.action.regenerate.confirmMessage" = "重新生成將再次處理你的該則訊息，新的回覆內容可能與目前結果有所不同，請確認是否繼續。";

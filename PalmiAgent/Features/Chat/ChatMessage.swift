@@ -237,6 +237,20 @@ struct PalmiComposerQuote: Identifiable, Codable, Equatable, Sendable {
         PalmiL10n.tr("chat.quote.number", number)
     }
 
+    func displayLabel(number: Int) -> String {
+        kind == .question ? PalmiL10n.tr("chat.quote.followUp") : Self.label(number)
+    }
+
+    static func displayNumber(for quote: PalmiComposerQuote, in quotes: [PalmiComposerQuote]) -> Int {
+        guard quote.kind == .excerpt else { return 1 }
+        var ordinal = 0
+        for item in quotes where item.kind == .excerpt {
+            ordinal += 1
+            if item.id == quote.id { return ordinal }
+        }
+        return max(1, ordinal)
+    }
+
     var link: String { "palmi-quote://ref/" + id.uuidString.lowercased() }
 }
 
@@ -248,12 +262,16 @@ struct PalmiQuotedInput: Codable, Equatable, Sendable {
     var modelText: String { render(forModel: true) }
 
     func comment(for quote: PalmiComposerQuote) -> String {
-        quote.kind == .question ? text : quote.comment
+        if quote.kind == .question {
+            return quote.comment.isEmpty ? text : quote.comment
+        }
+        return quote.comment
     }
 
     private func render(forModel: Bool) -> String {
-        var blocks = quotes.enumerated().map { index, quote in
-            let label = PalmiComposerQuote.label(index + 1)
+        var blocks = quotes.map { quote in
+            let number = PalmiComposerQuote.displayNumber(for: quote, in: quotes)
+            let label = quote.displayLabel(number: number)
             let heading = forModel ? "[\(label)](\(quote.link))" : label
             let source = forModel
                 ? quote.source.components(separatedBy: .newlines).map { "> " + $0 }.joined(separator: "\n")
@@ -263,7 +281,9 @@ struct PalmiQuotedInput: Codable, Equatable, Sendable {
             if !comment.isEmpty { sections += [PalmiL10n.tr("chat.quote.comment"), comment] }
             return sections.joined(separator: "\n")
         }
-        if !text.isEmpty && !quotes.contains(where: { $0.kind == .question }) { blocks.append(text) }
+        if !text.isEmpty && !quotes.contains(where: { $0.kind == .question && $0.comment.isEmpty }) {
+            blocks.append(text)
+        }
         return blocks.joined(separator: "\n\n")
     }
 }

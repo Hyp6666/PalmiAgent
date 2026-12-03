@@ -2097,3 +2097,6 @@
 "greatPalmi.palette.tide" = "Tide";
 "greatPalmi.palette.dusk" = "Dusk";
 "greatPalmi.palette.ember" = "Ember";
+"chat.quote.followUp" = "Follow-up";
+"chat.action.regenerate.confirmTitle" = "Regenerate Response?";
+"chat.action.regenerate.confirmMessage" = "Regenerating will reprocess your message and may produce a different response. Please confirm if you would like to continue.";

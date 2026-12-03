@@ -25,23 +25,52 @@ struct ChatQuoteSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 18) {
                     Text(verbatim: request.quote.source)
                         .font(.body)
                         .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading, 12)
-                        .overlay(alignment: .leading) { Rectangle().fill(.blue.opacity(0.45)).frame(width: 2) }
+                        .overlay(alignment: .leading) {
+                            Capsule()
+                                .fill(Color.accentColor.opacity(0.65))
+                                .frame(width: 3)
+                        }
+                        .padding(14)
+                        .background(
+                            Color(uiColor: .secondarySystemFill),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        )
+
                     if !request.readOnly || !comment.isEmpty {
-                        Divider()
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(PalmiL10n.tr("chat.quote.comment")).font(.subheadline).foregroundStyle(.secondary)
+                            Text(PalmiL10n.tr(request.quote.kind == .question ? "chat.quote.reply" : "chat.quote.comment"))
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.secondary)
                             if request.readOnly {
-                                Text(verbatim: comment).textSelection(.enabled)
+                                Text(verbatim: comment)
+                                    .font(.body)
+                                    .textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(14)
+                                    .background(
+                                        Color(uiColor: .secondarySystemFill),
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    )
                             } else {
                                 TextField("", text: $comment, axis: .vertical)
-                                    .accessibilityLabel(PalmiL10n.tr("chat.quote.comment"))
+                                    .font(.body)
+                                    .accessibilityLabel(
+                                        PalmiL10n.tr(request.quote.kind == .question ? "chat.quote.reply" : "chat.quote.comment")
+                                    )
                                     .lineLimit(2...8)
                                     .focused($focused)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 12)
+                                    .background(
+                                        Color(uiColor: .secondarySystemFill),
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    )
                             }
                         }
                     }
@@ -49,7 +78,7 @@ struct ChatQuoteSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
             }
-            .navigationTitle(PalmiComposerQuote.label(request.number))
+            .navigationTitle(request.quote.displayLabel(number: request.number))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !request.readOnly {
@@ -82,36 +111,69 @@ struct ChatQuoteStrip: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                ForEach(Array(quotes.enumerated()), id: \.element.id) { index, quote in
-                    HStack(spacing: 0) {
-                        Button { open(quote, index + 1) } label: {
-                            HStack(spacing: 5) {
-                                Text(PalmiComposerQuote.label(index + 1))
-                                    .font(.footnote.weight(.medium)).foregroundStyle(.blue)
-                                Text(verbatim: quote.source)
-                                    .font(.footnote).foregroundStyle(.secondary)
-                                    .lineLimit(1).frame(maxWidth: 145, alignment: .leading)
-                            }
-                            .frame(minHeight: 44)
-                            .contentShape(.rect)
-                        }
-                        if let remove {
-                            Button { remove(quote.id) } label: {
-                                Image(systemName: "xmark").font(.caption2.weight(.medium)).foregroundStyle(.secondary)
-                                    .frame(width: 44, height: 44).contentShape(.rect)
-                            }
-                            .accessibilityLabel(PalmiL10n.tr("bionic.cancelQuote"))
-                        }
-                    }
-                    .buttonStyle(.plain)
-
+            HStack(spacing: 8) {
+                ForEach(quotes) { quote in
+                    let number = PalmiComposerQuote.displayNumber(for: quote, in: quotes)
+                    let badge = quote.displayLabel(number: number)
+                    chip(for: quote, number: number, badge: badge)
                 }
             }
+            .padding(.vertical, 2)
         }
         .defaultScrollAnchor(remove == nil ? .trailing : .leading, for: .alignment)
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func chip(for quote: PalmiComposerQuote, number: Int, badge: String) -> some View {
+        let content = HStack(spacing: 2) {
+            Button { open(quote, number) } label: {
+                HStack(spacing: 6) {
+                    Text(badge)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(quote.kind == .question ? Color.primary : Color.accentColor)
+                    Text(verbatim: quote.source)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .frame(maxWidth: 160, alignment: .leading)
+                }
+                .frame(minHeight: 30)
+                .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+
+            if let remove {
+                Button { remove(quote.id) } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 22, height: 22)
+                        .background(Color.primary.opacity(0.08), in: .circle)
+                        .frame(width: 32, height: 34)
+                        .contentShape(.circle)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(PalmiL10n.tr("bionic.cancelQuote"))
+            }
+        }
+
+        if remove != nil {
+            content
+                .padding(.leading, 12)
+                .padding(.trailing, 4)
+                .frame(height: 34)
+                .glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            content
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .background(Color.primary.opacity(0.055), in: .capsule)
+                .overlay {
+                    Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                }
+        }
     }
 }

@@ -2097,3 +2097,6 @@
 "greatPalmi.palette.tide" = "밀물";
 "greatPalmi.palette.dusk" = "노을";
 "greatPalmi.palette.ember" = "불씨";
+"chat.quote.followUp" = "후속 질문";
+"chat.action.regenerate.confirmTitle" = "답변을 다시 생성하시겠습니까?";
+"chat.action.regenerate.confirmMessage" = "다시 생성하면 이 메시지를 다시 처리하며, 새로운 답변은 현재 내용과 다를 수 있습니다. 계속하시겠습니까?";

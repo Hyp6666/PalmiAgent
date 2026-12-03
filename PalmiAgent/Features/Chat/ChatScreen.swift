@@ -70,6 +70,13 @@ private struct WorkspaceFileCarouselPresentation: Identifiable {
     let initialFileID: UUID
 }
 
+private struct RegenerateRequest: Identifiable {
+    let id = UUID()
+    let user: PalmiChatMessage
+    let answerID: UUID
+    let selection: WorkspaceSelection
+}
+
 struct ChatScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -103,6 +110,7 @@ struct ChatScreen: View {
     @State private var quoteRequest: ChatQuoteRequest?
     @State private var focusAfterQuote: WorkspaceSelection?
     @State private var editRequest: ChatEditRequest?
+    @State private var pendingRegenerate: RegenerateRequest?
     @State private var actionError: String?
     @State private var answerSpeech = SpeechService()
     @State private var isShowingContextInfo = false
@@ -128,10 +136,6 @@ struct ChatScreen: View {
     @State private var companion = PalmiCompanionPresentation()
     @State private var companionPose = PalmiCompanionPose()
     @State private var companionHostID = UUID()
-    @State private var visibleForkID: UUID?
-    @State private var peekForkID: UUID?
-    @State private var highlightedFork = 0
-    @State private var recommendationGlance = false
     @State private var canvasHeight: CGFloat = 0
     @AppStorage(GreatPalmiSettingsScreen.runtimeKey) private var showsRuntimePalmi = true
     @State private var messageGeometryReady = false
@@ -641,8 +645,14 @@ struct ChatScreen: View {
         return .waiting
     }
 
+    private var bottomWaitStageHeight: CGFloat {
+        guard palmiWellAvailable, companion.placement == .bottomWait else { return 0 }
+        let available = max(0, canvasHeight - composerSectionHeight - navigationBarHeight)
+        return min(204, max(144, available * 0.34))
+    }
+
     private var messageBottomClearance: CGFloat {
-        max(96, composerSectionHeight + 10)
+        max(96, composerSectionHeight + 10) + (bottomWaitStageHeight > 0 ? bottomWaitStageHeight + 16 : 0)
     }
 
     private var chatCanvas: some View {
@@ -686,36 +696,42 @@ struct ChatScreen: View {
 
     private var companionCanvas: some View {
         chatCanvas
-        .onChange(of: companionHostSelection, initial: true) {
-            questionService?.setHost(companionHostID, selection: companionHostSelection)
+        .onAppear { syncQuestionPresentationContext() }
+        .onChange(of: questionPresentationActive) { _, _ in syncQuestionPresentationContext() }
+        .onChange(of: workspaceStore.selectedSelection) { _, _ in syncQuestionPresentationContext() }
+        .onChange(of: isDraft) { _, _ in syncQuestionPresentationContext() }
+        .onChange(of: composerSectionHeight) { _, _ in syncQuestionPresentationContext() }
+        .onDisappear { questionService?.clearPresentationContext(companionHostID) }
+        .task(id: automaticBottomWaitRun) {
+            guard let run = automaticBottomWaitRun else { return }
+            do { try await Task.sleep(for: .milliseconds(1200)) } catch { return }
+            guard automaticBottomWaitRun == run else { return }
+            withAnimation(companionAnimation) { companion.appearAtBottomWait(for: run) }
         }
-        .onDisappear { questionService?.setHost(companionHostID, selection: nil) }
-        .task(id: automaticAppearanceRun) {
-            guard let run = automaticAppearanceRun else { return }
-            do { try await Task.sleep(for: .seconds(2)) } catch { return }
-            guard automaticAppearanceRun == run else { return }
-            withAnimation(companionAnimation) { companion.appearForWait(run) }
+        .task(id: retractBottomWait) {
+            guard retractBottomWait else { return }
+            do { try await Task.sleep(for: .milliseconds(160)) } catch { return }
+            guard retractBottomWait else { return }
+            withAnimation(companionAnimation) { companion.collapseToOrb() }
         }
-        .task(id: retractCompanion) {
-            guard retractCompanion else { return }
-            do { try await Task.sleep(for: .milliseconds(220)) } catch { return }
-            guard retractCompanion else { return }
-            withAnimation(companionAnimation) { companion.select(.preview, run: nil) }
-        }
-        .task(id: currentAnswerFork?.headerID) {
-            peekForkID = nil
-            recommendationGlance = currentAnswerFork != nil
-            guard recommendationGlance else { return }
-            do { try await Task.sleep(for: .milliseconds(650)) } catch { return }
-            recommendationGlance = false
-        }
-        .onChange(of: questionService?.session.isExpanded) {
-            if embeddedQuestion != nil && questionService?.session.isExpanded == false {
-                companion.select(.preview, run: store.processingRunID)
+        .onChange(of: questionService?.prompt?.id) { _, promptID in
+            if promptID != nil && companion.placement == .bottomWait {
+                withAnimation(companionAnimation) { companion.yieldBottomWaitForQuestion() }
             }
         }
-        .onChange(of: embeddedQuestion?.id) { peekForkID = nil }
-        .onChange(of: isFocused) { if isFocused { peekForkID = nil } }
+        .onChange(of: messageListNearBottom) { _, nearBottom in
+            if !nearBottom && messageScrollIsInteracting && companion.placement == .bottomWait {
+                withAnimation(companionAnimation) { companion.collapseToOrb(suppressing: store.processingRunID) }
+            }
+        }
+        .onChange(of: isFocused) { _, focused in
+            if focused && companion.placement != .topOrb {
+                withAnimation(companionAnimation) { companion.collapseToOrb() }
+            }
+        }
+        .onChange(of: currentAnswerFork?.headerID) { _, headerID in
+            if headerID == nil { companion.clearTopCapsules() }
+        }
     }
 
     private var loadedChat: some View {
@@ -798,12 +814,38 @@ struct ChatScreen: View {
         )) {
             Button(PalmiL10n.tr("common.ok")) { actionError = nil }
         } message: { Text(actionError ?? "") }
+        .alert(
+            PalmiL10n.tr("chat.action.regenerate.confirmTitle"),
+            isPresented: Binding(
+                get: { pendingRegenerate != nil },
+                set: { if !$0 { pendingRegenerate = nil } }
+            ),
+            presenting: pendingRegenerate
+        ) { request in
+            Button(PalmiL10n.tr("common.cancel"), role: .cancel) {
+                pendingRegenerate = nil
+            }
+            Button(PalmiL10n.tr("chat.action.regenerate")) {
+                pendingRegenerate = nil
+                guard workspaceStore.selectedSelection == request.selection else { return }
+                feedback()
+                if let target = store.regenerate(request.user, answerID: request.answerID, in: request.selection) {
+                    navigateToBranch(target)
+                }
+                actionError = store.errorMessage
+            }
+        } message: { _ in
+            Text(PalmiL10n.tr("chat.action.regenerate.confirmMessage"))
+        }
         .sheet(item: $quoteRequest, onDismiss: {
             if let selection = focusAfterQuote, selection == workspaceStore.selectedSelection { isFocused = true }
             focusAfterQuote = nil
         }) { request in
             ChatQuoteSheet(request: request) { quote in
                 guard request.selection == workspaceStore.selectedSelection, store.hasLoadedDisplayedConversation else { return }
+                if quote.kind == .question {
+                    store.pendingQuotes.removeAll { $0.kind == .question && $0.id != quote.id }
+                }
                 if let index = store.pendingQuotes.firstIndex(where: { $0.id == quote.id }) {
                     store.pendingQuotes[index] = quote
                 } else {
@@ -956,10 +998,47 @@ struct ChatScreen: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+        .overlay(alignment: .bottom) {
+            if palmiWellAvailable && companion.placement == .bottomWait {
+                PalmiBottomWaitStage(
+                    availableHeight: max(0, canvasHeight - composerSectionHeight - navigationBarHeight),
+                    pose: companionPose,
+                    active: companionPlaybackActive,
+                    contact: { companion.touching = $0 }
+                )
+                .padding(.bottom, composerSectionHeight + 12)
+                .transition(
+                    reduceMotion
+                    ? .opacity
+                    : .scale(scale: 0.88, anchor: .bottom).combined(with: .opacity)
+                )
+            }
+        }
         .overlay(alignment: .top) {
-            if palmiWellAvailable && companionForm != .preview {
-                companionOverlay
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -10)))
+            if palmiWellAvailable && companion.placement == .topStage {
+                PalmiTopStageOverlay(
+                    availableHeight: max(0, canvasHeight - composerSectionHeight),
+                    navigationBarTop: navigationBarHeight,
+                    backdropTint: chatCanvasTopColor,
+                    pose: companionPose,
+                    active: companionPlaybackActive,
+                    fork: currentAnswerFork?.content,
+                    showsCapsules: companion.showsTopCapsules && !store.isLoading && !isFocused,
+                    contact: { companion.touching = $0 },
+                    faceTapped: toggleTopPalmiCapsules,
+                    customReply: {
+                        if let fork = currentAnswerFork {
+                            quoteReplyFork(fork.content, headerID: fork.headerID)
+                        }
+                    },
+                    choose: { choice in
+                        if let fork = currentAnswerFork {
+                            sendReplyForkChoice(choice, headerID: fork.headerID)
+                        }
+                    },
+                    dismiss: dismissTopPalmiStage
+                )
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             }
         }
         .overlay { overlayBackdrop }
@@ -969,31 +1048,42 @@ struct ChatScreen: View {
         reduceMotion ? .easeOut(duration: 0.12) : .smooth(duration: 0.28)
     }
 
-    private var companionHostSelection: WorkspaceSelection? {
-        palmiWellAvailable && mayMarkVisibleAnswersRead && !launchIsCovering ? workspaceStore.selectedSelection : nil
+    private var companionPlaybackActive: Bool {
+        palmiWellAvailable && mayMarkVisibleAnswersRead && !launchIsCovering
     }
 
-    private var embeddedQuestion: UserQuestionSession.Prompt? {
-        guard let questionService, questionService.embeddedHostID == companionHostID,
-              let selection = companionHostSelection, questionService.prompt?.source == selection else { return nil }
-        return questionService.prompt
+    private var questionPresentationActive: Bool {
+        mayMarkVisibleAnswersRead && !launchIsCovering
     }
 
-    private var companionForm: PalmiCompanionForm {
-        if embeddedQuestion != nil {
-            return questionService?.session.isExpanded == true ? .window : .preview
+    private func syncQuestionPresentationContext() {
+        guard let questionService else { return }
+        if questionPresentationActive {
+            questionService.updatePresentationContext(
+                companionHostID,
+                selection: isDraft ? nil : workspaceStore.selectedSelection,
+                bottomClearance: composerSectionHeight
+            )
+        } else {
+            questionService.clearPresentationContext(companionHostID)
         }
-        return companion.form
     }
 
-    private var automaticAppearanceRun: UUID? {
-        guard companionHostSelection != nil, embeddedQuestion == nil, !isFocused,
-              companion.form == .preview, let run = store.processingRunID, run != companion.suppressedRun else { return nil }
+    private var automaticBottomWaitRun: UUID? {
+        guard companionPlaybackActive,
+              companion.placement == .topOrb,
+              !isFocused,
+              messageListNearBottom,
+              questionService?.prompt == nil,
+              let run = store.processingRunID,
+              run != companion.suppressedRun else {
+            return nil
+        }
         return run
     }
 
-    private var retractCompanion: Bool {
-        embeddedQuestion == nil && companion.shouldRetract(processing: store.processingRunID)
+    private var retractBottomWait: Bool {
+        companion.shouldRetractBottomWait(processing: store.processingRunID)
     }
 
     private var currentAnswerFork: ChatStore.AnswerFork? {
@@ -1003,76 +1093,49 @@ struct ChatScreen: View {
     private func resetCompanion() {
         companion = PalmiCompanionPresentation()
         companionPose = PalmiCompanionPose()
-        visibleForkID = nil
-        peekForkID = nil
     }
 
-    private func revealRecommendation() {
-        guard embeddedQuestion == nil, !store.isLoading, !isFocused, let fork = currentAnswerFork else { return }
-        if visibleForkID == fork.headerID {
-            highlightedFork += 1
-            peekForkID = nil
-        } else {
-            peekForkID = fork.headerID
-        }
-    }
-
-    private func tapCompanionPortal() {
-        if let question = embeddedQuestion, let questionService {
-            let expanded = questionService.session.isExpanded
-            if expanded { companion.select(.preview, run: store.processingRunID) }
-            questionService.setExpanded(!expanded, promptID: question.id)
-            return
-        }
+    private func openTopPalmiStage() {
+        isFocused = false
         withAnimation(companionAnimation) {
-            if companion.form == .preview {
-                companion.select(.window, run: store.processingRunID)
-                revealRecommendation()
-            } else {
-                companion.select(.preview, run: store.processingRunID)
-                peekForkID = nil
-            }
+            companion.openTopStage()
         }
     }
 
-    private var companionOverlay: some View {
-        GeometryReader { viewport in
-            let top = max(0, viewport.frame(in: .global).minY)
-            let available = max(0, viewport.size.height - composerSectionHeight)
-            let third = max(0, (top + viewport.size.height + viewport.safeAreaInsets.bottom) / 3 - top)
-            let asking = embeddedQuestion != nil
-            let stageHeight = min(available, asking ? min(80, available * 0.24) : max(88, third))
-            VStack(spacing: 6) {
-                PalmiCompanionStage(form: companionForm, pose: companionPose, active: companionHostSelection != nil,
-                                    height: stageHeight, lookingDown: retractCompanion, showsExpand: !asking,
-                                    expand: { withAnimation(companionAnimation) { companion.select(.large, run: store.processingRunID) } },
-                                    tapped: { revealRecommendation() },
-                                    contact: { companion.touching = $0 })
-                if let prompt = embeddedQuestion, let questionService {
-                    UserQuestionPanel<DragGesture>(service: questionService, prompt: prompt,
-                                                  maxExpandedHeight: max(140, available - stageHeight - 12), moveGesture: nil)
-                        .id(prompt.id)
-                        .frame(maxWidth: 380)
-                } else if let fork = currentAnswerFork, fork.headerID == peekForkID, !isFocused {
-                    answerForkCard(fork.content, headerID: fork.headerID)
-                        .frame(maxWidth: 420)
-                }
-            }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                if companionForm == .large {
-                    EllipticalGradient(stops: [
-                        .init(color: chatCanvasTopColor.opacity(0.98), location: 0),
-                        .init(color: chatCanvasTopColor.opacity(0.89), location: 0.38),
-                        .init(color: chatCanvasTopColor.opacity(0.46), location: 0.70),
-                        .init(color: chatCanvasTopColor.opacity(0), location: 1)
-                    ], center: UnitPoint(x: 0.5, y: 0.36), startRadiusFraction: 0, endRadiusFraction: 0.66)
-                    .frame(height: min(available, third))
-                    .allowsHitTesting(false).accessibilityHidden(true)
-                }
-            }
+    private func dismissTopPalmiStage() {
+        withAnimation(companionAnimation) {
+            companion.collapseToOrb()
         }
+    }
+
+    private func toggleTopPalmiCapsules() {
+        let ready = currentAnswerFork != nil && !store.isLoading && !isFocused
+        withAnimation(companionAnimation) {
+            companion.toggleTopCapsules(hasRecommendation: ready)
+        }
+    }
+
+    private func quoteReplyFork(_ fork: PalmiReplyFork, headerID: UUID) {
+        guard store.replyFork(for: headerID) == fork else { return }
+        withAnimation(companionAnimation) {
+            companion.collapseToOrb()
+        }
+        isFocused = false
+        if let existing = store.pendingQuotes.first(where: { $0.kind == .question && $0.source == fork.question }) {
+            let comment = existing.comment.isEmpty ? store.inputText : existing.comment
+            presentQuote(existing, number: 1, comment: comment)
+        } else {
+            presentQuote(PalmiComposerQuote(kind: .question, source: fork.question), number: 1, comment: "")
+        }
+    }
+
+    private func sendReplyForkChoice(_ choice: PalmiReplyFork.Choice, headerID: UUID) {
+        isFocused = false
+        isMessageAutoFollowEnabled = true
+        withAnimation(companionAnimation) {
+            companion.collapseToOrb()
+        }
+        store.sendSuggestedReply(choice, headerID: headerID)
     }
 
     private func messageList(bottomClearance: CGFloat) -> some View {
@@ -1475,16 +1538,21 @@ struct ChatScreen: View {
     }
 
     private func userBubble(_ message: PalmiChatMessage) -> some View {
-        VStack(alignment: .trailing, spacing: 8) {
+        let body = message.quotedInput?.text ?? message.content
+        let hasText = !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
+        return VStack(alignment: .trailing, spacing: 8) {
             if !message.attachments.isEmpty {
                 ChatAttachmentStack(
                     attachments: message.attachments,
                     resolvedURL: { try? workspaceStore.workspaceURL(for: $0.relativePath) },
                     onTap: { previewSessionAttachment($0) }
                 )
+                .contextMenu {
+                    if !hasText { userMessageContextMenu(message) }
+                }
             }
-            let body = message.quotedInput?.text ?? message.content
-            if !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if hasText {
                 SelectablePlainTextView(
                     text: body, textColor: .white, tintColor: .white, widthBehavior: .fitContent
                 )
@@ -1495,6 +1563,8 @@ struct ChatScreen: View {
                     RoundedRectangle(cornerRadius: 22, style: .continuous)
                         .fill(Color.accentColor)
                 )
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .contextMenu { userMessageContextMenu(message) }
                 .padding(.leading, 52)
             }
 
@@ -1502,22 +1572,27 @@ struct ChatScreen: View {
                 ChatQuoteStrip(quotes: quoted.quotes) { quote, number in
                     presentQuote(quote, number: number, comment: quoted.comment(for: quote), readOnly: true)
                 }
+                .contextMenu {
+                    if !hasText && message.attachments.isEmpty { userMessageContextMenu(message) }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .accessibilityElement(children: .contain)
-        .contextMenu {
-            if let selection = workspaceStore.selectedSelection {
-                Button(PalmiL10n.tr("chat.action.edit"), systemImage: "pencil") {
-                    feedback()
-                    editRequest = ChatEditRequest(message: message, selection: selection)
-                }
-                .disabled(store.isLoading || store.isCompactingContext)
-                branchButton(message.id)
-                Button(PalmiL10n.tr("chat.code.copy"), systemImage: "doc.on.doc") {
-                    feedback()
-                    UIPasteboard.general.string = message.content
-                }
+    }
+
+    @ViewBuilder
+    private func userMessageContextMenu(_ message: PalmiChatMessage) -> some View {
+        if let selection = workspaceStore.selectedSelection {
+            Button(PalmiL10n.tr("chat.action.edit"), systemImage: "pencil") {
+                feedback()
+                editRequest = ChatEditRequest(message: message, selection: selection)
+            }
+            .disabled(store.isLoading || store.isCompactingContext)
+            branchButton(message.id)
+            Button(PalmiL10n.tr("chat.code.copy"), systemImage: "doc.on.doc") {
+                feedback()
+                UIPasteboard.general.string = message.content
             }
         }
     }
@@ -1573,27 +1648,13 @@ struct ChatScreen: View {
                turn.headerMessage == nil || turn.headerMessage?.sessionHeader?.finishedAt != nil {
                 finalAnswerCompletionRow(for: turn, finalMessage: message)
                 if !isFocused, let headerID = turn.headerMessage?.id, let fork = store.replyFork(for: headerID) {
+                    let hiddenByTopCompanion = companion.placement == .topStage
+                        && companion.showsTopCapsules
+                        && currentAnswerFork?.headerID == headerID
                     answerForkCard(fork, headerID: headerID)
-                        .onGeometryChange(for: Bool.self) { proxy in
-                            let box = proxy.frame(in: .named("chat-root"))
-                            return box.minY >= 0 && box.maxY <= canvasHeight - composerSectionHeight
-                        } action: { visible in
-                            if visible {
-                                visibleForkID = headerID
-                                if peekForkID == headerID { peekForkID = nil }
-                            } else if visibleForkID == headerID { visibleForkID = nil }
-                        }
-                        .onDisappear { if visibleForkID == headerID { visibleForkID = nil } }
-                        .keyframeAnimator(initialValue: 0.0, trigger: highlightedFork) { card, strength in
-                            card.overlay {
-                                RoundedRectangle(cornerRadius: 18)
-                                    .strokeBorder(Color.accentColor.opacity(strength), lineWidth: 2)
-                                    .allowsHitTesting(false)
-                            }
-                        } keyframes: { _ in
-                            LinearKeyframe(0.8, duration: 0.13)
-                            LinearKeyframe(0, duration: 0.55)
-                        }
+                        .opacity(hiddenByTopCompanion ? 0 : 1)
+                        .allowsHitTesting(!hiddenByTopCompanion)
+                        .animation(companionAnimation, value: hiddenByTopCompanion)
                         .padding(.top, 4)
                         .transition(.opacity)
                 }
@@ -1604,24 +1665,18 @@ struct ChatScreen: View {
 
     private func answerForkCard(_ fork: PalmiReplyFork, headerID: UUID) -> some View {
         PalmiAnswerForkCard(fork: fork, customReply: {
-            guard store.replyFork(for: headerID) == fork else { return }
-            if !store.pendingQuotes.contains(where: { $0.kind == .question && $0.source == fork.question }) {
-                store.pendingQuotes.removeAll { $0.kind == .question }
-                store.pendingQuotes.append(PalmiComposerQuote(kind: .question, source: fork.question))
-            }
-            isFocused = true
+            quoteReplyFork(fork, headerID: headerID)
         }) { choice in
-            isFocused = false
-            isMessageAutoFollowEnabled = true
-            store.sendSuggestedReply(choice, headerID: headerID)
+            sendReplyForkChoice(choice, headerID: headerID)
         }
         .disabled(store.isLoading || store.isCompactingContext)
     }
 
     private func presentQuote(_ quote: PalmiComposerQuote, number: Int? = nil, comment: String? = nil, readOnly: Bool = false) {
         guard let selection = workspaceStore.selectedSelection, store.hasLoadedDisplayedConversation else { return }
-        quoteRequest = ChatQuoteRequest(quote: quote, selection: selection, number: number ?? store.pendingQuotes.count + 1,
-                                        displayedComment: comment ?? quote.comment, readOnly: readOnly || quote.kind == .question)
+        let resolvedNumber = number ?? PalmiComposerQuote.displayNumber(for: quote, in: store.pendingQuotes + [quote])
+        quoteRequest = ChatQuoteRequest(quote: quote, selection: selection, number: resolvedNumber,
+                                        displayedComment: comment ?? quote.comment, readOnly: readOnly)
     }
 
     private func feedback() {
@@ -1692,17 +1747,15 @@ struct ChatScreen: View {
             Button {
                 if let selection, let user {
                     feedback()
-                    if let target = store.regenerate(user, answerID: finalMessage.id, in: selection) {
-                        navigateToBranch(target)
-                    }
-                    actionError = store.errorMessage
+                    pendingRegenerate = RegenerateRequest(user: user, answerID: finalMessage.id, selection: selection)
                 }
             } label: { answerIcon("arrow.clockwise") }
             .disabled(user == nil || store.isLoading || store.isCompactingContext)
             .accessibilityLabel(PalmiL10n.tr("chat.action.regenerate"))
-            Button { openBranch(finalMessage.id) } label: { answerIcon("arrow.triangle.branch") }
-                .accessibilityLabel(PalmiL10n.tr("chat.action.branch"))
             Menu {
+                Button(PalmiL10n.tr("chat.action.branch"), systemImage: "arrow.triangle.branch") {
+                    openBranch(finalMessage.id)
+                }
                 Button(PalmiL10n.tr("chat.action.copyMarkdown"), systemImage: "doc.on.doc") { copy(true) }
                 Button(PalmiL10n.tr("chat.action.exportPDF"), systemImage: "doc.richtext") {
                     feedback()
@@ -1950,10 +2003,12 @@ struct ChatScreen: View {
             }
             if !store.pendingQuotes.isEmpty {
                 ChatQuoteStrip(quotes: store.pendingQuotes, open: { quote, number in
-                    presentQuote(quote, number: number, comment: quote.kind == .question ? store.inputText : quote.comment)
+                    let comment = (quote.kind == .question && quote.comment.isEmpty) ? store.inputText : quote.comment
+                    presentQuote(quote, number: number, comment: comment)
                 },
                                remove: { id in store.pendingQuotes.removeAll { $0.id == id } })
-                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.horizontal, 16)
             }
         }
         .background(
@@ -3023,9 +3078,11 @@ struct ChatScreen: View {
             } else {
                 if palmiWellAvailable {
                     ToolbarItem(placement: .principal) {
-                        PalmiCompanionButton(form: companionForm, pose: companionPose, active: companionHostSelection != nil,
-                                             attentive: store.processingRunID != nil || recommendationGlance,
-                                             pending: embeddedQuestion != nil, tapped: tapCompanionPortal)
+                        PalmiCompanionOrbButton(
+                            visible: companion.placement == .topOrb,
+                            tapped: openTopPalmiStage
+                        )
+                        .animation(companionAnimation, value: companion.placement == .topOrb)
                     }
                     .sharedBackgroundVisibility(.hidden)
                 }
@@ -3653,7 +3710,8 @@ struct ChatScreen: View {
                 guard let input = message.quotedInput,
                       let index = input.quotes.firstIndex(where: { $0.id == id }) else { continue }
                 let quote = input.quotes[index]
-                presentQuote(quote, number: index + 1, comment: input.comment(for: quote), readOnly: true)
+                presentQuote(quote, number: PalmiComposerQuote.displayNumber(for: quote, in: input.quotes),
+                             comment: input.comment(for: quote), readOnly: true)
                 return .handled
             }
             return .discarded

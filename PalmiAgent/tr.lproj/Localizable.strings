@@ -2049,3 +2049,6 @@
 "greatPalmi.palette.tide" = "Gelgit";
 "greatPalmi.palette.dusk" = "Alacakaranlık";
 "greatPalmi.palette.ember" = "Kor";
+"chat.quote.followUp" = "Takip";
+"chat.action.regenerate.confirmTitle" = "Yanıt Yeniden Oluşturulsun mu?";
+"chat.action.regenerate.confirmMessage" = "Yeniden oluşturma işlemi mesajınızı tekrar işleyecektir ve yeni yanıt mevcut sonuçtan farklı olabilir. Devam etmek istiyor musunuz?";

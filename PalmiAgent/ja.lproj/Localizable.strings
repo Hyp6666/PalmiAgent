@@ -2097,3 +2097,6 @@
 "greatPalmi.palette.tide" = "潮";
 "greatPalmi.palette.dusk" = "夕暮れ";
 "greatPalmi.palette.ember" = "残り火";
+"chat.quote.followUp" = "追問";
+"chat.action.regenerate.confirmTitle" = "回答を再生成しますか？";
+"chat.action.regenerate.confirmMessage" = "再生成するとこのメッセージが再度処理され、新しい回答は現在の内容と異なる場合があります。続行してもよろしいですか？";

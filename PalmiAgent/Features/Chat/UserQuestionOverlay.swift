@@ -82,107 +82,117 @@ private struct QuestionHitRegion: UIViewRepresentable {
     }
 }
 
-/// 浮窗停靠位置：贴左/右边缘 + 纵向比例。跨问题、跨启动保留。
-private struct UserQuestionDock: Equatable {
-    static let margin: CGFloat = 12
-    private static let edgeKey = "palmi.askUser.dock.trailing"
-    private static let yKey = "palmi.askUser.dock.y"
-
-    var trailing: Bool
-    /// 0 = 顶部可用区域，1 = 底部可用区域。
-    var y: CGFloat
-
-    static func load() -> UserQuestionDock {
-        let defaults = UserDefaults.standard
-        let y = defaults.object(forKey: yKey) as? Double ?? 0.08
-        return UserQuestionDock(trailing: defaults.bool(forKey: edgeKey), y: CGFloat(min(1, max(0, y))))
-    }
-
-    func save() {
-        UserDefaults.standard.set(trailing, forKey: Self.edgeKey)
-        UserDefaults.standard.set(Double(y), forKey: Self.yKey)
-    }
-
-    func origin(panel: CGSize, in container: CGSize) -> CGPoint {
-        let x = trailing ? container.width - panel.width - Self.margin : Self.margin
-        let range = max(0, container.height - panel.height - Self.margin * 2)
-        return CGPoint(x: max(Self.margin, x), y: Self.margin + range * y)
-    }
-
-    static func snapped(origin: CGPoint, panel: CGSize, in container: CGSize) -> UserQuestionDock {
-        let range = max(1, container.height - panel.height - margin * 2)
-        let center = origin.x + panel.width / 2
-        return UserQuestionDock(trailing: center > container.width / 2,
-                                y: min(1, max(0, (origin.y - margin) / range)))
-    }
-}
-
 private struct UserQuestionFloatingView: View {
     let service: UserQuestionService
-    @State private var dock = UserQuestionDock.load()
-    @State private var panelSize = CGSize(width: 220, height: 56)
-    @State private var dragOrigin: CGPoint?
-    @State private var dragStart: CGPoint?
+    @State private var isEditingCustomAnswer = false
+    @State private var collapseDragOffset: CGFloat = 0
+
+    private var session: UserQuestionSession { service.session }
 
     var body: some View {
         GeometryReader { geometry in
-            if let prompt = service.session.prompt {
+            if let prompt = session.prompt {
                 let container = geometry.size
-                let expanded = service.session.isExpanded
-                let width = expanded ? min(380, max(0, container.width - UserQuestionDock.margin * 2)) : nil
-                let maxHeight = min(480, max(120, container.height - UserQuestionDock.margin * 2))
-                let origin = clamped(dragOrigin ?? dock.origin(panel: panelSize, in: container), in: container)
-                UserQuestionPanel(
-                    service: service, prompt: prompt, maxExpandedHeight: maxHeight,
-                    moveGesture: moveGesture(container: container)
-                )
-                .id(prompt.id)
-                .frame(width: width)
-                .fixedSize(horizontal: width == nil, vertical: false)
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-                    if panelSize != size { panelSize = size }
+                let expanded = session.isExpanded
+                let bottomInset = isEditingCustomAnswer ? 8 : max(12, service.activeBottomClearance + 8)
+                let width = min(400, max(0, container.width - 24))
+                let maxHeight = min(420, max(160, container.height - bottomInset - 24))
+
+                Group {
+                    if expanded {
+                        UserQuestionPanel(
+                            service: service,
+                            prompt: prompt,
+                            maxExpandedHeight: maxHeight,
+                            isEditingCustomAnswer: $isEditingCustomAnswer,
+                            headerDragGesture: collapseGesture(promptID: prompt.id)
+                        )
+                        .id(prompt.id)
+                        .frame(width: width)
+                        .offset(y: collapseDragOffset)
+                        .transition(.scale(scale: 0.94, anchor: .bottom).combined(with: .opacity))
+                    } else {
+                        collapsedPill(prompt: prompt)
+                            .transition(.scale(scale: 0.9, anchor: .bottomTrailing).combined(with: .opacity))
+                    }
                 }
                 .background(QuestionHitRegion())
-                .padding(.leading, origin.x)
-                .padding(.top, origin.y)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .animation(dragOrigin == nil ? .spring(response: 0.32, dampingFraction: 0.86) : nil, value: origin)
+                .padding(.trailing, expanded ? 0 : 14)
+                .padding(.bottom, bottomInset)
+                .frame(
+                    maxWidth: .infinity,
+                    maxHeight: .infinity,
+                    alignment: expanded ? .bottom : .bottomTrailing
+                )
+                .animation(.spring(response: 0.30, dampingFraction: 0.88), value: expanded)
+                .animation(.spring(response: 0.28, dampingFraction: 0.9), value: bottomInset)
+                .onChange(of: prompt.id) { _, _ in
+                    isEditingCustomAnswer = false
+                    collapseDragOffset = 0
+                }
             }
         }
     }
 
-    private func clamped(_ point: CGPoint, in container: CGSize) -> CGPoint {
-        let margin = UserQuestionDock.margin
-        return CGPoint(
-            x: min(max(margin, point.x), max(margin, container.width - panelSize.width - margin)),
-            y: min(max(margin, point.y), max(margin, container.height - panelSize.height - margin))
-        )
+    private func collapsedPill(prompt: UserQuestionSession.Prompt) -> some View {
+        Button {
+            service.setExpanded(true, promptID: prompt.id)
+        } label: {
+            HStack(spacing: 8) {
+                UserQuestionCountdownRing(
+                    remaining: session.countdownRemainingSeconds,
+                    isRunning: session.isCountdownRunning
+                )
+                Text(PalmiL10n.tr("askUser.pending"))
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                if session.pendingCount > 1 {
+                    Text("\(session.pendingCount)")
+                        .font(.caption.bold())
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color.accentColor.opacity(0.15), in: Capsule())
+                        .foregroundStyle(Color.accentColor)
+                }
+                Image(systemName: "chevron.up")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .glassEffect(.regular.interactive(), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(PalmiL10n.tr("askUser.expand"))
+        .accessibilityValue(PalmiL10n.tr("askUser.pendingCount", session.pendingCount))
+        .accessibilityIdentifier("ask-user-toggle")
     }
 
-    /// 只拖标题栏：短按仍是展开/收起；松手吸附到最近的左右边缘并记住位置。
-    private func moveGesture(container: CGSize) -> some Gesture {
-        DragGesture(minimumDistance: 8, coordinateSpace: .global)
+    private func collapseGesture(promptID: UUID) -> some Gesture {
+        DragGesture(minimumDistance: 10, coordinateSpace: .global)
             .onChanged { value in
-                let start = dragStart ?? clamped(dock.origin(panel: panelSize, in: container), in: container)
-                if dragStart == nil { dragStart = start }
-                dragOrigin = CGPoint(x: start.x + value.translation.width, y: start.y + value.translation.height)
+                collapseDragOffset = max(0, value.translation.height * 0.65)
             }
-            .onEnded { _ in
-                if let dragOrigin {
-                    dock = .snapped(origin: clamped(dragOrigin, in: container), panel: panelSize, in: container)
-                    dock.save()
+            .onEnded { value in
+                if value.translation.height > 36 {
+                    isEditingCustomAnswer = false
+                    service.setExpanded(false, promptID: promptID)
                 }
-                dragOrigin = nil
-                dragStart = nil
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                    collapseDragOffset = 0
+                }
             }
     }
 }
 
-struct UserQuestionPanel<Move: Gesture>: View {
+private struct UserQuestionPanel<Collapse: Gesture>: View {
     let service: UserQuestionService
     let prompt: UserQuestionSession.Prompt
     let maxExpandedHeight: CGFloat
-    let moveGesture: Move?
+    @Binding var isEditingCustomAnswer: Bool
+    let headerDragGesture: Collapse
     @FocusState private var isEditing: Bool
     @State private var contentHeight: CGFloat = 0
     @Environment(\.colorScheme) private var colorScheme
@@ -192,27 +202,37 @@ struct UserQuestionPanel<Move: Gesture>: View {
         Binding(get: { session.draft }, set: { session.setDraft($0, promptID: prompt.id) })
     }
 
+    private var showsReturnToConversation: Bool {
+        session.isExpanded && prompt.source != nil && prompt.source != service.activeSelection
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let moveGesture { header.highPriorityGesture(moveGesture) } else { header }
+            header.highPriorityGesture(headerDragGesture)
             if session.isExpanded {
-                Divider()
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(prompt.question)
-                                .font(.system(size: 17, weight: .semibold))
+                                .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(.primary)
                                 .textSelection(.enabled)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.bottom, 4)
-                            ForEach(Array(prompt.options.enumerated()), id: \.offset) { index, option in
-                                optionButton(option, index: index)
+                                .padding(.bottom, 2)
+
+                            GlassEffectContainer(spacing: 8) {
+                                VStack(spacing: 8) {
+                                    ForEach(Array(prompt.options.enumerated()), id: \.offset) { index, option in
+                                        optionButton(option, index: index)
+                                    }
+                                }
                             }
-                            countdownCaption
+
                             answerField.id("answer")
                         }
-                        .padding(14)
+                        .padding(.horizontal, 14)
+                        .padding(.top, 2)
+                        .padding(.bottom, 14)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                             if abs(contentHeight - height) > 0.5 { contentHeight = height }
                         }
@@ -220,8 +240,9 @@ struct UserQuestionPanel<Move: Gesture>: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollDismissesKeyboard(.interactively)
                     // 内容多高就多高，超过上限才滚动。
-                    .frame(height: min(max(contentHeight, 120), max(120, maxExpandedHeight - 64)))
+                    .frame(height: min(max(contentHeight, 120), max(120, maxExpandedHeight - 54)))
                     .onChange(of: isEditing) { _, editing in
+                        isEditingCustomAnswer = editing
                         if editing {
                             service.beginEditing(promptID: prompt.id)
                             withAnimation { proxy.scrollTo("answer", anchor: .bottom) }
@@ -230,147 +251,178 @@ struct UserQuestionPanel<Move: Gesture>: View {
                 }
             }
         }
-        .background(cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: session.isExpanded ? 22 : 28, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .glassEffect(.regular, in: .rect(cornerRadius: 26))
         .overlay {
-            RoundedRectangle(cornerRadius: session.isExpanded ? 22 : 28, style: .continuous)
-                .strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08), lineWidth: 0.5)
         }
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.45 : 0.16), radius: 18, y: 6)
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.36 : 0.12), radius: 18, y: 6)
         .accessibilityIdentifier("ask-user-panel")
-    }
-
-    /// 实色卡片：任何背景上都保持文字对比度，不再玻璃叠玻璃。
-    private var cardBackground: some View {
-        Color(uiColor: colorScheme == .dark ? .secondarySystemBackground : .systemBackground)
+        .onDisappear { isEditingCustomAnswer = false }
     }
 
     private var header: some View {
         HStack(spacing: 8) {
-            Button {
-                isEditing = false
-                service.setExpanded(!session.isExpanded, promptID: prompt.id)
-            } label: {
-                HStack(spacing: 10) {
-                    UserQuestionCountdownRing(
-                        remaining: session.countdownRemainingSeconds,
-                        isRunning: session.isCountdownRunning
-                    )
-                    Text(PalmiL10n.tr("askUser.pending"))
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    if session.pendingCount > 1 {
-                        Text("\(session.pendingCount)")
-                            .font(.caption.bold())
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Color.accentColor.opacity(0.15), in: Capsule())
-                            .foregroundStyle(Color.accentColor)
-                    }
-                    if session.isExpanded { Spacer(minLength: 0) }
-                    Image(systemName: session.isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                .foregroundStyle(.primary)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(PalmiL10n.tr(session.isExpanded ? "askUser.collapse" : "askUser.expand"))
-            .accessibilityValue(PalmiL10n.tr("askUser.pendingCount", session.pendingCount))
-            .accessibilityIdentifier("ask-user-toggle")
+            Text(PalmiL10n.tr("askUser.pending"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
 
-            if session.isExpanded, moveGesture != nil {
+            if session.pendingCount > 1 {
+                Text("\(session.pendingCount)")
+                    .font(.caption.bold())
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Color.accentColor.opacity(0.15), in: Capsule())
+                    .foregroundStyle(Color.accentColor)
+            }
+
+            Spacer(minLength: 4)
+
+            if let remaining = session.countdownRemainingSeconds {
+                UserQuestionCountdownPill(
+                    remaining: remaining,
+                    isRunning: session.isCountdownRunning
+                )
+            }
+
+            if showsReturnToConversation {
                 Button {
                     isEditing = false
+                    isEditingCustomAnswer = false
                     service.returnToConversation(promptID: prompt.id)
                 } label: {
                     Label(PalmiL10n.tr("askUser.returnToConversation"), systemImage: "arrow.uturn.backward")
-                        .font(.footnote.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                         .labelStyle(.titleAndIcon)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
                         .background(Color.accentColor.opacity(0.12), in: Capsule())
                         .foregroundStyle(Color.accentColor)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("ask-user-return")
             }
+
+            Button {
+                isEditing = false
+                isEditingCustomAnswer = false
+                service.setExpanded(!session.isExpanded, promptID: prompt.id)
+            } label: {
+                Image(systemName: session.isExpanded ? "chevron.down" : "chevron.up")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+                    .background(Color.primary.opacity(0.06), in: .circle)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(PalmiL10n.tr(session.isExpanded ? "askUser.collapse" : "askUser.expand"))
+            .accessibilityValue(PalmiL10n.tr("askUser.pendingCount", session.pendingCount))
+            .accessibilityIdentifier("ask-user-toggle")
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
         .contentShape(Rectangle())
     }
 
     private func optionButton(_ option: String, index: Int) -> some View {
         let isDefault = index == 0
+        let ink = colorScheme == .dark ? Color.white : Color(red: 0.09, green: 0.14, blue: 0.19)
+        let paper = colorScheme == .dark ? Color.black : Color.white
         return Button { session.submit(option, promptID: prompt.id) } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(option)
-                    .font(.system(size: 15, weight: .medium))
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if isDefault, let remaining = session.countdownRemainingSeconds {
-                    Text("\(remaining)s")
-                        .font(.caption.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.accentColor)
-                }
-            }
-            .foregroundStyle(.primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isDefault ? Color.accentColor.opacity(0.12) : Color(uiColor: .tertiarySystemFill))
-            )
-            .overlay {
-                if isDefault {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.45), lineWidth: 1)
-                }
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            Text(option)
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(isDefault ? paper : .primary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .glassEffect(
+                    isDefault ? .regular.tint(ink).interactive() : .regular.interactive(),
+                    in: .rect(cornerRadius: 16)
+                )
+                .contentShape(.rect(cornerRadius: 16))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("ask-user-option-\(index)")
     }
 
-    @ViewBuilder
-    private var countdownCaption: some View {
-        if let remaining = session.countdownRemainingSeconds {
-            Text(session.isCountdownRunning
-                 ? PalmiL10n.tr("askUser.countdown", remaining)
-                 : PalmiL10n.tr("askUser.countdownWaiting"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-        }
-    }
-
     private var answerField: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        let canSend = !session.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let ink = colorScheme == .dark ? Color.white : Color(red: 0.09, green: 0.14, blue: 0.19)
+        let paper = colorScheme == .dark ? Color.black : Color.white
+        return HStack(alignment: .bottom, spacing: 8) {
             TextField(PalmiL10n.tr("askUser.placeholder"), text: draft, axis: .vertical)
-                .font(.body)
+                .font(.subheadline)
                 .lineLimit(1...4)
                 .focused($isEditing)
                 .submitLabel(.send)
                 .onSubmit { session.submit(session.draft, promptID: prompt.id) }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.vertical, 7)
+                .padding(.leading, 8)
                 .accessibilityIdentifier("ask-user-draft")
+
             Button { session.submit(session.draft, promptID: prompt.id) } label: {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 17, weight: .bold))
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(canSend ? paper : Color.secondary.opacity(0.6))
+                    .frame(width: 32, height: 32)
+                    .background(
+                        canSend ? ink : Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08),
+                        in: .circle
+                    )
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.circle)
-            .disabled(session.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .buttonStyle(.plain)
+            .disabled(!canSend)
             .accessibilityLabel(PalmiL10n.tr("askUser.send"))
         }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
+        .background(
+            Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.055),
+            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+        }
         .padding(.top, 2)
+    }
+}
+
+private struct UserQuestionCountdownPill: View {
+    let remaining: Int
+    let isRunning: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ZStack {
+                Circle()
+                    .stroke(Color.secondary.opacity(0.22), lineWidth: 2)
+                Circle()
+                    .trim(from: 0, to: CGFloat(remaining) / CGFloat(UserQuestionCountdown.duration))
+                    .stroke(
+                        Color.accentColor.opacity(isRunning ? 1 : 0.45),
+                        style: StrokeStyle(lineWidth: 2, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 0.25), value: remaining)
+            }
+            .frame(width: 14, height: 14)
+
+            Text("\(remaining)s")
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(isRunning ? .primary : .secondary)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Color.primary.opacity(0.06), in: Capsule())
+        .opacity(isRunning ? 1 : 0.72)
+        .accessibilityHidden(true)
     }
 }
 

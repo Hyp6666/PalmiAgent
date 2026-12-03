@@ -42,7 +42,6 @@ struct PalmiRuntimeFace: View {
     let playbackActive: Bool
     var pose: PalmiCompanionPose? = nil
     var preview = false
-    var gazeBias: Float = 0
     var contact: ((Bool) -> Void)? = nil
     let tapped: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -55,7 +54,7 @@ struct PalmiRuntimeFace: View {
                     .resizable().scaledToFit().padding(5)
                     .accessibilityHidden(true)
             }
-            LaunchSurface(reducedMotion: reduceMotion, playbackActive: playbackActive, firstFrame: { ready = true }, finish: {}, tapped: tapped, pose: pose, preview: preview, gazeBias: gazeBias, contact: contact)
+            LaunchSurface(reducedMotion: reduceMotion, playbackActive: playbackActive, firstFrame: { ready = true }, finish: {}, tapped: tapped, pose: pose, preview: preview, contact: contact)
         }
     }
 }
@@ -244,7 +243,6 @@ private struct LaunchSurface: UIViewRepresentable {
     var tapped: (() -> Void)?
     var pose: PalmiCompanionPose?
     var preview = false
-    var gazeBias: Float = 0
     var contact: ((Bool) -> Void)?
 
     func makeUIView(context: Context) -> Surface {
@@ -258,7 +256,6 @@ private struct LaunchSurface: UIViewRepresentable {
 
     func updateUIView(_ view: Surface, context: Context) {
         view.contact = contact
-        view.setGazeBias(gazeBias)
         view.tapped = tapped
         view.setPlaybackSuspended(!playbackActive)
         view.setReducedMotion(reducedMotion)
@@ -274,14 +271,6 @@ private struct LaunchSurface: UIViewRepresentable {
         var contact: ((Bool) -> Void)?
         var preview = false
         private var blinkTask: Task<Void, Never>?
-        private var gazeBias: Float = 0
-
-        func setGazeBias(_ value: Float) {
-            guard value != gazeBias else { return }
-            gazeBias = value
-            renderer?.gazeBias = value
-            if preview || reducedMotion { setNeedsDisplay() }
-        }
 
         private var startup: Task<Void, Never>?
         private var renderer: PalmiLaunchRenderer?
@@ -342,7 +331,6 @@ private struct LaunchSurface: UIViewRepresentable {
                 renderer.onFinish = finish
                 renderer.restorePose(from: pose)
                 renderer.previewBlink = preview ? 1 : nil
-                renderer.gazeBias = gazeBias
                 self.renderer = renderer
                 renderer.lowPower = lowPower
                 if secondaryTouch != nil {

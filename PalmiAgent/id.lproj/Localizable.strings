@@ -2049,3 +2049,6 @@
 "greatPalmi.palette.tide" = "Pasang";
 "greatPalmi.palette.dusk" = "Senja";
 "greatPalmi.palette.ember" = "Bara";
+"chat.quote.followUp" = "Lanjutan";
+"chat.action.regenerate.confirmTitle" = "Buat Ulang Jawaban?";
+"chat.action.regenerate.confirmMessage" = "Pembuatan ulang akan memproses kembali pesan Anda dan hasilnya dapat berbeda dari jawaban saat ini. Konfirmasi untuk melanjutkan.";
