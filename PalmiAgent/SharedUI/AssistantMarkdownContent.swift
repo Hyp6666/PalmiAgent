@@ -59,6 +59,7 @@ struct CodeBlockContent: Equatable, Sendable {
 enum MarkdownContentBlock: Equatable, Sendable {
     case markdown(String)
     case code(CodeBlockContent)
+    case table(MarkdownTableContent)
     case image(PalmiMarkdownImageReference)
 
     var codeBlock: CodeBlockContent? {
@@ -131,17 +132,27 @@ enum MarkdownContentBlockParser {
         from lines: [String],
         to blocks: inout [MarkdownContentBlock]
     ) {
-        let markdown = lines
-            .joined(separator: "\n")
-            .trimmingCharacters(in: .newlines)
-        guard markdown.rangeOfCharacter(from: .whitespacesAndNewlines.inverted) != nil else {
-            return
-        }
-        for piece in PalmiMarkdownImageParser.split(markdown) {
-            switch piece {
-            case .text(let text):
-                if text.rangeOfCharacter(from: .whitespacesAndNewlines.inverted) != nil { blocks.append(.markdown(text)) }
-            case .image(let reference): blocks.append(.image(reference))
+        for segment in MarkdownTableParser.split(lines) {
+            switch segment {
+            case .table(let table):
+                blocks.append(.table(table))
+            case .prose(let proseLines):
+                let markdown = proseLines
+                    .joined(separator: "\n")
+                    .trimmingCharacters(in: .newlines)
+                guard markdown.rangeOfCharacter(from: .whitespacesAndNewlines.inverted) != nil else {
+                    continue
+                }
+                for piece in PalmiMarkdownImageParser.split(markdown) {
+                    switch piece {
+                    case .text(let text):
+                        if text.rangeOfCharacter(from: .whitespacesAndNewlines.inverted) != nil {
+                            blocks.append(.markdown(text))
+                        }
+                    case .image(let reference):
+                        blocks.append(.image(reference))
+                    }
+                }
             }
         }
     }
@@ -397,6 +408,8 @@ struct AssistantMarkdownContentView: View {
 
         case .code(let codeBlock):
             CodeBlockCard(block: codeBlock)
+        case .table(let table):
+            MarkdownTableCard(table: table)
         case .image(let reference):
             PalmiMarkdownImageView(reference: reference).frame(maxWidth: .infinity, alignment: .leading)
         }
