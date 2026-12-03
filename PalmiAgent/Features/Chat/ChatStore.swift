@@ -1859,29 +1859,6 @@ final class ChatStore {
         send(stagedSessionBeforeInput: nil, quickReply: choice.message)
     }
 
-    func runtimeChoices(for runID: UUID) async -> PalmiReplyFork? {
-        guard let selection = displayedSelection, processingRunID == runID,
-              let headerID = activeTurnHeaderID,
-              let index = messages.lastIndex(where: { $0.id == headerID }),
-              let user = messages[..<index].last(where: { $0.role == .user }) else { return nil }
-        let bindings = modelRoleOverrides(for: selection)
-        // Only pass public conversation text. Tool inputs and private reasoning are not context for this menu.
-        let answer = messages.suffix(from: messages.index(after: index)).last {
-            $0.role == .agent && $0.kind == .normal && !$0.content.isEmpty
-        }?.content ?? ""
-        let fork = try? await nextPromptSuggestionService.suggest(userMessage: user.content, finalReply: answer,
-            isChatSurface: surface(for: selection) == .chat, language: .current,
-            providerID: bindings.primaryProviderID ?? .customOpenAI, modelOverrides: bindings, duringRun: true)
-        guard !Task.isCancelled, processingRunID == runID, displayedSelection == selection else { return nil }
-        return fork
-    }
-
-    func sendRuntimeChoice(_ choice: PalmiReplyFork.Choice, runID: UUID) {
-        guard let selection = displayedSelection, processingRunID == runID,
-              activeRuns[selection]?.loop.acceptsQueuedUserGuidance == true else { return }
-        send(stagedSessionBeforeInput: nil, quickReply: choice.message)
-    }
-
     private func clearNextPromptSuggestion(for selection: WorkspaceSelection) {
         nextPromptSuggestionTasks.removeValue(forKey: selection)?.cancel()
         nextPromptSuggestionTokens.removeValue(forKey: selection)

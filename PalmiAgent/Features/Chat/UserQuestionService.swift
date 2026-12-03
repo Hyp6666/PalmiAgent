@@ -20,6 +20,15 @@ final class UserQuestionService {
     @ObservationIgnored private var postedNotificationIDs: Set<String> = []
     @ObservationIgnored private var currentPostToken: UUID?
 
+    // Each visible conversation can host only questions originating in that conversation.
+    private var hosts = UserQuestionHosts()
+    var embeddedHostID: UUID? { hosts.host(for: prompt?.source) }
+
+    func setHost(_ id: UUID, selection: WorkspaceSelection?) {
+        guard hosts.update(id, selection: selection) else { return }
+        refreshPresentation()
+    }
+
     init(notificationService: NotificationService? = nil) {
         self.notificationService = notificationService ?? NotificationService()
         session.onPendingChange = { [weak self] in self?.pendingChanged() }
@@ -89,6 +98,11 @@ final class UserQuestionService {
 
     private func refreshPresentation() {
         guard prompt != nil, UIApplication.shared.applicationState == .active else { return }
+        if embeddedHostID != nil {
+            if let overlay { overlay.hide(); self.overlay = nil }
+            session.updateClock(isVisible: true)
+            return
+        }
         if overlay == nil { overlay = UserQuestionOverlay(service: self) }
         overlay?.show()
         session.updateClock(isVisible: overlay?.isVisible == true)

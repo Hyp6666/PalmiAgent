@@ -178,11 +178,11 @@ private struct UserQuestionFloatingView: View {
     }
 }
 
-private struct UserQuestionPanel<Move: Gesture>: View {
+struct UserQuestionPanel<Move: Gesture>: View {
     let service: UserQuestionService
     let prompt: UserQuestionSession.Prompt
     let maxExpandedHeight: CGFloat
-    let moveGesture: Move
+    let moveGesture: Move?
     @FocusState private var isEditing: Bool
     @State private var contentHeight: CGFloat = 0
     @Environment(\.colorScheme) private var colorScheme
@@ -194,7 +194,7 @@ private struct UserQuestionPanel<Move: Gesture>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
+            if let moveGesture { header.highPriorityGesture(moveGesture) } else { header }
             if session.isExpanded {
                 Divider()
                 ScrollViewReader { proxy in
@@ -280,7 +280,7 @@ private struct UserQuestionPanel<Move: Gesture>: View {
             .accessibilityValue(PalmiL10n.tr("askUser.pendingCount", session.pendingCount))
             .accessibilityIdentifier("ask-user-toggle")
 
-            if session.isExpanded {
+            if session.isExpanded, moveGesture != nil {
                 Button {
                     isEditing = false
                     service.returnToConversation(promptID: prompt.id)
@@ -300,7 +300,6 @@ private struct UserQuestionPanel<Move: Gesture>: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .contentShape(Rectangle())
-        .highPriorityGesture(moveGesture)
     }
 
     private func optionButton(_ option: String, index: Int) -> some View {

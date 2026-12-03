@@ -40,18 +40,22 @@ extension EnvironmentValues {
 
 struct PalmiRuntimeFace: View {
     let playbackActive: Bool
+    var pose: PalmiCompanionPose? = nil
+    var preview = false
+    var gazeBias: Float = 0
+    var contact: ((Bool) -> Void)? = nil
     let tapped: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var ready = false
 
     var body: some View {
         ZStack {
-            if !ready, let image = PalmiLaunchStill.image(for: PalmiMaterialStore.shared.material) {
+            if !ready, pose == nil, let image = PalmiLaunchStill.image(for: PalmiMaterialStore.shared.material) {
                 Image(uiImage: image)
                     .resizable().scaledToFit().padding(5)
                     .accessibilityHidden(true)
             }
-            LaunchSurface(reducedMotion: reduceMotion, playbackActive: playbackActive, firstFrame: { ready = true }, finish: {}, tapped: tapped)
+            LaunchSurface(reducedMotion: reduceMotion, playbackActive: playbackActive, firstFrame: { ready = true }, finish: {}, tapped: tapped, pose: pose, preview: preview, gazeBias: gazeBias, contact: contact)
         }
     }
 }
@@ -238,15 +242,23 @@ private struct LaunchSurface: UIViewRepresentable {
     let finish: () -> Void
 
     var tapped: (() -> Void)?
+    var pose: PalmiCompanionPose?
+    var preview = false
+    var gazeBias: Float = 0
+    var contact: ((Bool) -> Void)?
 
     func makeUIView(context: Context) -> Surface {
         let view = Surface(frame: .zero, device: PalmiLaunchRenderer.device)
+        view.pose = pose
+        view.preview = preview
         view.setPlaybackSuspended(!playbackActive)
         view.prepare(launch: false, firstFrame: firstFrame, finish: finish)
         return view
     }
 
     func updateUIView(_ view: Surface, context: Context) {
+        view.contact = contact
+        view.setGazeBias(gazeBias)
         view.tapped = tapped
         view.setPlaybackSuspended(!playbackActive)
         view.setReducedMotion(reducedMotion)
@@ -258,6 +270,19 @@ private struct LaunchSurface: UIViewRepresentable {
 
     final class Surface: MTKView {
         var tapped: (() -> Void)?
+        var pose: PalmiCompanionPose?
+        var contact: ((Bool) -> Void)?
+        var preview = false
+        private var blinkTask: Task<Void, Never>?
+        private var gazeBias: Float = 0
+
+        func setGazeBias(_ value: Float) {
+            guard value != gazeBias else { return }
+            gazeBias = value
+            renderer?.gazeBias = value
+            if preview || reducedMotion { setNeedsDisplay() }
+        }
+
         private var startup: Task<Void, Never>?
         private var renderer: PalmiLaunchRenderer?
 
@@ -315,6 +340,9 @@ private struct LaunchSurface: UIViewRepresentable {
                 renderer.onTap = { [weak self] in self?.tapped?() }
                 renderer.onFirstFrame = firstFrame
                 renderer.onFinish = finish
+                renderer.restorePose(from: pose)
+                renderer.previewBlink = preview ? 1 : nil
+                renderer.gazeBias = gazeBias
                 self.renderer = renderer
                 renderer.lowPower = lowPower
                 if secondaryTouch != nil {
@@ -328,13 +356,14 @@ private struct LaunchSurface: UIViewRepresentable {
         }
 
         @objc private func materialChanged() {
-            if reducedMotion && !playbackSuspended && window != nil { setNeedsDisplay() }
+            if (reducedMotion || preview) && !playbackSuspended && window != nil { setNeedsDisplay() }
         }
 
         private func powerStateChanged() {
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
             renderer?.lowPower = lowPower
             preferredFramesPerSecond = lowPower ? 30 : 60
+            if preview { applyClock() }
             setNeedsLayout()
         }
 
@@ -358,9 +387,27 @@ private struct LaunchSurface: UIViewRepresentable {
         private func applyClock() {
             renderer?.reducedMotion = reducedMotion
             let visible = !playbackSuspended && renderer != nil && window != nil
-            enableSetNeedsDisplay = visible && reducedMotion
-            isPaused = !visible || reducedMotion
-            if visible && reducedMotion { setNeedsDisplay() }
+            let onDemand = reducedMotion || preview
+            enableSetNeedsDisplay = visible && onDemand
+            isPaused = !visible || onDemand
+            blinkTask?.cancel()
+            blinkTask = nil
+            if preview { renderer?.previewBlink = 1 }
+            if visible && onDemand { setNeedsDisplay() }
+            if visible && preview && !reducedMotion && !lowPower {
+                blinkTask = Task { [weak self] in
+                    do {
+                        while !Task.isCancelled {
+                            try await Task.sleep(for: .seconds(4.8))
+                            for openness: Float in [0.7, 0.25, 0.08, 0.45, 0.85, 1] {
+                                self?.renderer?.previewBlink = openness
+                                self?.setNeedsDisplay()
+                                try await Task.sleep(for: .milliseconds(32))
+                            }
+                        }
+                    } catch { return }
+                }
+            }
         }
 
         // Pinching may start in the empty margin on either side of a small face.
@@ -391,6 +438,7 @@ private struct LaunchSurface: UIViewRepresentable {
                     renderer?.beginTransform()
                 } else {
                     primaryTouch = touch
+                    contact?(true)
                     let location = touch.location(in: self)
                     primaryDrivesFace = singleTouchHitsFace(location)
                     if primaryDrivesFace { renderer?.touch(.began, at: location, in: self) }
@@ -441,6 +489,7 @@ private struct LaunchSurface: UIViewRepresentable {
                     $0.view === self && $0.phase != .ended && $0.phase != .cancelled
                 } == true
             }
+            if primaryTouch == nil && !waitingForLift { contact?(false) }
         }
 
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -473,6 +522,7 @@ private struct LaunchSurface: UIViewRepresentable {
             powerObserver = nil
             primaryTouch = nil
             secondaryTouch = nil
+            blinkTask?.cancel()
             startup?.cancel()
             resetExpression?.cancel()
             renderer?.onFinish = nil

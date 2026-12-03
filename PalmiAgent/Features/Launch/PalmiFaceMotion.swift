@@ -60,6 +60,10 @@ struct PalmiFaceMotion {
     private var touchedDuringCoast = false
     private var moodUntil: Float = 0
 
+    mutating func restoreRotation(_ value: simd_quatf) {
+        rotation = value
+    }
+
     mutating func begin(at point: CGPoint, normalized: SIMD2<Float>, time: Float) {
         touchedDuringCoast = simd_length(omega) > 0.08 || spinStart != nil
         down = true

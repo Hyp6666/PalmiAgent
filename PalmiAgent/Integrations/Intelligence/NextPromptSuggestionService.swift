@@ -29,17 +29,13 @@ final class NextPromptSuggestionService {
         isChatSurface: Bool,
         language: PalmiLanguage,
         providerID: APIProviderID,
-        modelOverrides: AgentModelBindings,
-        duringRun: Bool = false
+        modelOverrides: AgentModelBindings
     ) async throws -> PalmiReplyFork? {
         let user = Self.userContextExcerpt(userMessage)
         let reply = Self.tail(finalReply)
         guard !user.isEmpty || !reply.isEmpty else { return nil }
 
-        var instruction = Self.systemPrompt(isChatSurface: isChatSurface, userMessage: userMessage, language: language)
-        if duringRun {
-            instruction += "\nThe run is in progress. Offer two useful steering instructions for this exact task: for example, summarize the work available now or continue investigating a specific detail. Only the button captions are displayed in this menu. Use concrete action verbs in both captions. Do not claim that a result is ready."
-        }
+        let instruction = Self.systemPrompt(isChatSurface: isChatSurface, userMessage: userMessage, language: language)
         let messages: [AgentModelMessage] = [
             .system(instruction),
             .user("""

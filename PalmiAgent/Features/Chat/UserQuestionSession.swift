@@ -102,6 +102,24 @@ enum UserQuestionAnswer: Equatable, Sendable {
     }
 }
 
+/// A question can use the most recently visible host for its originating conversation.
+struct UserQuestionHosts {
+    private var visible: [(id: UUID, selection: WorkspaceSelection)] = []
+
+    func host(for source: WorkspaceSelection?) -> UUID? {
+        guard let source else { return nil }
+        return visible.last { $0.selection == source }?.id
+    }
+
+    @discardableResult
+    mutating func update(_ id: UUID, selection: WorkspaceSelection?) -> Bool {
+        guard visible.first(where: { $0.id == id })?.selection != selection else { return false }
+        visible.removeAll { $0.id == id }
+        if let selection { visible.append((id, selection)) }
+        return true
+    }
+}
+
 /// Owns the question lifetime independently of any window or notification.
 /// Only an answer, a timeout, or cancellation of the owning task completes a request.
 @MainActor

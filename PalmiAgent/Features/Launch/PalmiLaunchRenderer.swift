@@ -198,6 +198,11 @@ private nonisolated final class FaceResources: @unchecked Sendable {
 
 }
 
+final class PalmiCompanionPose {
+    let epoch = CACurrentMediaTime()
+    var rotation = simd_quatf(angle: 0, axis: SIMD3<Float>(0, 1, 0))
+}
+
 final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
     static let device = MTLCreateSystemDefaultDevice()
 
@@ -214,6 +219,17 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
     private let slots = DispatchSemaphore(value: 2)
     private let launch: Bool
     var reducedMotion = false
+    var previewBlink: Float?
+    var gazeBias: Float = 0
+    private weak var companionPose: PalmiCompanionPose?
+    func restorePose(from pose: PalmiCompanionPose?) {
+        companionPose = pose
+        if let pose {
+            origin = pose.epoch
+            motion.restoreRotation(pose.rotation)
+        }
+    }
+
     var lowPower = false
     private var origin: CFTimeInterval?
     private var previous: Float = 0
@@ -337,7 +353,8 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
         let b = (time + (launch ? 3.39 : 0)).truncatingRemainder(dividingBy: 3.7)
         let b2 = (time + 1.1).truncatingRemainder(dividingBy: 9.3)
         let blink: Float = reducedMotion ? 1 : 1 - 0.94 * max(exp(-pow((b-0.2)/0.07,2)), exp(-pow((b2-0.2)/0.07,2)))
-        let gaze = motion.gaze * SIMD2<Float>(22,13)
+        if previewBlink == nil { companionPose?.rotation = motion.rotation }
+        let gaze = motion.gaze * SIMD2<Float>(22,13) + SIMD2(0, gazeBias * 8)
         let t: Float = reducedMotion ? 0 : time
         let light = simd_normalize(SIMD3(-0.35 + 0.7 * motion.touch.x + 0.12 * sin(t * 0.85),
                                          0.55 - 0.7 * motion.touch.y + 0.055 * sin(t * 0.61), 0.8))
@@ -345,14 +362,14 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
         let flood: Float = reducedMotion ? 0 : motion.flood
         let waveGate = simd_smoothstep(0, 0.08, flood) * (1 - simd_smoothstep(0.75, 1, flood))
         var material = PalmiMaterialStore.shared.uniforms
-        let blend: Float = reducedMotion ? 1 : 1 - exp(-12 * dt)
+        let blend: Float = reducedMotion || previewBlink != nil ? 1 : 1 - exp(-12 * dt)
         if let previous = easedFace { material.face = previous + (material.face - previous) * blend }
         if let previous = easedSmile { material.smile = previous + (material.smile - previous) * blend }
         easedFace = material.face
         easedSmile = material.smile
         var frame = FaceFrame(rotation: motion.rotation.vector,
                           layout: SIMD4(2*radius/size.x, 2*radius/size.y, exitStyle.rise*lift, t),
-                          expression: SIMD4(blink, gaze.x, gaze.y, 0),
+                          expression: SIMD4(previewBlink ?? blink, gaze.x, gaze.y, 0),
                           touch: SIMD4(motion.touch.x, motion.touch.y, motion.press, flood),
                           mood: SIMD4(motion.mood, 0),
                           light: SIMD4(light, waveGate), halfway: SIMD4(halfway, 0), material: material)
