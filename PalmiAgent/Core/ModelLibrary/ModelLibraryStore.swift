@@ -41,8 +41,13 @@ nonisolated enum ModelLibraryError: Error, LocalizedError {
 @MainActor
 @Observable
 final class ModelLibraryStore {
-    private(set) var state = ModelLibraryState()
-    private(set) var availability: ModelLibraryAvailability = .notLoaded
+    @ObservationIgnored var onShareModelChange: (() -> Void)?
+    private(set) var state = ModelLibraryState() {
+        didSet { onShareModelChange?() }
+    }
+    private(set) var availability: ModelLibraryAvailability = .notLoaded {
+        didSet { onShareModelChange?() }
+    }
     /// 兼容投影的最近问题（不阻断新版使用）。
     private(set) var compatibilityIssue: String?
     private(set) var presentation = ModelLibraryPresentationReceipt()

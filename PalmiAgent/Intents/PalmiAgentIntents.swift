@@ -3,6 +3,7 @@ import AppIntents
 struct OpenPalmiAgentIntent: AppIntent {
     static let title = LocalizedStringResource("intent.openDeveloper.title", table: "Localizable")
     static let description = IntentDescription(LocalizedStringResource("intent.openDeveloper.description", table: "Localizable"))
+    static let isDiscoverable = false
     static var openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
@@ -13,6 +14,7 @@ struct OpenPalmiAgentIntent: AppIntent {
 struct CreateWorkspaceIntent: AppIntent {
     static let title = LocalizedStringResource("intent.createWorkspace.title", table: "Localizable")
     static let description = IntentDescription(LocalizedStringResource("intent.createWorkspace.description", table: "Localizable"))
+    static let isDiscoverable = false
     static var openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
@@ -27,23 +29,11 @@ struct CreateWorkspaceIntent: AppIntent {
 
 struct PalmiAgentShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: OpenPalmiAgentIntent(),
-            phrases: [
-                "Open \(.applicationName)",
-                "Launch \(.applicationName) developer mode"
-            ],
-            shortTitle: LocalizedStringResource("intent.openDeveloper.shortTitle", table: "Localizable"),
-            systemImageName: "sparkles.rectangle.stack"
-        )
-        AppShortcut(
-            intent: CreateWorkspaceIntent(),
-            phrases: [
-                "Create a workspace with \(.applicationName)",
-                "Make a test workspace in \(.applicationName)"
-            ],
-            shortTitle: LocalizedStringResource("intent.createWorkspace.shortTitle", table: "Localizable"),
-            systemImageName: "folder.badge.plus"
-        )
+        AppShortcut(intent: QuickAskIntent(), phrases: ["Ask \(.applicationName) a question"],
+                    shortTitle: LocalizedStringResource("quick", table: "PalmiShare"), systemImageName: "bubble.and.pencil")
+        AppShortcut(intent: AnalyzeClipboardIntent(), phrases: ["Analyze my clipboard with \(.applicationName)"],
+                    shortTitle: LocalizedStringResource("clipboard", table: "PalmiShare"), systemImageName: "clipboard")
+        AppShortcut(intent: ImportWorkspaceFileIntent(), phrases: ["Import a file into \(.applicationName)"],
+                    shortTitle: LocalizedStringResource("importFile", table: "PalmiShare"), systemImageName: "folder.badge.plus")
     }
 }

@@ -1,18 +1,18 @@
 import Foundation
 
-enum SSEFrame: Equatable, Sendable {
+nonisolated enum SSEFrame: Equatable, Sendable {
     case payload(String)
     case done
 }
 
-enum SSEStreamProtocolError: Error, Equatable, Sendable {
+nonisolated enum SSEStreamProtocolError: Error, Equatable, Sendable {
     case incompleteStream
     case invalidUTF8
 }
 
 /// Preserves SSE blank-line event boundaries that Foundation's async `lines`
 /// sequence omits, then delegates field parsing to `SSEEventDecoder`.
-struct SSEByteDecoder: Sendable {
+nonisolated struct SSEByteDecoder: Sendable {
     private var lineBytes: [UInt8] = []
     private var eventDecoder = SSEEventDecoder()
     private var previousByteWasCarriageReturn = false
@@ -62,7 +62,7 @@ struct SSEByteDecoder: Sendable {
     }
 }
 
-struct SSEEventDecoder: Sendable {
+nonisolated struct SSEEventDecoder: Sendable {
     private var dataLines: [String] = []
     private var receivedDone = false
 
@@ -103,7 +103,7 @@ struct SSEEventDecoder: Sendable {
     }
 }
 
-struct SSEStreamTerminationTracker: Sendable {
+nonisolated struct SSEStreamTerminationTracker: Sendable {
     private(set) var finishReason: String?
     private var receivedDone = false
 

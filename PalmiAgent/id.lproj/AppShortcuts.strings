@@ -1,4 +1,3 @@
-"Open ${applicationName}" = "Buka ${applicationName}";
-"Launch ${applicationName} developer mode" = "Jalankan mode pengembang ${applicationName}";
-"Create a workspace with ${applicationName}" = "Buat ruang kerja dengan ${applicationName}";
-"Make a test workspace in ${applicationName}" = "Buat ruang kerja pengujian di ${applicationName}";
+"Ask ${applicationName} a question" = "Ajukan pertanyaan ke ${applicationName}";
+"Analyze my clipboard with ${applicationName}" = "Analisis papan klip dengan ${applicationName}";
+"Import a file into ${applicationName}" = "Impor berkas ke ${applicationName}";

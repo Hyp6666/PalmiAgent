@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UIKit
 import PDFKit
@@ -18,6 +19,9 @@ enum OnboardingStorage {
 
 struct WorkspaceShellScreen: View {
     @Environment(\.palmiLaunchIsCovering) private var launchIsCovering
+    @Environment(\.scenePhase) private var shareScenePhase
+    @State private var shareImportError: String?
+    @State private var shareRecoveryFolder: URL?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("palmi.app-shell-mode") private var storedShellMode = AppShellMode.professional.rawValue
     @AppStorage(OnboardingStorage.hasCompletedKey) private var hasCompletedOnboarding = false
@@ -178,11 +182,37 @@ struct WorkspaceShellScreen: View {
                 workspaceStore.beginDraft()
             }
             presentStartupSheetIfReady()
+            consumeShares()
             bionicStore.visibleMode(shellMode == .bionic && readingAllowed)
         }
         .onChange(of: launchIsCovering) { _, covered in
             if !covered { presentStartupSheetIfReady() }
         }
+        .onChange(of: shareScenePhase, initial: true) { _, phase in
+            if phase == .active { consumeShares() }
+        }
+        .task {
+            let changes = ShareInbox.changes()
+            consumeShares()
+            for await _ in changes { consumeShares() }
+        }
+        .onChange(of: workspaceStore.projects, initial: true) { _, projects in ShareHandoff.publishWorkspaces(projects) }
+        .onChange(of: selectedOnboardingLanguageID) { _, _ in ShareHandoff.publishWorkspaces(workspaceStore.projects) }
+        .alert(ShareInbox.label("importError"), isPresented: Binding(get: { shareImportError != nil }, set: { if !$0 { shareImportError = nil } })) {
+            if let folder = shareRecoveryFolder {
+                Button(ShareInbox.label("default")) {
+                    do {
+                        let file = folder.appendingPathComponent("request.json")
+                        var item = try JSONDecoder().decode(SharedRequest.self, from: Data(contentsOf: file))
+                        item.project = nil
+                        try JSONEncoder().encode(item).write(to: file, options: .atomic)
+                        shareRecoveryFolder = nil
+                        consumeShares()
+                    } catch { shareImportError = error.localizedDescription }
+                }
+            }
+            Button(PalmiL10n.tr("common.done")) { shareImportError = nil; shareRecoveryFolder = nil }
+        } message: { Text(shareImportError ?? "") }
         .onChange(of: questionService?.returnRequest) { _, request in
             guard let request else { return }
             returnToConversation(request.source)
@@ -192,6 +222,7 @@ struct WorkspaceShellScreen: View {
             selectShellMode(.bionic)
         }
         .onChange(of: hasCompletedOnboarding) { _, completed in
+            if completed { consumeShares() }
             if !completed {
                 presentOnboardingIfNeeded()
             }
@@ -221,6 +252,32 @@ struct WorkspaceShellScreen: View {
             catch is CancellationError { return }
             catch { bionicStore.globalError = BionicStore.errorText(error) }
         }
+    }
+
+    private func consumeShares() {
+        guard hasInitializedShell, hasCompletedOnboarding, shareScenePhase == .active else { return }
+        do {
+            for (item, folder) in try ShareHandoff.pending() {
+                do {
+                    if item.action == .composer {
+                        startNewConversation(.chat)
+                    } else {
+                        let selection = try ShareHandoff.receive(item, folder: folder, store: workspaceStore)
+                        if item.action != .save {
+                            returnToConversation(selection)
+                            chatStore.loadMessagesForActiveThread()
+                            if item.action == .ask { chatStore.sendImportedQuestion(item.draft, for: selection) }
+                        }
+                    }
+                    try FileManager.default.removeItem(at: folder)
+                } catch {
+                    if item.action == .save, let project = item.project, !workspaceStore.projects.contains(where: { $0.id == project }) {
+                        shareRecoveryFolder = folder
+                    }
+                    shareImportError = error.localizedDescription
+                }
+            }
+        } catch { shareImportError = error.localizedDescription }
     }
 
     private var shellMode: AppShellMode { navigation.mode }
@@ -1390,6 +1447,12 @@ private struct SystemSettingsScreen: View {
 
             Section(PalmiL10n.tr("settings.section.browser")) {
                 Toggle(PalmiL10n.tr("settings.browser.location"), isOn: $isBrowserGeolocationAllowed)
+            }
+
+            Section {
+                ShortcutsLink()
+            } header: {
+                Text(ShareInbox.label("systemSharing"))
             }
 
             Section(PalmiL10n.tr("settings.section.launch")) {

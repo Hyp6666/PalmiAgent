@@ -12,6 +12,10 @@
 		76OLE0002F99000000OLE002 /* OLEKit in Frameworks */ = {isa = PBXBuildFile; productRef = 76OLE0002F99000000OLE003 /* OLEKit */; };
 		76SK00012FA0000000SK0001 /* PalmiAgent/Resources/Skills in Resources */ = {isa = PBXBuildFile; fileRef = 76SK00022FA0000000SK0002 /* PalmiAgent/Resources/Skills */; };
 		76SM00012FB0000000SM0001 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = 76SM00032FB0000000SM0003 /* SwiftMath */; };
+		B26120000000000000000068 /* PalmiShare.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B26120000000000000000067 /* PalmiShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B261200000000000000000CC /* PalmiControl.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B261200000000000000000CB /* PalmiControl.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B26120000000000000000F02 /* PalmiAgent/Core/LLM/SSEEventDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26120000000000000000F01 /* PalmiAgent/Core/LLM/SSEEventDecoder.swift */; };
+		B26120000000000000000F05 /* PalmiAgent/Core/Agent/ChatPublicStreamFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26120000000000000000F04 /* PalmiAgent/Core/Agent/ChatPublicStreamFilter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -22,13 +26,46 @@
 			remoteGlobalIDString = 762415DA2F89627200FBB4F0;
 			remoteInfo = PalmiAgent;
 		};
+		B26120000000000000000069 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 762415D32F89627200FBB4F0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B26120000000000000000064;
+			remoteInfo = PalmiShare;
+		};
+		B261200000000000000000CD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 762415D32F89627200FBB4F0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B261200000000000000000C8;
+			remoteInfo = PalmiControl;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B26120000000000000000002 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B26120000000000000000068 /* PalmiShare.appex in Embed App Extensions */,
+				B261200000000000000000CC /* PalmiControl.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		762415DB2F89627200FBB4F0 /* PalmiAgent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PalmiAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		76BG00022FB0000000BG0002 /* PalmiAgent/Resources/BrowserGuides */ = {isa = PBXFileReference; lastKnownFileType = folder; path = PalmiAgent/Resources/BrowserGuides; sourceTree = SOURCE_ROOT; };
 		76SK00022FA0000000SK0002 /* PalmiAgent/Resources/Skills */ = {isa = PBXFileReference; lastKnownFileType = folder; path = PalmiAgent/Resources/Skills; sourceTree = SOURCE_ROOT; };
 		A10000000000000000000001 /* PalmiAgentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PalmiAgentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B26120000000000000000067 /* PalmiShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PalmiShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B261200000000000000000CB /* PalmiControl.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PalmiControl.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B26120000000000000000F01 /* PalmiAgent/Core/LLM/SSEEventDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalmiAgent/Core/LLM/SSEEventDecoder.swift; sourceTree = SOURCE_ROOT; };
+		B26120000000000000000F04 /* PalmiAgent/Core/Agent/ChatPublicStreamFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalmiAgent/Core/Agent/ChatPublicStreamFilter.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -70,6 +107,31 @@
 			);
 			target = 762415DA2F89627200FBB4F0 /* PalmiAgent */;
 		};
+		B26120000000000000000066 /* Exceptions for "PalmiShare" folder in "PalmiShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B26120000000000000000064 /* PalmiShare */;
+		};
+		B261200000000000000000CA /* Exceptions for "PalmiControl" folder in "PalmiControl" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B261200000000000000000C8 /* PalmiControl */;
+		};
+		B26120000000000000000F03 /* Exceptions for "PalmiSystem" folder in "PalmiControl" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SharedChatGPTAuth.swift,
+				ShareModelKeychain.swift,
+				ShareModelRoute.swift,
+				ShareModelRouteStore.swift,
+				ShareModelTransport.swift,
+			);
+			target = B261200000000000000000C8 /* PalmiControl */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -85,6 +147,35 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = PalmiAgentTests;
 			sourceTree = "<group>";
+		};
+		B26120000000000000000001 /* PalmiSystem */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B26120000000000000000F03 /* Exceptions for "PalmiSystem" folder in "PalmiControl" target */,
+			);
+			path = PalmiSystem;
+			sourceTree = "<group>";
+		};
+		B26120000000000000000065 /* PalmiShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B26120000000000000000066 /* Exceptions for "PalmiShare" folder in "PalmiShare" target */,
+			);
+			path = PalmiShare;
+			sourceTree = "<group>";
+		};
+		B261200000000000000000C9 /* PalmiControl */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B261200000000000000000CA /* Exceptions for "PalmiControl" folder in "PalmiControl" target */,
+			);
+			path = PalmiControl;
+			sourceTree = "<group>";
+		};
+		B26120000000000000000F00 /* PalmiAgent/Vendor/ZIPFoundation */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PalmiAgent/Vendor/ZIPFoundation;
+			sourceTree = SOURCE_ROOT;
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -106,23 +197,53 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2612000000000000000006C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B261200000000000000000D0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7600DB9530BC8831006F00F6 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				B26120000000000000000F01 /* PalmiAgent/Core/LLM/SSEEventDecoder.swift */,
+				B26120000000000000000F04 /* PalmiAgent/Core/Agent/ChatPublicStreamFilter.swift */,
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
 		762415D22F89627200FBB4F0 = {
 			isa = PBXGroup;
 			children = (
+				B26120000000000000000001 /* PalmiSystem */,
+				B26120000000000000000F00 /* PalmiAgent/Vendor/ZIPFoundation */,
+				B26120000000000000000065 /* PalmiShare */,
+				B261200000000000000000C9 /* PalmiControl */,
 				76BG00022FB0000000BG0002 /* PalmiAgent/Resources/BrowserGuides */,
 				76SK00022FA0000000SK0002 /* PalmiAgent/Resources/Skills */,
 				762415DD2F89627200FBB4F0 /* PalmiAgent */,
 				A10000000000000000000002 /* PalmiAgentTests */,
 				762415DC2F89627200FBB4F0 /* Products */,
+				7600DB9530BC8831006F00F6 /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
 		762415DC2F89627200FBB4F0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				B26120000000000000000067 /* PalmiShare.appex */,
+				B261200000000000000000CB /* PalmiControl.appex */,
 				762415DB2F89627200FBB4F0 /* PalmiAgent.app */,
 				A10000000000000000000001 /* PalmiAgentTests.xctest */,
 			);
@@ -139,14 +260,18 @@
 				762415D72F89627200FBB4F0 /* Sources */,
 				762415D82F89627200FBB4F0 /* Frameworks */,
 				762415D92F89627200FBB4F0 /* Resources */,
+				B26120000000000000000002 /* Embed App Extensions */,
 				76PY00012F8B000000PYRT1 /* Install Python Runtime */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B261200000000000000000CE /* PBXTargetDependency */,
+				B2612000000000000000006A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				762415DD2F89627200FBB4F0 /* PalmiAgent */,
+				B26120000000000000000001 /* PalmiSystem */,
 			);
 			name = PalmiAgent;
 			packageProductDependencies = (
@@ -180,6 +305,49 @@
 			productName = PalmiAgentTests;
 			productReference = A10000000000000000000001 /* PalmiAgentTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B26120000000000000000064 /* PalmiShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2612000000000000000006E /* Build configuration list for PBXNativeTarget "PalmiShare" */;
+			buildPhases = (
+				B2612000000000000000006B /* Sources */,
+				B2612000000000000000006C /* Frameworks */,
+				B2612000000000000000006D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B26120000000000000000001 /* PalmiSystem */,
+				B26120000000000000000065 /* PalmiShare */,
+				B26120000000000000000F00 /* PalmiAgent/Vendor/ZIPFoundation */,
+			);
+			name = PalmiShare;
+			productName = PalmiShare;
+			productReference = B26120000000000000000067 /* PalmiShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B261200000000000000000C8 /* PalmiControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B261200000000000000000D2 /* Build configuration list for PBXNativeTarget "PalmiControl" */;
+			buildPhases = (
+				B261200000000000000000CF /* Sources */,
+				B261200000000000000000D0 /* Frameworks */,
+				B261200000000000000000D1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B26120000000000000000001 /* PalmiSystem */,
+				B261200000000000000000C9 /* PalmiControl */,
+			);
+			name = PalmiControl;
+			productName = PalmiControl;
+			productReference = B261200000000000000000CB /* PalmiControl.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -230,6 +398,8 @@
 			projectRoot = "";
 			targets = (
 				762415DA2F89627200FBB4F0 /* PalmiAgent */,
+				B26120000000000000000064 /* PalmiShare */,
+				B261200000000000000000C8 /* PalmiControl */,
 				A10000000000000000000003 /* PalmiAgentTests */,
 			);
 		};
@@ -246,6 +416,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2612000000000000000006D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B261200000000000000000D1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -308,6 +492,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2612000000000000000006B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B26120000000000000000F02 /* PalmiAgent/Core/LLM/SSEEventDecoder.swift in Sources */,
+				B26120000000000000000F05 /* PalmiAgent/Core/Agent/ChatPublicStreamFilter.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B261200000000000000000CF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -315,6 +515,16 @@
 			isa = PBXTargetDependency;
 			target = 762415DA2F89627200FBB4F0 /* PalmiAgent */;
 			targetProxy = A1000000000000000000000A /* PBXContainerItemProxy */;
+		};
+		B2612000000000000000006A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B26120000000000000000064 /* PalmiShare */;
+			targetProxy = B26120000000000000000069 /* PBXContainerItemProxy */;
+		};
+		B261200000000000000000CE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B261200000000000000000C8 /* PalmiControl */;
+			targetProxy = B261200000000000000000CD /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -445,8 +655,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = PalmiAgent/PalmiAgent.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -476,7 +687,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 26.11;
+				MARKETING_VERSION = 26.12;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -501,8 +712,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = PalmiAgent/PalmiAgent.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -532,7 +744,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 26.11;
+				MARKETING_VERSION = 26.12;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -614,6 +826,114 @@
 			};
 			name = Release;
 		};
+		B2612000000000000000006F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PalmiShare/PalmiShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = 2NH5FYTTT8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PalmiShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Palmi;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 26.12;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B26120000000000000000070 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PalmiShare/PalmiShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = 2NH5FYTTT8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PalmiShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Palmi;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 26.12;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B261200000000000000000D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PalmiControl/PalmiControl.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = 2NH5FYTTT8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PalmiControl/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Palmi;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 26.12;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiControl;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B261200000000000000000D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PalmiControl/PalmiControl.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = 2NH5FYTTT8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PalmiControl/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Palmi;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 26.12;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiControl;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -640,6 +960,24 @@
 			buildConfigurations = (
 				A10000000000000000000008 /* Debug */,
 				A10000000000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B2612000000000000000006E /* Build configuration list for PBXNativeTarget "PalmiShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2612000000000000000006F /* Debug */,
+				B26120000000000000000070 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B261200000000000000000D2 /* Build configuration list for PBXNativeTarget "PalmiControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B261200000000000000000D3 /* Debug */,
+				B261200000000000000000D4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

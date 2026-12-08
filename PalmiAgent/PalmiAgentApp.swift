@@ -28,6 +28,10 @@ struct PalmiAgentApp: App {
                 if scenePhase == .background { container.bionicStore.pause() }
                 else if scenePhase == .inactive { container.bionicStore.sceneBecameInactive() }
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                if case .deferred = container.modelLibraryStore.availability { container.modelLibraryStore.bootstrap() }
+                container.refreshShareModel()
+            }
             .onChange(of: scenePhase) { _, newPhase in handleScenePhaseChange(newPhase) }
 
         }
@@ -37,6 +41,7 @@ struct PalmiAgentApp: App {
         case .active:
             // 吸收旧版本在后台期间的配置修改；钥匙串锁定导致的迁移推迟也在此重试。
             container.modelLibraryStore.reconcileAllSources()
+            container.refreshShareModel()
             Task {
                 await container.bionicStore.activate()
                 await container.bionicStore.purchases.refreshEntitlements()

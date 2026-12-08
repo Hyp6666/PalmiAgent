@@ -21,6 +21,18 @@ final class AppContainer {
         // 模型库是唯一事实源：先只读盘点并迁移/reconcile 旧来源，再允许任何模型调用与配置写入。
         modelLibraryStore.threadSource = workspaceManager
         modelLibraryStore.bootstrap()
+        let library = modelLibraryStore
+        let contracts = wireProtocolContracts
+        library.onShareModelChange = { [weak library, weak contracts] in
+            guard let library, let contracts else { return }
+            try? ShareModelRouteStore.publish(library.shareModelRoute(contracts: contracts))
+        }
+        contracts.onPreferredProtocolChange = library.onShareModelChange
+        AppDataManagementService.clearDefaultMainModel = { [weak library] in
+            if let library, library.availability.isReady { try library.setDefaultMainModel(nil) }
+        }
+        refreshShareModel()
+
         notificationService.onQuestionResponse = { [weak userQuestionService] id, action, text in
             userQuestionService?.handleNotificationResponse(promptID: id, actionIdentifier: action, text: text)
         }
@@ -51,10 +63,16 @@ final class AppContainer {
         }
     }
 
+    func refreshShareModel() {
+        ChatGPTAccountStore.shared.reloadAccount()
+        modelLibraryStore.onShareModelChange?()
+    }
+
     let workspaceManager = WorkspaceManager()
     let chatUnreadStore = ChatUnreadStore()
     lazy var workspaceStore = WorkspaceStore(workspaceManager: workspaceManager)
     let modelLibraryStore = ModelLibraryStore()
+    let wireProtocolContracts = LLMWireProtocolContractStore()
     lazy var webCapabilityService = WebCapabilityService(library: modelLibraryStore)
     let toolPermissionStore = ToolPermissionStore()
     let toolAuthorizationStore = ToolAuthorizationStore()
@@ -64,7 +82,8 @@ final class AppContainer {
     lazy var lmStudioDiscoveryService = LMStudioDiscoveryService(session: llmSession)
     lazy var llmAPIClient = LLMAPIClient(
         session: llmSession,
-        lmStudioDiscoveryService: lmStudioDiscoveryService
+        lmStudioDiscoveryService: lmStudioDiscoveryService,
+        wireProtocolContractStore: wireProtocolContracts
     )
     lazy var workspaceReadService = WorkspaceReadService(workspaceManager: workspaceManager)
     lazy var rawTextReadService = RawTextReadService(workspaceManager: workspaceManager)

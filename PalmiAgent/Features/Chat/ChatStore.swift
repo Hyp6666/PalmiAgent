@@ -294,6 +294,7 @@ final class ChatStore {
     @ObservationIgnored private var displayFlushTask: Task<Void, Never>?
 
     private var agentEventTask: Task<Void, Never>?
+    private var importedDraftSelection: WorkspaceSelection?
     private var loadedSelection: WorkspaceSelection?
     @ObservationIgnored private var loadedProjectionSucceeded = false
     private var composerStatesBySelection: [WorkspaceSelection: SessionComposerState] = [:]
@@ -2546,7 +2547,8 @@ final class ChatStore {
         }
     }
 
-    private func persistComposerDraft(_ state: SessionComposerState, selection: WorkspaceSelection?) {
+    @discardableResult
+    private func persistComposerDraft(_ state: SessionComposerState, selection: WorkspaceSelection?) -> Bool {
         let url = workspaceManager.composerDraftURL(for: selection, mode: draftMode.rawValue)
         let draft = SavedDraft(text: state.inputText, attachments: state.pendingAttachments, quotes: state.quotes, mode: state.composerMode)
         do {
@@ -2560,7 +2562,11 @@ final class ChatStore {
                 try JSONEncoder().encode(draft).write(to: url, options: .atomic)
                 lastWrittenDrafts[url] = draft
             }
-        } catch { errorMessage = error.localizedDescription }
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
     }
 
     private func restoredDraft(selection: WorkspaceSelection?, fallback: SessionComposerState) -> SessionComposerState {
@@ -2617,8 +2623,26 @@ final class ChatStore {
     }
 
     private func restoreComposerState(for selection: WorkspaceSelection) {
-        let state = composerStatesBySelection[selection] ?? restoredDraft(selection: selection, fallback: SessionComposerState())
+        var state = composerStatesBySelection[selection] ?? restoredDraft(selection: selection, fallback: SessionComposerState())
+        if state.isEmptyDefault, let draft = workspaceManager.shareDraft(for: selection), !draft.isEmpty {
+            state.inputText = draft
+            importedDraftSelection = nil
+            if persistComposerDraft(state, selection: selection) {
+                do {
+                    try workspaceManager.writeShareDraft("", for: selection)
+                    importedDraftSelection = selection
+                } catch { errorMessage = error.localizedDescription }
+            }
+        } else { importedDraftSelection = nil }
         applyComposerState(state)
+    }
+
+    func sendImportedQuestion(_ question: String, for selection: WorkspaceSelection) {
+        guard importedDraftSelection == selection, loadedSelection == selection,
+              !question.isEmpty, inputText == question, pendingQuotes.isEmpty,
+              pendingAttachments.isEmpty, queuedUserGuidance.isEmpty else { return }
+        importedDraftSelection = nil
+        send()
     }
 
     private func resetComposerMode(for selection: WorkspaceSelection) {

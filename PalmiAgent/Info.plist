@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>PalmiShareModelKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.hongyupeng.PalmiAgent.ShareModel</string>
 	<key>PalmiBionicUnlockProductID</key>
 	<string>com.hongyupeng.PalmiAgent.personality.fullunlock</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
@@ -15,6 +17,12 @@
 		<string>zh-Hant</string>
 		<string>ja</string>
 		<string>ko</string>
+		<string>de</string>
+		<string>sv</string>
+		<string>ar-EG</string>
+		<string>tr</string>
+		<string>id</string>
+		<string>fr</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

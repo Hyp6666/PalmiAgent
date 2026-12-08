@@ -2,10 +2,6 @@ import Foundation
 import Observation
 import Security
 
-nonisolated struct ChatGPTAccountReference: Codable, Hashable, Sendable {
-    let accountID: String
-    let email: String
-}
 nonisolated struct ChatGPTCatalogModel: Identifiable, Sendable {
     let id: String
     let title: String
@@ -27,38 +23,20 @@ nonisolated struct ChatGPTConnectionError: LocalizedError {
     }
     var errorDescription: String? { message }
 }
-nonisolated private final class ChatGPTNoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    func urlSession(_ session: URLSession, task: URLSessionTask,
-                    willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest,
-                    completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-}
-
 @MainActor @Observable
 final class ChatGPTAccountStore {
     static let shared = ChatGPTAccountStore()
-    static let clientID = "app_EMoamEEZ73f0CkXaXp7hrann"
-    static let compatibility = "0.157.1"
-    static let base = URL(string: "https://chatgpt.com/backend-api/codex")!
+    static let clientID = SharedChatGPTAuth.clientID
+    static let compatibility = SharedChatGPTAuth.compatibility
+    static let base = SharedChatGPTAuth.base
     static let verificationURL = URL(string: "https://auth.openai.com/codex/device")!
     static let imageModelIDs = ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5"]
-    nonisolated private struct Credentials: Codable, Sendable {
-        let account: ChatGPTAccountReference
-        let access: String
-        let refresh: String
-        let expiresAt: Date
-    }
     private(set) var account: ChatGPTAccountReference?
     private(set) var challenge: ChatGPTDeviceChallenge?
     private(set) var signingIn = false
     private(set) var revision = 0
     var errorMessage: String?
-    @ObservationIgnored private var credentials: Credentials?
     @ObservationIgnored private var epoch = UUID()
-    @ObservationIgnored private var refreshTask: Task<Credentials, Error>?
-    @ObservationIgnored private var refreshTaskID: UUID?
     @ObservationIgnored private let redirect = ChatGPTNoRedirect()
     @ObservationIgnored private lazy var session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
@@ -69,13 +47,31 @@ final class ChatGPTAccountStore {
     var responseSession: URLSession { session }
 
     private init() {
+        reloadAccount()
+    }
+
+    // Migrate on demand after first unlock. An interrupted migration can leave both
+    // records; the shared record may already contain a rotated token and takes precedence.
+    func reloadAccount() {
         do {
-            if let data = try readCredentialData() {
-                let value = try JSONDecoder().decode(Credentials.self, from: data)
-                credentials = value; account = value.account
+            if let old = try readCredentialData() {
+                try Self.migrateLegacyCredential(old, to: SharedChatGPTAuth.vault, removeLegacy: deleteLegacyCredential)
             }
+            let value = try SharedChatGPTAuth.account()
+            if value != account { account = value; revision &+= 1 }
         } catch { errorMessage = PalmiL10n.tr("chatgpt.error.credentials") }
     }
+
+    static func migrateLegacyCredential(_ old: Data, to vault: ShareModelKeychain, removeLegacy: () throws -> Void) throws {
+        if let shared = try vault.read() {
+            _ = try JSONDecoder().decode(SharedChatGPTAuth.Credentials.self, from: shared.data)
+        } else {
+            _ = try JSONDecoder().decode(SharedChatGPTAuth.Credentials.self, from: old)
+            try vault.write(old)
+        }
+        try removeLegacy()
+    }
+
     private var keychainQuery: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "PalmiAgent.ChatGPTOAuth",
@@ -90,24 +86,17 @@ final class ChatGPTAccountStore {
         guard status == errSecSuccess, let data = result as? Data else { throw ChatGPTConnectionError("credentials") }
         return data
     }
-    private func save(_ value: Credentials) throws {
-        let data = try JSONEncoder().encode(value)
-        let attrs: [String: Any] = [kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
-        var status = SecItemUpdate(keychainQuery as CFDictionary, attrs as CFDictionary)
-        if status == errSecItemNotFound {
-            status = SecItemAdd(keychainQuery.merging(attrs, uniquingKeysWith: { _, new in new }) as CFDictionary, nil)
-        }
-        guard status == errSecSuccess else { throw ChatGPTConnectionError("credentials") }
-        credentials = value; account = value.account; revision &+= 1
+    private func deleteLegacyCredential() throws {
+        let status = SecItemDelete(keychainQuery as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw ChatGPTConnectionError("credentials") }
     }
     func cancelSignIn() { epoch = UUID(); signingIn = false; challenge = nil }
     func signOut() throws {
-        let status = SecItemDelete(keychainQuery as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else { throw ChatGPTConnectionError("credentials") }
-        cancelSignIn(); refreshTask?.cancel(); refreshTask = nil; refreshTaskID = nil
+        try deleteLegacyCredential()
+        try SharedChatGPTAuth.vault.remove()
+        cancelSignIn()
         session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
-        credentials = nil; account = nil; revision &+= 1
+        account = nil; revision &+= 1
     }
     func signIn() async {
         guard !signingIn else { return }
@@ -143,12 +132,14 @@ final class ChatGPTAccountStore {
                       let verifier = result["code_verifier"] as? String else {
                     throw ChatGPTConnectionError("device", status: http.statusCode)
                 }
-                let tokens = try await tokenRequest(["grant_type": "authorization_code", "code": authCode,
+                let tokens = try await SharedChatGPTAuth.tokenRequest(["grant_type": "authorization_code", "code": authCode,
                     "code_verifier": verifier, "client_id": Self.clientID,
-                    "redirect_uri": "https://auth.openai.com/deviceauth/callback"])
-                let value = try makeCredentials(tokens, previous: nil)
+                    "redirect_uri": "https://auth.openai.com/deviceauth/callback"], session: session)
+                let value = try SharedChatGPTAuth.makeCredentials(tokens, previous: nil)
                 guard ticket == epoch, !Task.isCancelled else { throw CancellationError() }
-                try save(value)
+                try SharedChatGPTAuth.vault.write(JSONEncoder().encode(value))
+                try? deleteLegacyCredential()
+                account = value.account; revision &+= 1
                 return
             }
             throw ChatGPTConnectionError("expired")
@@ -156,22 +147,8 @@ final class ChatGPTAccountStore {
         catch { if ticket == epoch { errorMessage = error.localizedDescription } }
     }
     func accessToken(accountID: String, forceRefresh: Bool = false) async throws -> String {
-        guard let old = credentials, old.account.accountID == accountID else { throw ChatGPTConnectionError("signIn") }
-        if !forceRefresh, old.expiresAt.timeIntervalSinceNow > 90 { return old.access }
-        if let refreshTask { return try await refreshTask.value.access }
-        let ticket = epoch, taskID = UUID()
-        let task = Task { @MainActor () throws -> Credentials in
-            let payload = try await self.tokenRequest(["grant_type": "refresh_token", "refresh_token": old.refresh,
-                                                       "client_id": Self.clientID])
-            let fresh = try self.makeCredentials(payload, previous: old)
-            guard ticket == self.epoch, self.credentials?.account.accountID == accountID,
-                  fresh.account.accountID == accountID, !Task.isCancelled else { throw CancellationError() }
-            try self.save(fresh)
-            return fresh
-        }
-        refreshTask = task; refreshTaskID = taskID
-        defer { if refreshTaskID == taskID { refreshTask = nil; refreshTaskID = nil } }
-        return try await task.value.access
+        guard account?.accountID == accountID else { throw ChatGPTConnectionError("signIn") }
+        return try await SharedChatGPTAuth.accessToken(accountID: accountID, forceRefresh: forceRefresh)
     }
     func authorizedRequest(path: String, accountID: String, body: Data? = nil) async throws -> URLRequest {
         // 只新增 images/edits 这一项；保留 HTTPS、host、账号代次、认证与响应大小校验。
@@ -186,11 +163,7 @@ final class ChatGPTAccountStore {
         var request = URLRequest(url: url)
         request.httpMethod = body == nil ? "GET" : "POST"
         request.httpBody = body
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        request.setValue(accountID, forHTTPHeaderField: "ChatGPT-Account-Id")
-        request.setValue("PalmiAgent", forHTTPHeaderField: "originator")
-        request.setValue(Self.compatibility, forHTTPHeaderField: "version")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.allHTTPHeaderFields = SharedChatGPTAuth.authorizedHeaders(accountID: accountID, access: token)
         return request
     }
     func prepareResponses(_ raw: URLRequest, accountID: String) async throws -> URLRequest {
@@ -267,48 +240,5 @@ final class ChatGPTAccountStore {
         guard let http = response as? HTTPURLResponse, http.statusCode == 200, data.count <= 1_048_576,
               let result = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ChatGPTConnectionError("device") }
         return result
-    }
-    private func tokenRequest(_ fields: [String: String]) async throws -> [String: Any] {
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
-        let body = fields.keys.sorted().map { key in
-            key.addingPercentEncoding(withAllowedCharacters: allowed)! + "="
-                + fields[key]!.addingPercentEncoding(withAllowedCharacters: allowed)!
-        }.joined(separator: "&")
-        var request = URLRequest(url: URL(string: "https://auth.openai.com/oauth/token")!)
-        request.httpMethod = "POST"; request.httpBody = Data(body.utf8)
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200, data.count <= 1_048_576,
-              let result = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw ChatGPTConnectionError("credentials", status: (response as? HTTPURLResponse)?.statusCode)
-        }
-        return result
-    }
-    private func claims(_ token: String) -> [String: Any] {
-        let parts = token.split(separator: ".")
-        guard parts.count >= 2 else { return [:] }
-        var text = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        text += String(repeating: "=", count: (4 - text.count % 4) % 4)
-        guard let data = Data(base64Encoded: text), data.count <= 65_536,
-              let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
-        return value
-    }
-    private func makeCredentials(_ value: [String: Any], previous: Credentials?) throws -> Credentials {
-        guard let access = value["access_token"] as? String, !access.isEmpty,
-              let refresh = value["refresh_token"] as? String ?? previous?.refresh, !refresh.isEmpty else {
-            throw ChatGPTConnectionError("credentials")
-        }
-        let id = claims(value["id_token"] as? String ?? ""), token = claims(access)
-        let auth = id["https://api.openai.com/auth"] as? [String: Any]
-            ?? token["https://api.openai.com/auth"] as? [String: Any] ?? [:]
-        guard let accountID = auth["chatgpt_account_id"] as? String ?? previous?.account.accountID,
-              !accountID.isEmpty else { throw ChatGPTConnectionError("credentials") }
-        let profile = token["https://api.openai.com/profile"] as? [String: Any] ?? [:]
-        let email = id["email"] as? String ?? profile["email"] as? String ?? previous?.account.email ?? ""
-        let seconds = (value["expires_in"] as? NSNumber)?.doubleValue ?? 3600
-        let date = (token["exp"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
-            ?? Date.now.addingTimeInterval(max(60, seconds))
-        return Credentials(account: .init(accountID: accountID, email: email), access: access,
-                           refresh: refresh, expiresAt: date)
     }
 }

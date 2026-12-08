@@ -1,4 +1,3 @@
-"Open ${applicationName}" = "${applicationName} を開く";
-"Launch ${applicationName} developer mode" = "${applicationName} の開発者モードを開く";
-"Create a workspace with ${applicationName}" = "${applicationName} でワークスペースを作成";
-"Make a test workspace in ${applicationName}" = "${applicationName} でテスト用ワークスペースを作成";
+"Ask ${applicationName} a question" = "${applicationName} に質問する";
+"Analyze my clipboard with ${applicationName}" = "${applicationName} でクリップボードを分析";
+"Import a file into ${applicationName}" = "${applicationName} にファイルを読み込む";

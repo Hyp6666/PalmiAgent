@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "PalmiAgent";
+"CFBundleDisplayName" = "Palmi";
 "CFBundleName" = "PalmiAgent";
 "NSAlarmKitUsageDescription" = "PalmiAgent 需要访问系统闹钟，用于创建、查看和管理系统闹钟与倒计时。";
 "NSCalendarsFullAccessUsageDescription" = "PalmiAgent 需要访问日历，用于创建和读取测试事件。";

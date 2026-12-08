@@ -577,6 +577,7 @@ final class WorkspaceManager {
 
     func createProject(
         named name: String,
+        id: UUID = UUID(),
         surface: WorkspaceProjectSurface = .professional,
         initialThreadName: String? = "主会话",
         activate: Bool = true,
@@ -584,7 +585,7 @@ final class WorkspaceManager {
     ) throws -> WorkspaceProjectRecord {
         _ = try ensureWorkspaceStorage()
         let project = WorkspaceProjectRecord(
-            id: UUID(),
+            id: id,
             name: normalizedDisplayName(name, fallback: "未命名项目"),
             createdAt: .now,
             surface: surface,
@@ -664,6 +665,7 @@ final class WorkspaceManager {
     func createThread(
         named name: String,
         in projectID: UUID,
+        id: UUID = UUID(),
         subagentOrigin: WorkspaceSubagentOrigin? = nil,
         subagentStatus: AgentSubagentStatus? = nil
     ) throws -> WorkspaceThreadRecord {
@@ -672,7 +674,7 @@ final class WorkspaceManager {
         try fileManager.createDirectory(at: threadsURL, withIntermediateDirectories: true, attributes: nil)
 
         let thread = WorkspaceThreadRecord(
-            id: UUID(),
+            id: id,
             projectID: projectID,
             name: normalizedDisplayName(name, fallback: "新会话"),
             createdAt: .now,
@@ -886,6 +888,21 @@ final class WorkspaceManager {
         threadDirectoryURL(for: selection.projectID, threadID: selection.threadID)
             .appendingPathComponent("reply-suggestion.json")
     }
+
+    func shareDraft(for selection: WorkspaceSelection) -> String? {
+        let file = threadDirectoryURL(for: selection.projectID, threadID: selection.threadID).appendingPathComponent("share-draft.txt")
+        return try? String(contentsOf: file, encoding: .utf8)
+    }
+
+    func writeShareDraft(_ draft: String, for selection: WorkspaceSelection) throws {
+        let file = threadDirectoryURL(for: selection.projectID, threadID: selection.threadID).appendingPathComponent("share-draft.txt")
+        if draft.isEmpty {
+            if fileManager.fileExists(atPath: file.path) { try fileManager.removeItem(at: file) }
+        } else {
+            try draft.write(to: file, atomically: true, encoding: .utf8)
+        }
+    }
+
     func loadChatMessagesForCurrentThread() throws -> [PalmiChatMessage] {
         let selection = try currentSelection()
         if let cached = conversationCache[selection] { return cached.messages }

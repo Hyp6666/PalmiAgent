@@ -1,4 +1,3 @@
-"Open ${applicationName}" = "Öppna ${applicationName}";
-"Launch ${applicationName} developer mode" = "Starta utvecklarläge i ${applicationName}";
-"Create a workspace with ${applicationName}" = "Skapa en arbetsyta med ${applicationName}";
-"Make a test workspace in ${applicationName}" = "Skapa en testarbetsyta i ${applicationName}";
+"Ask ${applicationName} a question" = "Ställ en fråga till ${applicationName}";
+"Analyze my clipboard with ${applicationName}" = "Analysera urklipp med ${applicationName}";
+"Import a file into ${applicationName}" = "Importera en fil till ${applicationName}";

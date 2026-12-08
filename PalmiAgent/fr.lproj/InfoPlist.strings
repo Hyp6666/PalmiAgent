@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "PalmiAgent";
+"CFBundleDisplayName" = "Palmi";
 "CFBundleName" = "PalmiAgent";
 "NSAlarmKitUsageDescription" = "PalmiAgent a besoin d’accéder aux alarmes système pour créer, consulter et gérer les alarmes et minuteurs.";
 "NSCalendarsFullAccessUsageDescription" = "PalmiAgent a besoin d’accéder au calendrier pour créer et lire des événements de test.";

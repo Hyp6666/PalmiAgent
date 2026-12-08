@@ -1,4 +1,3 @@
-"Open ${applicationName}" = "Ouvrir ${applicationName}";
-"Launch ${applicationName} developer mode" = "Lancer le mode développeur de ${applicationName}";
-"Create a workspace with ${applicationName}" = "Créer un espace de travail avec ${applicationName}";
-"Make a test workspace in ${applicationName}" = "Créer un espace de travail de test dans ${applicationName}";
+"Ask ${applicationName} a question" = "Poser une question à ${applicationName}";
+"Analyze my clipboard with ${applicationName}" = "Analyser mon presse-papiers avec ${applicationName}";
+"Import a file into ${applicationName}" = "Importer un fichier dans ${applicationName}";

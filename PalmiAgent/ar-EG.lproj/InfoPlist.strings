@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "PalmiAgent";
+"CFBundleDisplayName" = "Palmi";
 "CFBundleName" = "PalmiAgent";
 "NSAlarmKitUsageDescription" = "يحتاج PalmiAgent إلى الوصول إلى منبّهات النظام لإنشاء المنبّهات والمؤقتات وعرضها وإدارتها.";
 "NSCalendarsFullAccessUsageDescription" = "يحتاج PalmiAgent إلى الوصول إلى التقويم لإنشاء أحداث تجريبية وقراءتها.";

@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "PalmiAgent";
+"CFBundleDisplayName" = "Palmi";
 "CFBundleName" = "PalmiAgent";
 "NSAlarmKitUsageDescription" = "PalmiAgent benötigt Zugriff auf Systemwecker, um Wecker und Timer zu erstellen, anzuzeigen und zu verwalten.";
 "NSCalendarsFullAccessUsageDescription" = "PalmiAgent benötigt Kalenderzugriff, um Testereignisse zu erstellen und zu lesen.";

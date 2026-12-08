@@ -8,12 +8,13 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ('en', 'zh-Hans', 'zh-Hant', 'ja', 'ko', 'de', 'sv', 'ar-EG', 'tr', 'id', 'fr')
-TABLES = ('Localizable', 'InfoPlist', 'AppShortcuts')
+TABLES = ('Localizable', 'InfoPlist', 'AppShortcuts', 'PalmiShare')
 FORMAT = re.compile(r'%(?:\d+\$)?[-+#0 ]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|ll|[hljztL])?[@diuoxXfFeEgGaAcCsSp%]')
 URL = re.compile(r'https?://[A-Za-z0-9][^\s)\]"<>]*')
 
 def read(locale, table):
-    path = ROOT / 'PalmiAgent' / f'{locale}.lproj' / f'{table}.strings'
+    component = 'PalmiSystem' if table == 'PalmiShare' else 'PalmiAgent'
+    path = ROOT / component / f'{locale}.lproj' / f'{table}.strings'
     return json.loads(subprocess.check_output(['plutil', '-convert', 'json', '-o', '-', str(path)]))
 
 def validate():

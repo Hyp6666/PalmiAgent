@@ -1,4 +1,3 @@
-"Open ${applicationName}" = "افتح ${applicationName}";
-"Launch ${applicationName} developer mode" = "شغّل وضع المطور في ${applicationName}";
-"Create a workspace with ${applicationName}" = "أنشئ مساحة عمل باستخدام ${applicationName}";
-"Make a test workspace in ${applicationName}" = "أنشئ مساحة عمل تجريبية في ${applicationName}";
+"Ask ${applicationName} a question" = "اسأل ${applicationName} سؤالًا";
+"Analyze my clipboard with ${applicationName}" = "حلّل الحافظة باستخدام ${applicationName}";
+"Import a file into ${applicationName}" = "استورد ملفًا إلى ${applicationName}";

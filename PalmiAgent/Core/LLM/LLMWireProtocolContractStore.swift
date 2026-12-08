@@ -16,6 +16,7 @@ final class LLMWireProtocolContractStore {
     static let unsupportedEndpointStatusCodes: Set<Int> = [404, 405, 415, 501]
     static let cacheTTL: TimeInterval = 24 * 60 * 60
 
+    var onPreferredProtocolChange: (() -> Void)?
     private let userDefaults: UserDefaults
     private let storageKey: String
     private let cacheTTL: TimeInterval
@@ -66,10 +67,21 @@ final class LLMWireProtocolContractStore {
         modelID: String,
         endpoints: OpenAICompatibleEndpointResolution
     ) -> LLMWireProtocol? {
-        guard endpoints.lockedWireProtocol == nil,
-              Self.unsupportedEndpointStatusCodes.contains(statusCode) else {
-            return nil
+        guard Self.unsupportedEndpointStatusCodes.contains(statusCode) else { return nil }
+        return nextProtocol(after: attemptedProtocol, endpoints: endpoints)
+    }
+
+    func requestOrder(profileID: UUID, modelID: String, endpoints: OpenAICompatibleEndpointResolution) -> [LLMWireProtocol] {
+        var order = [protocolForRequest(profileID: profileID, modelID: modelID, endpoints: endpoints)]
+        while let previous = order.last, let next = nextProtocol(after: previous, endpoints: endpoints) {
+            order.append(next)
         }
+        return order
+    }
+
+    private func nextProtocol(after attemptedProtocol: LLMWireProtocol,
+                              endpoints: OpenAICompatibleEndpointResolution) -> LLMWireProtocol? {
+        guard endpoints.lockedWireProtocol == nil else { return nil }
         switch attemptedProtocol {
         case .responses:
             return .chatCompletions
@@ -133,10 +145,12 @@ final class LLMWireProtocolContractStore {
             updatedRecords.removeLast(updatedRecords.count - 64)
         }
         persist(updatedRecords)
+        if existing?.wireProtocol != wireProtocol { onPreferredProtocolChange?() }
     }
 
     func clear(profileID: UUID) {
         persist(records().filter { $0.profileID != profileID })
+        onPreferredProtocolChange?()
     }
 
     private func records() -> [Record] {

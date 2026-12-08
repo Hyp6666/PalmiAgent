@@ -1,4 +1,3 @@
-"Open ${applicationName}" = "${applicationName} uygulamasını aç";
-"Launch ${applicationName} developer mode" = "${applicationName} geliştirici modunu başlat";
-"Create a workspace with ${applicationName}" = "${applicationName} ile çalışma alanı oluştur";
-"Make a test workspace in ${applicationName}" = "${applicationName} içinde test çalışma alanı oluştur";
+"Ask ${applicationName} a question" = "${applicationName} ile soru sor";
+"Analyze my clipboard with ${applicationName}" = "${applicationName} ile panomu analiz et";
+"Import a file into ${applicationName}" = "${applicationName} ile dosya içe aktar";

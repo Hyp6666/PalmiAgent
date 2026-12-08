@@ -1,4 +1,4 @@
-"CFBundleDisplayName" = "PalmiAgent";
+"CFBundleDisplayName" = "Palmi";
 "CFBundleName" = "PalmiAgent";
 "NSAlarmKitUsageDescription" = "PalmiAgent, alarm ve sayaç oluşturmak, görüntülemek ve yönetmek için sistem alarmlarına erişim gerektirir.";
 "NSCalendarsFullAccessUsageDescription" = "PalmiAgent, test etkinlikleri oluşturmak ve okumak için takvim erişimi gerektirir.";

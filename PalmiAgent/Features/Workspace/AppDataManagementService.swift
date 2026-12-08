@@ -14,6 +14,7 @@ struct AppDataUsageSummary: Equatable, Sendable {
 }
 
 enum AppDataManagementService {
+    @MainActor static var clearDefaultMainModel: (() throws -> Void)?
     @MainActor static var prepareBionicReset: (() async throws -> Void)?
 
     @MainActor
@@ -52,7 +53,11 @@ enum AppDataManagementService {
         UserDefaults.standard.synchronize()
     }
 
-    static func clearPalmiKeychainSecrets() throws {
+    @MainActor static func clearPalmiKeychainSecrets() throws {
+        try clearDefaultMainModel?()
+        try ShareModelRouteStore.publish(.failure(.notConfigured))
+        try ChatGPTAccountStore.shared.signOut()
+        try KeychainSecretStore(service: ModelLibraryCredentialStore.service).deleteAllSecrets()
         try KeychainSecretStore(service: "com.hongyupeng.PalmiAgent.api-config").deleteAllSecrets()
         try KeychainSecretStore(service: "com.hongyupeng.PalmiAgent.model-plans").deleteAllSecrets()
         try KeychainSecretStore(service: "com.hongyupeng.PalmiAgent.remote-search").deleteAllSecrets()
@@ -63,12 +68,11 @@ enum AppDataManagementService {
         workspaceStore: WorkspaceStore,
         afterResettingPreferences: (() -> Void)? = nil
     ) throws {
-        try ChatGPTAccountStore.shared.signOut()
+        try clearPalmiKeychainSecrets()
         try workspaceStore.workspaceManager.deleteAllWorkspaceData()
         try clearCaches()
         resetUserPreferences()
         afterResettingPreferences?()
-        try clearPalmiKeychainSecrets()
         workspaceStore.reload()
     }
 
