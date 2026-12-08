@@ -109,7 +109,7 @@
 "chat.queue.description" = "ستُرسل هذه الرسائل معًا عند نقطة الأمان التالية.";
 "chat.queue.pendingCount" = "%d قيد الانتظار";
 "chat.queue.title" = "قائمة انتظار الإرسال";
-"chat.quickConfig.capability" = "القدرة";
+"chat.quickConfig.capability" = "سير العمل";
 "chat.quickConfig.close" = "إغلاق";
 "chat.quickConfig.thinkingCaption" = "تتطلب عناصر التحكم في التفكير دعم النموذج.";
 "chat.quickConfig.thinkingMode" = "وضع التفكير";
@@ -1981,6 +1981,13 @@
 
 "browser.untitled" = "صفحة بلا عنوان";
 
+"workflow.standard" = "قياسي";
+"workflow.ultra" = "فائق";
+
+"office.export.pdf" = "مشاركة بصيغة PDF";
+"office.edit.changed" = "تغيّر الملف أثناء التعديل. أعد فتح أحدث إصدار.";
+"office.edit.encoding" = "يتعذر حفظ بعض الأحرف باستخدام الترميز الأصلي للملف.";
+
 "chat.action.regenerate" = "إعادة التوليد";
 "chat.action.branch" = "تفريع المحادثة";
 "chat.action.branchTitle" = "فرع من %@";
@@ -1992,15 +1999,28 @@
 "chat.action.edit" = "تعديل الرسالة";
 "chat.action.resend" = "إعادة الإرسال";
 "chat.action.resendHint" = "ستستبدل إعادة الإرسال هذه الرسالة وما يليها من المحادثة.";
+"skill.office-pdf.title" = "مستندات PDF";
+"skill.office-word.title" = "مستندات Word";
+"skill.office-slides.title" = "العروض التقديمية";
+"skill.office-sheets.title" = "جداول البيانات";
+"workspace.harness.unchanged" = "لم تتغير الأسطر التي تمت قراءتها. استخدم force=true لعرضها مرة أخرى.";
+"workspace.harness.readFirst" = "اقرأ الملف في هذه المحادثة قبل تعديله. ربما تغيّر إصداره.";
+"workspace.harness.noExactMatch" = "لا يوجد تطابق تام. أعد قراءة الأسطر باستخدام force=true واحتفظ بالمسافات الأصلية.";
+"workspace.harness.ambiguous" = "هناك عدة تطابقات. أضف النص المحيط إلى old_string لتحديد موضع واحد.";
+"workspace.harness.missing" = "الملف غير موجود. تحقق من المسار واستخدم write لإنشاء ملف جديد.";
+"workspace.harness.noMatches" = "لا توجد نتائج مطابقة.";
+"workspace.harness.documentIndex" = "تم تحديث فهرس مستند %@";
 "tool.action.breakDownFile.title" = "تقسيم";
 "tool.action.breakDownFile.effect" = "يستخرج النصوص وصور الصفحات والملفات المضمنة إلى مساحة العمل.";
 "tool.action.createBionicPersona.title" = "إنشاء ملامح شخصية";
 "tool.action.createBionicPersona.effect" = "ينشئ شخصية في وضع المحاكاة.";
+
 "greatPalmi.title" = "بالمي العظيم!";
 "greatPalmi.launch" = "إظهار بالمي عند بدء التطبيق";
 "greatPalmi.runtime" = "إظهار Palmi في أعلى المحادثات";
 "greatPalmi.tune" = "ضبط المظهر";
 "greatPalmi.reset" = "استعادة الإعدادات الافتراضية";
+
 "chat.quote.action" = "اقتباس";
 "chat.quote.number" = "اقتباس %d";
 "chat.quote.comment" = "تعليق أو سؤال";

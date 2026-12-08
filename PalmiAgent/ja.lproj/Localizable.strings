@@ -109,7 +109,7 @@
 "chat.queue.description" = "これらのメッセージは次の安全なタイミングでまとめて送信されます。";
 "chat.queue.pendingCount" = "未送信 %d 件";
 "chat.queue.title" = "送信待ちキュー";
-"chat.quickConfig.capability" = "機能";
+"chat.quickConfig.capability" = "ワークフロー";
 "chat.quickConfig.close" = "設定を閉じる";
 "chat.quickConfig.thinkingCaption" = "思考機能の設定にはモデル側の対応が必要です。";
 "chat.quickConfig.thinkingMode" = "思考モード";
@@ -2029,6 +2029,13 @@
 
 "browser.untitled" = "名称未設定のページ";
 
+"workflow.standard" = "標準";
+"workflow.ultra" = "ウルトラ";
+
+"office.export.pdf" = "PDF として共有";
+"office.edit.changed" = "編集中にファイルが変更されました。最新のファイルを開き直してください。";
+"office.edit.encoding" = "元の文字コードで保存できない文字が含まれています。";
+
 "chat.action.regenerate" = "再生成";
 "chat.action.branch" = "ここから会話を分岐";
 "chat.action.branchTitle" = "%@ の分岐";
@@ -2040,15 +2047,28 @@
 "chat.action.edit" = "メッセージを編集";
 "chat.action.resend" = "再送信";
 "chat.action.resendHint" = "再送信すると、このメッセージとそれ以降の会話が置き換わります。";
+"skill.office-pdf.title" = "PDF 書類";
+"skill.office-word.title" = "Word 文書";
+"skill.office-slides.title" = "プレゼンテーション";
+"skill.office-sheets.title" = "スプレッドシート";
+"workspace.harness.unchanged" = "読み取り済みの行に変更はありません。再表示するには force=true を指定してください。";
+"workspace.harness.readFirst" = "編集前にこの会話でファイルを読み込んでください。内容が更新された可能性があります。";
+"workspace.harness.noExactMatch" = "完全に一致する箇所がありません。force=true で対象行を再読し、元の空白を保持してください。";
+"workspace.harness.ambiguous" = "複数の箇所が一致します。old_string に前後のテキストを含めて一意に指定してください。";
+"workspace.harness.missing" = "ファイルが見つかりません。パスを確認し、write で新規作成してください。";
+"workspace.harness.noMatches" = "一致する結果はありません。";
+"workspace.harness.documentIndex" = "%@ 文書の索引を更新しました";
 "tool.action.breakDownFile.title" = "ファイルを分解";
 "tool.action.breakDownFile.effect" = "文書のテキスト、ページ画像、埋め込みファイルをワークスペースに抽出します。";
 "tool.action.createBionicPersona.title" = "人格を作成";
 "tool.action.createBionicPersona.effect" = "バイオニックモードに新しい人格を作成します。";
+
 "greatPalmi.title" = "グレートPalmi！";
 "greatPalmi.launch" = "起動時に Palmi を表示";
 "greatPalmi.runtime" = "会話の上部に Palmi を表示";
 "greatPalmi.tune" = "質感の調整";
 "greatPalmi.reset" = "初期値に戻す";
+
 "chat.quote.action" = "引用";
 "chat.quote.number" = "引用 %d";
 "chat.quote.comment" = "コメントまたは質問";

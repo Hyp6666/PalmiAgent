@@ -9,12 +9,33 @@ struct PDFBreakdownHandler: BreakdownHandler {
     func index(context: BreakdownContext, manifest: inout BreakdownManifest) async throws {
         guard let document = PDFDocument(url: context.sourceURL) else { throw BreakdownError.unsupportedFormat }
         guard !document.isLocked else { throw BreakdownError.passwordRequired }
+        manifest.documentMetadata = Self.metadata(of: document)
         manifest.unitCount = document.pageCount
         manifest.items = (0..<document.pageCount).map { index in
             BreakdownItemRecord(id: String(format: "pdf.page.%04d.render", index + 1), kind: .pageRender,
                 sourceLocator: "page:\(index)", packagePath: nil, originalFileName: String(format: "page-%04d.png", index + 1),
                 mimeType: "image/png", declaredSize: nil, sha256: nil, state: .indexed, outputPath: nil, metadata: [:], errorCode: nil)
         }
+    }
+
+    private static func metadata(of document: PDFDocument) -> [String: String] {
+        let fields: [(PDFDocumentAttribute, String)] = [
+            (.titleAttribute, "title"), (.authorAttribute, "author"), (.subjectAttribute, "subject"),
+            (.keywordsAttribute, "keywords"), (.creatorAttribute, "creator"), (.producerAttribute, "producer"),
+            (.creationDateAttribute, "created"), (.modificationDateAttribute, "modified")
+        ]
+        var result = [String: String]()
+        for (attribute, key) in fields {
+            let value: String
+            switch document.documentAttributes?[attribute] {
+            case let string as String: value = string
+            case let strings as [String]: value = strings.prefix(32).joined(separator: ", ")
+            case let date as Date: value = date.ISO8601Format()
+            default: continue
+            }
+            result[key] = String(value.prefix(512))
+        }
+        return result
     }
 
     func generateParts(range: Range<Int>, context: BreakdownContext, manifest: inout BreakdownManifest) async throws {

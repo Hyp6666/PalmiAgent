@@ -109,7 +109,7 @@
 "chat.queue.description" = "Ces messages seront envoyés ensemble au prochain point sûr.";
 "chat.queue.pendingCount" = "%d en attente";
 "chat.queue.title" = "File d’envoi en attente";
-"chat.quickConfig.capability" = "Capacité";
+"chat.quickConfig.capability" = "Flux de travail";
 "chat.quickConfig.close" = "Fermer";
 "chat.quickConfig.thinkingCaption" = "Les contrôles de réflexion nécessitent un modèle compatible.";
 "chat.quickConfig.thinkingMode" = "Mode réflexion";
@@ -1981,6 +1981,13 @@
 
 "browser.untitled" = "Page sans titre";
 
+"workflow.standard" = "Standard";
+"workflow.ultra" = "Ultra";
+
+"office.export.pdf" = "Partager en PDF";
+"office.edit.changed" = "Le fichier a changé pendant la modification. Rouvrez la dernière version.";
+"office.edit.encoding" = "L’encodage d’origine ne prend pas en charge certains caractères.";
+
 "chat.action.regenerate" = "Régénérer";
 "chat.action.branch" = "Créer une branche";
 "chat.action.branchTitle" = "Branche de %@";
@@ -1992,15 +1999,28 @@
 "chat.action.edit" = "Modifier le message";
 "chat.action.resend" = "Renvoyer";
 "chat.action.resendHint" = "Le renvoi remplace ce message et la suite de la conversation.";
+"skill.office-pdf.title" = "Documents PDF";
+"skill.office-word.title" = "Documents Word";
+"skill.office-slides.title" = "Présentations";
+"skill.office-sheets.title" = "Feuilles de calcul";
+"workspace.harness.unchanged" = "Les lignes déjà lues sont inchangées. Utilisez force=true pour les réafficher.";
+"workspace.harness.readFirst" = "Lisez ce fichier dans cette conversation avant de le modifier. Sa version a pu changer.";
+"workspace.harness.noExactMatch" = "Aucune correspondance exacte. Relisez les lignes avec force=true et conservez les espaces du texte original.";
+"workspace.harness.ambiguous" = "Plusieurs correspondances. Ajoutez du contexte à old_string pour identifier une seule occurrence.";
+"workspace.harness.missing" = "Fichier introuvable. Vérifiez le chemin et utilisez write pour créer un fichier.";
+"workspace.harness.noMatches" = "Aucun résultat.";
+"workspace.harness.documentIndex" = "Index du document %@ mis à jour";
 "tool.action.breakDownFile.title" = "Décomposer";
 "tool.action.breakDownFile.effect" = "Extrait le texte, les images des pages et les fichiers intégrés dans l’espace de travail.";
 "tool.action.createBionicPersona.title" = "Créer une personnalité";
 "tool.action.createBionicPersona.effect" = "Crée un personnage en mode bionique.";
+
 "greatPalmi.title" = "Le grand Palmi !";
 "greatPalmi.launch" = "Afficher Palmi au démarrage";
 "greatPalmi.runtime" = "Afficher Palmi en haut des conversations";
 "greatPalmi.tune" = "Matière";
 "greatPalmi.reset" = "Réinitialiser";
+
 "chat.quote.action" = "Citer";
 "chat.quote.number" = "Citation %d";
 "chat.quote.comment" = "Commentaire ou question";

@@ -109,7 +109,7 @@
 "chat.queue.description" = "현재 메시지는 다음 안전 지점에서 한 번에 전송됩니다.";
 "chat.queue.pendingCount" = "%d개 대기 중";
 "chat.queue.title" = "전송 대기열";
-"chat.quickConfig.capability" = "기능";
+"chat.quickConfig.capability" = "워크플로";
 "chat.quickConfig.close" = "설정 닫기";
 "chat.quickConfig.thinkingCaption" = "사고 기능 설정은 모델 자체가 지원해야 합니다.";
 "chat.quickConfig.thinkingMode" = "사고 모드";
@@ -2029,6 +2029,13 @@
 
 "browser.untitled" = "제목 없는 페이지";
 
+"workflow.standard" = "표준";
+"workflow.ultra" = "울트라";
+
+"office.export.pdf" = "PDF로 공유";
+"office.edit.changed" = "편집 중 파일이 변경되었습니다. 최신 버전을 다시 여세요.";
+"office.edit.encoding" = "원래 파일 인코딩으로 저장할 수 없는 문자가 있습니다.";
+
 "chat.action.regenerate" = "다시 생성";
 "chat.action.branch" = "여기서 대화 분기";
 "chat.action.branchTitle" = "%@에서 분기한 대화";
@@ -2040,15 +2047,28 @@
 "chat.action.edit" = "메시지 편집";
 "chat.action.resend" = "다시 보내기";
 "chat.action.resendHint" = "다시 보내면 이 메시지와 이후 대화가 교체됩니다.";
+"skill.office-pdf.title" = "PDF 문서";
+"skill.office-word.title" = "Word 문서";
+"skill.office-slides.title" = "프레젠테이션";
+"skill.office-sheets.title" = "스프레드시트";
+"workspace.harness.unchanged" = "이미 읽은 줄은 변경되지 않았습니다. 다시 보려면 force=true를 사용하세요.";
+"workspace.harness.readFirst" = "편집하기 전에 이 대화에서 파일을 읽으세요. 파일 버전이 변경되었을 수 있습니다.";
+"workspace.harness.noExactMatch" = "정확히 일치하는 텍스트가 없습니다. force=true로 해당 줄을 다시 읽고 원래 공백을 유지하세요.";
+"workspace.harness.ambiguous" = "여러 곳이 일치합니다. old_string에 주변 텍스트를 추가해 한 곳을 지정하세요.";
+"workspace.harness.missing" = "파일이 없습니다. 경로를 확인한 후 write로 새 파일을 만드세요.";
+"workspace.harness.noMatches" = "일치하는 결과가 없습니다.";
+"workspace.harness.documentIndex" = "%@ 문서 색인을 업데이트했습니다";
 "tool.action.breakDownFile.title" = "파일 분해";
 "tool.action.breakDownFile.effect" = "문서 텍스트, 페이지 이미지, 포함된 파일을 작업 공간으로 추출합니다.";
 "tool.action.createBionicPersona.title" = "페르소나 만들기";
 "tool.action.createBionicPersona.effect" = "바이오닉 모드에서 페르소나를 만듭니다.";
+
 "greatPalmi.title" = "위대한 Palmi!";
 "greatPalmi.launch" = "시작할 때 Palmi 표시";
 "greatPalmi.runtime" = "대화 상단에 Palmi 표시";
 "greatPalmi.tune" = "재질 조정";
 "greatPalmi.reset" = "기본값 복원";
+
 "chat.quote.action" = "인용";
 "chat.quote.number" = "인용 %d";
 "chat.quote.comment" = "의견 또는 질문";

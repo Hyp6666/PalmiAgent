@@ -49,31 +49,21 @@ enum LLMToolDefinitionBuilder {
         case .generateImage:
             lines = ["[图片] 根据用户的画面要求生成一张图片，保存到当前项目 generated/images。只传 prompt。成功后在回复中使用工具返回的 ![image](path)，可在图片前后写正文。不得输出 base64、凭据、绝对路径或伪造图片地址。同一回合生成失败不循环重试、不自动换模型。"]
         case .read:
-            lines = [
-                "[工作区] 原样读取单个文本文件。参数只有 path、start、count；返回解码后的原始文字和 next_start。它不解析 PDF、Office、iWork 或归档文件，这些文件先使用 break_down。"
-            ]
+            lines = ["Read numbered lines of one workspace text file. Continue with next_line. Previously delivered unchanged lines are omitted unless force=true."]
         case .breakDown:
-            lines = [
-                "[工作区] 拆解复杂文件。支持 PDF、DOCX/DOCM/DOTX/DOTM、PPTX/PPTM/POTX/POTM/PPSX/PPSM、XLSX/XLSM/XLTX/XLTM、DOC、PPT、XLS、Pages、Numbers、Keynote、RAR 和 7z。默认生成 README 与文本 part；图片、附件、宏和归档 entry 只建立 item 索引，需要时再用 items 物化。完成后先 read 返回的 README。"
-            ]
+            lines = ["Extract text and assets from PDF, Office, iWork or archives. Returns a short preview, workspace-relative part paths, and an index. Use start/count for logical units or items for selected assets."]
         case .edit:
-            lines = [
-                "[工作区] 编辑文本文件。operation=write 时创建或覆盖文件，operation=append 时在文件末尾追加内容。",
-                "这是通用工作区工具，不要用它模拟通知、闹钟、地图、短信、电话、邮件或在线搜索。"
-            ]
+            lines = ["Create text with path/content, or replace one exact occurrence with path/old_string/new_string. Read existing files first. Use the bundled office skills for document generation, template editing and visual review."]
         case .workspace:
-            lines = [
-                "[工作区] 查看目录结构，或创建目录、删除、移动、重命名、复制和检查工作区项目。通过 operation 选择具体动作。",
-                "operation=list 用于目录列表、递归目录树或批量读取；其他 operation 用于路径管理。"
-            ]
+            lines = ["Browse or manage workspace paths. list is shallow by default. glob finds filenames by wildcard; grep finds literal text and line numbers, optionally filtered by filename pattern. Continue with next_offset."]
         case .python:
             lines = [
-                "[计算] 执行真实 CPython 3.14 脚本。只用于代码、已知数据的计算与转换，不得模拟网页、系统或个人数据工具。",
+                "[计算] 执行真实 CPython 3.14 脚本。用于代码、已知数据的计算与转换，以及按内置 Office 技能生成或编辑文档，不得模拟网页、系统或个人数据工具。",
                 "支持标准库、内置 workspace 模块和随 app 提供的 Python 包；不支持 pip 动态安装、系统进程、GUI 或长期阻塞任务。"
             ]
         case .readSkill:
             lines = [
-                "[技能] 渐进读取一个已启用技能。默认返回完整 SKILL.md 和目录树；只有任务需要时才用 paths 读取 references、scripts 或其他包内资源。"
+                "[技能] 渐进读取一个已启用技能。默认返回 SKILL.md 和目录树；首段最多 16,000 UTF-8 字节，有 next_start 时用 read_tool_result 按 artifact_id 和该偏移续读；只有任务需要时才用 paths 读取 references、scripts 或其他包内资源。"
             ]
         case .importSkill:
             lines = [
@@ -101,7 +91,7 @@ enum LLMToolDefinitionBuilder {
             lines = [
                 "[交互] 向用户提出简短、有引导性的问题，必须提供 1–4 个具体、互斥的选项，通常 2 个，用户也可以自行输入。只用于执行中必须由用户决定、且答案会改变后续做法的事项，例如选择方案、确认关键约束或补充缺失信息；能从上下文合理确定的不要问。",
                 "options 必填且至少 1 项，开放式问题也不例外。第一项是超时默认答案：必须选用户迟迟未答时对任务影响最小、最保守、可逆的做法（开放式问题可写“先按常规做法继续”这类保守答案），不得是不可逆或有外部影响的操作。在第一项文字末尾用括号标注推荐，并与问题使用相同语言，例如中文（推荐）、英文 (Recommended)、日文（おすすめ）、韩文 (추천)。其余选项覆盖最可能的选择。",
-                "结果明细以 JSON 返回 answer 和 answer_source。answer_source=user 表示用户亲自作答；timeout_default 表示用户未作答，前台累计 60 秒后自动采用第一项（输入框有变化时暂停，静止 5 秒后继续），必须明确称为超时默认，不得声称用户已确认。收起浮窗或关闭通知不结束询问，用户可从待回答问题入口继续；并发询问逐条排队。"
+                "结果明细以 JSON 返回 answer 和 answer_source。answer_source=user 表示用户亲自作答；timeout_default 表示用户未作答，前台倒计时结束后自动采用第一项，必须明确称为超时默认，不得声称用户已确认。收起浮窗或关闭通知不结束询问，用户可从待回答问题入口继续；并发询问逐条排队。"
             ]
         case .browser:
             lines = [
@@ -141,11 +131,7 @@ enum LLMToolDefinitionBuilder {
         case .askUser:
             return askUserSchema
         case .read:
-            return ToolJSONSchema.object(properties: [
-                "path": ToolJSONSchema.string(description: "必填。工作区中的文本文件相对路径。"),
-                "start": ToolJSONSchema.integer(description: "可选。解码后 Unicode scalar 起始位置，默认 0。继续读取时传上次返回的 next_start。"),
-                "count": ToolJSONSchema.integer(description: "可选。最多返回多少个 Unicode scalar，默认 20000，最大 100000。")
-            ], required: ["path"])
+            return lineReadSchema
         case .breakDown:
             return ToolJSONSchema.object(properties: [
                 "path": ToolJSONSchema.string(description: "必填。要拆解的复杂文件或 iWork package 相对路径。"),
@@ -154,43 +140,31 @@ enum LLMToolDefinitionBuilder {
                 "items": ToolJSONSchema.stringArray(description: "可选。README/manifest 中列出的 item ID；传入后只物化这些原始资产。不能与 start/count 同时使用。")
             ], required: ["path"])
         case .edit:
-            return ToolJSONSchema.object(
-                properties: [
-                    "operation": ToolJSONSchema.string(
-                        description: "必填。write 创建或覆盖文件；append 在文件末尾追加内容。",
-                        enumValues: ["write", "append"]
-                    ),
-                    "path": ToolJSONSchema.string(description: "必填。工作区内的相对文件路径。"),
-                    "content": ToolJSONSchema.string(description: "必填。要写入或追加的文本内容。")
-                ],
-                required: ["operation", "path", "content"]
-            )
+            return ToolJSONSchema.object(properties: [
+                "operation": ToolJSONSchema.string(description: "Inferred for write/replace. Specify append or an office operation explicitly.",
+                    enumValues: ["replace", "write", "append"] + OfficeDocumentOperation.names),
+                "path": ToolJSONSchema.string(description: "Workspace-relative output path."),
+                "old_string": ToolJSONSchema.string(description: "Exact unique text to replace, preserving whitespace."),
+                "new_string": ToolJSONSchema.string(description: "Replacement text. Empty deletes the match."),
+                "content": ToolJSONSchema.string(description: "Text for write/append, or HTML for render_pdf."),
+                "source": ToolJSONSchema.string(description: "PDF or PPTX to preview with render_page."),
+                "page": ToolJSONSchema.integer(description: "Page or slide number for render_page, starting at 1."),
+                "sources": ToolJSONSchema.objectArray(description: "Ordered PDF inputs for compose_pdf.", properties: [
+                    "path": ToolJSONSchema.string(description: "Input PDF."),
+                    "pages": ToolJSONSchema.integerArray(description: "1-based pages in output order. Defaults to all pages."),
+                    "rotate": ToolJSONSchema.integer(description: "Additional rotation in multiples of 90 degrees."),
+                    "stamp": ToolJSONSchema.string(description: "Visible text stamp on selected pages."),
+                    "header": ToolJSONSchema.string(description: "Header. Use {page} and {pages} for assembled page numbers."),
+                    "footer": ToolJSONSchema.string(description: "Footer. Use {page} and {pages} for assembled page numbers.")
+                ], required: ["path"])
+            ], required: ["path"])
         case .workspace:
-            return ToolJSONSchema.object(
-                properties: [
-                    "operation": ToolJSONSchema.string(
-                        description: "必填。list 查看目录；其他值执行对应的路径管理动作。",
-                        enumValues: ["list", "mkdir", "delete", "move", "rename", "copy", "info", "exists"]
-                    ),
-                    "path": ToolJSONSchema.string(description: "可选。目标相对路径；list 默认工作区根目录，其他操作必填。"),
-                    "destination": ToolJSONSchema.string(description: "可选。move、rename、copy 操作必填的目标相对路径。"),
-                    "recursive": ToolJSONSchema.bool(description: "可选。list 是否递归输出目录树，默认 true。"),
-                    "include_content": ToolJSONSchema.bool(description: "可选。list 是否同时读取可读文本内容，默认 false。"),
-                    "max_chars": ToolJSONSchema.integer(description: "可选。include_content=true 时总输出最大字符数，默认 20000。"),
-                    "max_files": ToolJSONSchema.integer(description: "可选。include_content=true 时最多展开的文件数，默认 64。"),
-                    "mode": ToolJSONSchema.string(
-                        description: "可选。include_content=true 时的读取模式。",
-                        enumValues: WorkspaceReadMode.allCases.map(\.rawValue)
-                    ),
-                    "focus": ToolJSONSchema.string(description: "可选。include_content=true 时围绕该主题抽取相关片段。")
-                ],
-                required: ["operation"]
-            )
+            return workspaceSchema
         case .readSkill:
             return ToolJSONSchema.object(
                 properties: [
                     "skill": ToolJSONSchema.string(description: "必填。system prompt 中列出的稳定技能 ID、唯一 slug 或名称。"),
-                    "paths": ToolJSONSchema.stringArray(description: "可选。要继续读取的包内相对文件或目录。省略时返回完整 SKILL.md 和目录树。"),
+                    "paths": ToolJSONSchema.stringArray(description: "可选。要继续读取的包内相对文件或目录。省略时返回 SKILL.md 和目录树；首段最多 16,000 UTF-8 字节，有 next_start 时用 read_tool_result 按 artifact_id 和该偏移续读。"),
                     "recursive": ToolJSONSchema.bool(description: "可选。paths 指向目录时是否递归展平，默认 true。"),
                     "max_chars": ToolJSONSchema.integer(description: "可选。总输出字符上限，默认及运行时最大 600000；省略 paths 时足以完整返回合规 SKILL.md。")
                 ],
@@ -260,7 +234,7 @@ enum LLMToolDefinitionBuilder {
     private static func routingHint(for actionID: ToolActionID) -> String? {
         switch actionID {
         case .runPython:
-            return "只在用户明确需要编写/运行 Python，或你已经拿到了完整输入数据且需要计算/转换时使用。不要用它替代闹钟、地图、通知、短信、日历、联系人或网页搜索，也不要用它编造现实世界数据。文件操作请优先使用 read、edit、workspace。"
+            return "适用于运行代码、计算或转换已知数据，以及执行内置 Office 技能的文档操作。不要用它替代闹钟、地图、通知、短信、日历、联系人或网页搜索，也不要用它编造现实世界数据。文件操作请优先使用 read、edit、workspace。"
         case .recognizeImageText:
             return "用户明确要求提取图片文字，或 vision 不可用、失败、结果有歧义时使用。它只处理工作区内已有图片路径；若用户刚上传附件，从“附件：”块里取相对路径作为 path。"
         case .scanImageWithMultimodalModel:
@@ -270,9 +244,9 @@ enum LLMToolDefinitionBuilder {
         case .fileRead:
             return "只读取真正的文本文件，保持原文。PDF、Office、iWork、RAR、7z 或其他二进制文件不要反复尝试 read，改用 break_down。"
         case .breakDownFile:
-            return "复杂文件先调用一次 break_down，然后 read 返回的 README。优先读取已有 parts；只有确实需要某个原始图片、附件、页面图或归档 entry 时，才将对应 item ID 传回 break_down。不要一次物化所有 items。"
+            return "先使用 break_down 返回的摘录与相对路径，按需读取对应 part 或 README；只有确实需要某个原始图片、附件、页面图或归档 entry 时，才将对应 item ID 传回 break_down。不要一次物化所有 items。"
         case .listDirectory:
-            return "对应 workspace(operation=list)：查看目录结构和文件列表；设置 include_content=true 可批量读取目录下所有可读文本文件的内容。"
+            return "Use workspace list, glob or grep to locate a file before reading selected lines."
         case .fileManage:
             return "对应 workspace 的路径管理 operation：创建目录、删除、移动、重命名、复制、查看信息或检查存在。"
         case .getCurrentDateTime:
@@ -298,6 +272,24 @@ enum LLMToolDefinitionBuilder {
         }
     }
 
+    private static let lineReadSchema = ToolJSONSchema.object(properties: [
+        "path": ToolJSONSchema.string(description: "Workspace-relative text file path."),
+        "start_line": ToolJSONSchema.integer(description: "First line, starting at 1. Use next_line to continue."),
+        "limit": ToolJSONSchema.integer(description: "Maximum lines, 1–500; default 80."),
+        "force": ToolJSONSchema.bool(description: "Redisplay lines after context compaction.")
+    ], required: ["path"])
+
+    private static let workspaceSchema = ToolJSONSchema.object(properties: [
+        "operation": ToolJSONSchema.string(description: "Inferred as grep with query, glob with pattern, otherwise list.", enumValues: ["list", "glob", "grep", "mkdir", "delete", "move", "rename", "copy", "info", "exists"]),
+        "path": ToolJSONSchema.string(description: "Workspace-relative path. Searches default to the workspace root."),
+        "pattern": ToolJSONSchema.string(description: "Filename wildcard, e.g. *.md; use / for a relative path glob."),
+        "query": ToolJSONSchema.string(description: "Literal text to find with grep."),
+        "destination": ToolJSONSchema.string(description: "Destination path for move, rename or copy."),
+        "recursive": ToolJSONSchema.bool(description: "Search subfolders; defaults on for grep/glob, off for list."),
+        "offset": ToolJSONSchema.integer(description: "Number of matches to skip; continue with next_offset."),
+        "limit": ToolJSONSchema.integer(description: "Maximum results, 1–150; default 40.")
+    ])
+
     static func toolParametersSchema(for action: ToolAction) -> JSONValue {
         switch action.id {
         case .browser: return browserSchema
@@ -306,15 +298,7 @@ enum LLMToolDefinitionBuilder {
         case .generateImage: return imageGenerationSchema
         case .createBionicPersona:
             return BionicPersonaCreation.schema
-        case .fileRead:
-            return ToolJSONSchema.object(
-                properties: [
-                    "path": ToolJSONSchema.string(description: "必填。工作区中的文本文件相对路径。"),
-                    "start": ToolJSONSchema.integer(description: "可选。解码后 Unicode scalar 起始位置，默认 0。"),
-                    "count": ToolJSONSchema.integer(description: "可选。最多返回多少个 Unicode scalar，默认 20000，最大 100000。")
-                ],
-                required: ["path"]
-            )
+        case .fileRead: return lineReadSchema
         case .breakDownFile:
             return ToolJSONSchema.object(properties: [
                 "path": ToolJSONSchema.string(description: "必填。要拆解的复杂文件或 iWork package 相对路径。"),
@@ -338,18 +322,7 @@ enum LLMToolDefinitionBuilder {
                 ],
                 required: ["path", "content"]
             )
-        case .listDirectory:
-            return ToolJSONSchema.object(
-                properties: [
-                    "path": ToolJSONSchema.string(description: "可选。要查看的目录相对路径，默认是工作区根目录。"),
-                    "recursive": ToolJSONSchema.bool(description: "可选。是否递归输出目录树。默认 true。"),
-                    "include_content": ToolJSONSchema.bool(description: "可选。是否同时读取目录下所有可读文本文件的内容。默认 false。"),
-                    "max_chars": ToolJSONSchema.integer(description: "可选。include_content=true 时总输出最大字符数，默认 20000。"),
-                    "max_files": ToolJSONSchema.integer(description: "可选。include_content=true 时最多展开多少个文件，默认 64。"),
-                    "mode": ToolJSONSchema.string(description: "可选。include_content=true 时的读取模式。", enumValues: WorkspaceReadMode.allCases.map(\.rawValue)),
-                    "focus": ToolJSONSchema.string(description: "可选。include_content=true 时围绕该关键词抽取相关片段。")
-                ]
-            )
+        case .listDirectory: return workspaceSchema
         case .fileManage:
             return ToolJSONSchema.object(
                 properties: [

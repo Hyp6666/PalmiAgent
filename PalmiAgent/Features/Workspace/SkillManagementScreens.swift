@@ -229,7 +229,7 @@ struct SkillInlineStrip: View {
                 HStack(spacing: 8) {
                     ForEach(packages) { skill in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(skill.name)
+                            Text(skill.displayName)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
@@ -316,7 +316,7 @@ private struct SkillCard: View {
                 HStack(spacing: 10) {
                     skillPill(badgeText, tint: badgeTint)
 
-                    Text(skill.name)
+                    Text(skill.displayName)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
@@ -372,7 +372,7 @@ private struct SkillDetailScreen: View {
     @State private var isDeleting = false
 
     var body: some View {
-        SkillFolderScreen(rootURL: skill.packageURL, relativePath: nil, title: skill.name)
+        SkillFolderScreen(rootURL: skill.packageURL, relativePath: nil, title: skill.displayName)
             .toolbar {
                 if skill.source != .builtIn {
                     ToolbarItem(placement: .topBarLeading) {
@@ -384,7 +384,7 @@ private struct SkillDetailScreen: View {
                     Button(PalmiL10n.tr("common.done")) { dismiss() }
                 }
             }
-            .confirmationDialog(skill.name, isPresented: $isDeleting, titleVisibility: .visible) {
+            .confirmationDialog(skill.displayName, isPresented: $isDeleting, titleVisibility: .visible) {
                 Button(PalmiL10n.tr("common.delete"), role: .destructive) { deleteSkill() }
             }
     }

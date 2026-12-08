@@ -14,6 +14,7 @@ final class ActionExecutor {
     private let workspaceManager: WorkspaceManager
     private let skillRegistry: SkillRegistry
     private let workspaceReadService: WorkspaceReadService
+    private let textHarness = WorkspaceTextHarness()
     private let rawTextReadService: RawTextReadService
     private let documentBreakdownService: DocumentBreakdownService
     private let pythonNotebookSandboxService: PythonNotebookSandboxService
@@ -157,94 +158,63 @@ final class ActionExecutor {
 
             case .fileRead:
                 let path = try arguments.requiredString("path")
-                let result = try await rawTextReadService.read(at: path, start: arguments.int("start") ?? 0, count: arguments.int("count") ?? 20_000)
-                return success(action, result.summary, details: result.text, inlineMetadata: ToolCallInlineMetadataBuilder.workspaceMetadata(path: path))
+                if arguments.contains("start") || arguments.contains("count") {
+                    let result = try await rawTextReadService.read(at: path, start: arguments.int("start") ?? 0, count: arguments.int("count") ?? 20_000)
+                    return success(action, result.summary, details: result.text, inlineMetadata: ToolCallInlineMetadataBuilder.workspaceMetadata(path: path))
+                }
+                let url = try workspaceManager.url(for: path)
+                let details = try await textHarness.read(url: url, session: workspaceManager.currentSelection(),
+                                                         startLine: arguments.int("start_line") ?? 1,
+                                                         limit: arguments.int("limit") ?? 80, force: arguments.bool("force") ?? false)
+                return success(action, path, details: details, inlineMetadata: ToolCallInlineMetadataBuilder.workspaceMetadata(path: path))
 
             case .breakDownFile:
                 let path = try arguments.requiredString("path")
                 let result = try await documentBreakdownService.breakDown(at: path, start: arguments.int("start"), count: arguments.int("count"), items: arguments.stringArray("items") ?? [])
-                return success(action, result.summary, details: "索引入口：\(result.readmeRelativePath)\n请调用 read(path=\"\(result.readmeRelativePath)\") 查看。", fileDeltas: [
-                    FileDelta(toolName: action.id.rawValue, path: result.readmeRelativePath, kind: result.readmeWasCreated ? .created : .modified, beforeByteCount: nil, afterByteCount: Int(result.readmeByteCount), summary: "复杂文件索引已生成或更新")
+                return success(action, result.summary, details: result.preview, fileDeltas: [
+                    FileDelta(toolName: action.id.rawValue, path: result.readmeRelativePath, kind: result.readmeWasCreated ? .created : .modified, beforeByteCount: nil, afterByteCount: Int(result.readmeByteCount), summary: result.summary)
                 ], inlineMetadata: ToolCallInlineMetadataBuilder.workspaceMetadata(path: result.readmeRelativePath))
 
-            case .fileWrite:
+            case .fileWrite, .fileAppend:
                 let path = try arguments.requiredString("path")
-                let content = try arguments.requiredString("content")
+                let operation = action.id == .fileAppend ? "append" : try AgentExternalToolFacadeCatalog.editOperation(arguments)
                 let before = workspaceItemSnapshot(at: path)
-                let url = try workspaceManager.writeText(content, to: path)
+                let content = try AgentExternalToolFacadeCatalog.editContent(arguments, operation: operation)
+                var renderingNote: String?
+                if OfficeDocumentOperation.names.contains(operation) {
+                    _ = try await OfficeDocumentOperation.execute(operation: operation, content: content, path: path,
+                                                                  workspaceManager: workspaceManager) { renderingNote = $0 }
+                } else {
+                    try await textHarness.edit(url: workspaceManager.url(for: path), session: workspaceManager.currentSelection(),
+                                               operation: operation, content: content, old: arguments.string("old_string"))
+                    try workspaceManager.touchActiveThread()
+                }
                 let after = workspaceItemSnapshot(at: path)
-                return success(
-                    action,
-                    "文件已写入",
-                    details: url.path,
-                    fileDeltas: [
-                        fileDelta(
-                            action: action,
-                            path: path,
-                            kind: before.exists ? .modified : .created,
-                            before: before.byteCount,
-                            after: after.byteCount,
-                            summary: before.exists ? "工作区文件已覆盖写入" : "工作区文件已创建"
-                        )
-                    ]
-                )
-
-            case .fileAppend:
-                let path = try arguments.requiredString("path")
-                let content = try arguments.requiredString("content")
-                let before = workspaceItemSnapshot(at: path)
-                let url = try workspaceManager.appendText(content, to: path)
-                let after = workspaceItemSnapshot(at: path)
-                return success(
-                    action,
-                    "内容已追加",
-                    details: url.path,
-                    fileDeltas: [
-                        fileDelta(
-                            action: action,
-                            path: path,
-                            kind: before.exists ? .modified : .created,
-                            before: before.byteCount,
-                            after: after.byteCount,
-                            summary: before.exists ? "已追加内容到文件" : "文件已创建（追加模式）"
-                        )
-                    ]
-                )
+                let details = ["\(operation) \(path) (\(after.byteCount ?? 0) bytes)", renderingNote].compactMap { $0 }.joined(separator: "\n")
+                return success(action, path, details: details,
+                               fileDeltas: [fileDelta(action: action, path: path, kind: before.exists ? .modified : .created,
+                                                      before: before.byteCount, after: after.byteCount, summary: path)])
 
             case .listDirectory:
                 let path = arguments.string("path") ?? "."
-                let recursive = arguments.bool("recursive") ?? true
-                let includeContent = arguments.bool("include_content") ?? false
-
-                if includeContent {
-                    let readMode = WorkspaceReadMode(
-                        rawValue: arguments.string("mode")?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-                    ) ?? .auto
+                // Previously persisted calls can still request a bounded batch excerpt.
+                if WorkspaceSearch.operation(for: arguments) == "list", arguments.bool("include_content") == true {
+                    let mode = arguments.string("mode").flatMap { WorkspaceReadMode(rawValue: $0.lowercased()) } ?? .auto
                     let result = try await workspaceReadService.read(
-                        at: path,
-                        recursive: recursive,
-                        maxCharacters: arguments.int("max_chars") ?? 20_000,
-                        maxFiles: arguments.int("max_files") ?? 64,
-                        mode: readMode,
-                        offset: max(0, arguments.int("offset") ?? 0),
-                        chunkSize: arguments.int("chunk_size"),
-                        focus: arguments.string("focus")
-                    )
+                        at: path, recursive: arguments.bool("recursive") ?? true,
+                        maxCharacters: min(8_000, max(1, arguments.int("max_chars") ?? 4_000)),
+                        maxFiles: min(32, max(1, arguments.int("max_files") ?? 8)),
+                        mode: mode, offset: max(0, arguments.int("offset") ?? 0),
+                        chunkSize: arguments.int("chunk_size").map { min(8_000, max(1, $0)) },
+                        focus: arguments.string("focus"))
                     return success(action, result.summary, details: result.details)
                 }
-
-                if recursive {
-                    let tree = try workspaceManager.directoryTree(at: path)
-                    let files = try workspaceManager.listFileURLsRecursively(at: path)
-                    return success(action, "共找到 \(files.count) 个文件", details: tree)
-                } else {
-                    let entries = try workspaceManager.listEntries(at: path)
-                    let details = entries.map { entry in
-                        let prefix = entry.isDirectory ? "📁 " : "📄 "
-                        return "\(prefix)\(entry.url.lastPathComponent)"
-                    }.joined(separator: "\n")
-                    return success(action, "共找到 \(entries.count) 个条目", details: details.isEmpty ? "(空目录)" : details)
-                }
+                let request = try WorkspaceSearch(arguments: arguments)
+                let directory = try workspaceManager.url(for: path)
+                let root = try workspaceManager.ensureWorkspace()
+                let search = Task.detached(priority: .userInitiated) { try request.run(directory: directory, root: root) }
+                let details = try await withTaskCancellationHandler { try await search.value } onCancel: { search.cancel() }
+                return success(action, path, details: details)
 
             case .fileManage:
                 let operation = try arguments.requiredString("operation").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -2110,7 +2080,7 @@ final class ActionExecutor {
 
         switch action.id {
         case .fileRead:
-            return normalizedArgumentsJSONString(["path": arguments.string("path") ?? "", "start": arguments.int("start") ?? 0, "count": arguments.int("count") ?? 20_000], fallback: arguments.normalizedJSONString())
+            return arguments.normalizedJSONString()
         case .breakDownFile:
             var payload: [String: Any] = ["path": arguments.string("path") ?? ""]
             if let start = arguments.int("start") { payload["start"] = start }

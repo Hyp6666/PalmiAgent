@@ -294,21 +294,21 @@ struct ChatScreen: View {
         if isChatSurface {
             return areChatWebToolsEnabled ? PalmiL10n.tr("chat.capability.webSearch") : PalmiL10n.tr("chat.capability.chat")
         }
-        return ProfessionalReasoningTier.resolved(rawValue: professionalReasoningTierRaw).title
+        return ProfessionalReasoningTier.workflow(rawValue: professionalReasoningTierRaw).title
     }
 
     private var isExtremeCapabilitySelected: Bool {
         if isChatSurface {
             return false
         }
-        return ProfessionalReasoningTier.resolved(rawValue: professionalReasoningTierRaw) == .infinite
+        return ProfessionalReasoningTier.workflow(rawValue: professionalReasoningTierRaw) == .infinite
     }
 
     private var selectedCapabilityAccent: Color {
         if isChatSurface {
             return areChatWebToolsEnabled ? Color.accentColor : Color.secondary
         }
-        switch ProfessionalReasoningTier.resolved(rawValue: professionalReasoningTierRaw) {
+        switch ProfessionalReasoningTier.workflow(rawValue: professionalReasoningTierRaw) {
         case .infinite:
             return extremeCapabilityAccent
         case .speed:
@@ -2505,12 +2505,12 @@ struct ChatScreen: View {
 
     @ViewBuilder
     private func taskReasoningMenuContent(showsSelection: Bool, usesCompactWidth: Bool = false) -> some View {
-        let selectedProfessionalTier = ProfessionalReasoningTier.resolved(rawValue: professionalReasoningTierRaw)
+        let selectedProfessionalTier = ProfessionalReasoningTier.workflow(rawValue: professionalReasoningTierRaw)
 
         if isChatSurface {
             chatToolMenuContent
         } else {
-            ForEach(Array(ProfessionalReasoningTier.allCases.reversed())) { tier in
+            ForEach(ProfessionalReasoningTier.workflows) { tier in
                 Button {
                     performQuickSettingsMutation {
                         professionalReasoningTierRaw = tier.rawValue
@@ -3307,7 +3307,7 @@ struct ChatScreen: View {
     }
 
     private var reasoningSelectionPanel: some View {
-        let selectedProfessionalTier = ProfessionalReasoningTier.resolved(rawValue: professionalReasoningTierRaw)
+        let selectedProfessionalTier = ProfessionalReasoningTier.workflow(rawValue: professionalReasoningTierRaw)
 
         return FloatingGlassPanel(
             title: isChatSurface ? PalmiL10n.tr("chat.capability.webSearch") : PalmiL10n.tr("chat.quickConfig.capability"),
@@ -3323,7 +3323,7 @@ struct ChatScreen: View {
                     areChatWebToolsEnabled.toggle()
                 }
             } else {
-                ForEach(Array(ProfessionalReasoningTier.allCases.reversed())) { tier in
+                ForEach(ProfessionalReasoningTier.workflows) { tier in
                     ComposerOptionRow(
                         title: tier.title,
                         subtitle: tier.description,
@@ -3339,7 +3339,7 @@ struct ChatScreen: View {
     }
 
     private var compactReasoningSelectionContent: some View {
-        let selectedProfessionalTier = ProfessionalReasoningTier.resolved(rawValue: professionalReasoningTierRaw)
+        let selectedProfessionalTier = ProfessionalReasoningTier.workflow(rawValue: professionalReasoningTierRaw)
 
         return CompactGlassList {
             if isChatSurface {
@@ -3351,7 +3351,7 @@ struct ChatScreen: View {
                     areChatWebToolsEnabled.toggle()
                 }
             } else {
-                ForEach(Array(ProfessionalReasoningTier.allCases.reversed())) { tier in
+                ForEach(ProfessionalReasoningTier.workflows) { tier in
                     CompactSelectionRow(
                         title: tier.title,
                         trailingText: nil,

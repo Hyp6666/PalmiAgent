@@ -7,6 +7,7 @@ enum PythonPackageCatalog {
     static let stdlibPruneSavingsApproximateMB = 38
 
     static let supportedImports = [
+        "palmi_office",
         "bs4",
         "soupsieve",
         "dateutil",

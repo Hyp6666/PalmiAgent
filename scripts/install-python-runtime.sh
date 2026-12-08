@@ -97,3 +97,6 @@ if [ -d "$APP_PACKAGES_SOURCE" ]; then
   rsync -au --delete --exclude "__pycache__/" "$APP_PACKAGES_SOURCE/" "$PYTHON_SITE_PACKAGES_DIR/"
   process_dylibs "Vendor/PythonSupport/Python.xcframework" "python/lib/$PYTHON_VER/site-packages"
 fi
+
+# First-party Office helpers live outside the pip-managed package tree.
+rsync -a --exclude "__pycache__/" "$PROJECT_DIR/scripts/python/palmi_office/" "$PYTHON_SITE_PACKAGES_DIR/palmi_office/"

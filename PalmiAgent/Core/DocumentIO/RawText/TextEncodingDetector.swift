@@ -6,7 +6,7 @@ struct DetectedTextEncoding: Sendable {
     let bomLength: Int
 }
 
-enum TextEncodingDetector {
+nonisolated enum TextEncodingDetector {
     private static let binaryMagics: [[UInt8]] = [
         Array("%PDF-".utf8), [0x50, 0x4B, 0x03, 0x04], [0x50, 0x4B, 0x05, 0x06],
         [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1],
@@ -25,11 +25,21 @@ enum TextEncodingDetector {
         if bytes.starts(with: [0x00, 0x00, 0xFE, 0xFF]) { return .init(encoding: .utf32BigEndian, bomLength: 4) }
         if bytes.starts(with: [0xFF, 0xFE]) { return .init(encoding: .utf16LittleEndian, bomLength: 2) }
         if bytes.starts(with: [0xFE, 0xFF]) { return .init(encoding: .utf16BigEndian, bomLength: 2) }
-        if strictString(sample, encoding: .utf8) != nil { return .init(encoding: .utf8, bomLength: 0) }
 
-        if let utf32 = detectUTF32(bytes) { return .init(encoding: utf32, bomLength: 0) }
-        if let utf16 = detectUTF16(bytes) { return .init(encoding: utf16, bomLength: 0) }
-        guard !bytes.contains(0), textLike(bytes) else { throw RawTextReadError.binaryFile }
+
+        if !bytes.contains(0) {
+            // A probe can end inside a valid multi-byte UTF-8 character.
+            let boundary = sample.count == 65536 ? min(3, sample.count) : 0
+            for trim in 0...boundary where strictString(sample.dropLast(trim), encoding: .utf8) != nil {
+                return .init(encoding: .utf8, bomLength: 0)
+            }
+        }
+        if bytes.contains(0) {
+            if let utf32 = detectUTF32(bytes) { return .init(encoding: utf32, bomLength: 0) }
+            if let utf16 = detectUTF16(bytes) { return .init(encoding: utf16, bomLength: 0) }
+            throw RawTextReadError.binaryFile
+        }
+        guard textLike(bytes) else { throw RawTextReadError.binaryFile }
         let candidates: [(RawTextEncoding, String.Encoding)] = [
             (.windows1252, .windowsCP1252),
             (.gb18030, cfEncoding(0x0632)),

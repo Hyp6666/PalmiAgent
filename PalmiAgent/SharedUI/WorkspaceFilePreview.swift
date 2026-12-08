@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import QuickLook
 import UIKit
 import ImageIO
@@ -62,6 +63,15 @@ enum WorkspaceLinkResolver {
 }
 
 enum WorkspacePreviewContentLoader {
+    static func exportPDF(at url: URL) async throws -> Data {
+        let source = try loadCompleteText(at: url)
+        if ["html", "htm"].contains(url.pathExtension.lowercased()) {
+            return try await OfficePDFService.htmlPDF(source)
+        }
+        return try await OfficePDFService.styledTextPDF(source, title: url.deletingPathExtension().lastPathComponent,
+                                                        markdown: WorkspacePreviewFile.previewKind(for: url) == .markdown)
+    }
+
     static func loadCompleteText(at url: URL) throws -> String {
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
         // Encoding detection only needs the prefix. Keep the complete mapped data for the
@@ -130,10 +140,7 @@ struct WorkspaceFilePreviewSheet: View {
                     }
 
                     ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: file.url) {
-                            Image(systemName: "square.and.arrow.up")
-                                .foregroundStyle(Color.accentColor)
-                        }
+                        WorkspacePreviewActions(file: file)
                     }
                 }
         }
@@ -197,10 +204,7 @@ struct WorkspaceFileCarouselPreviewSheet: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     if let currentFile {
-                        ShareLink(item: currentFile.url) {
-                            Image(systemName: "square.and.arrow.up")
-                                .foregroundStyle(Color.accentColor)
-                        }
+                        WorkspacePreviewActions(file: currentFile).id(currentFile.id)
                     }
                 }
             }
@@ -284,12 +288,22 @@ struct WorkspaceFileCarouselPreviewSheet: View {
 
 private struct WorkspaceFilePreviewContent: View {
     let file: WorkspacePreviewFile
+    @State private var revisedText: String?
+
+    private var text: String { revisedText ?? file.preview ?? "" }
 
     var body: some View {
+        Group { content }
+            .onReceive(NotificationCenter.default.publisher(for: .workspaceTextDidChange)) { event in
+                if event.object as? URL == file.url { revisedText = event.userInfo?["text"] as? String }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         switch file.kind {
         case .markdown:
             ScrollView {
-                SelectableMarkdownTextView(markdown: file.preview ?? "")
+                SelectableMarkdownTextView(markdown: text)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
             }
@@ -297,7 +311,7 @@ private struct WorkspaceFilePreviewContent: View {
         case .text:
             ScrollView {
                 SelectablePlainTextView(
-                    text: file.preview ?? PalmiL10n.tr("filePreview.emptyFile"),
+                    text: text.isEmpty ? PalmiL10n.tr("filePreview.emptyFile") : text,
                     font: .monospacedSystemFont(
                         ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize,
                         weight: .regular
@@ -404,5 +418,132 @@ struct QuickLookPreview: UIViewControllerRepresentable {
         func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
             url as NSURL
         }
+    }
+}
+
+private extension Notification.Name {
+    static let workspaceTextDidChange = Notification.Name("PalmiWorkspaceTextDidChange")
+}
+
+/// Preserve the original encoding and BOM, and detect concurrent writes before replacing a file.
+struct WorkspaceEditableText {
+    let snapshot: WorkspaceTextSnapshot
+    let text: String
+
+    init(url: URL) throws {
+        snapshot = try WorkspaceTextSnapshot(url: url)
+        text = try snapshot.fullText()
+    }
+
+    func save(_ value: String, at url: URL) throws {
+        let bytes: Data
+        do { bytes = try snapshot.encode(value) }
+        catch { throw AppError.operationFailed(PalmiL10n.tr("office.edit.encoding")) }
+        var coordinationError: NSError?
+        var writeError: Error?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinationError) { target in
+            do {
+                guard try Data(contentsOf: target) == snapshot.bytes else {
+                    throw AppError.operationFailed(PalmiL10n.tr("office.edit.changed"))
+                }
+                try bytes.write(to: target, options: .atomic)
+            } catch { writeError = error }
+        }
+        if let coordinationError { throw coordinationError }
+        if let writeError { throw writeError }
+    }
+}
+
+private struct WorkspacePreviewActions: View {
+    let file: WorkspacePreviewFile
+    @State private var edit: WorkspaceEditableText?
+    @State private var draft = ""
+    @State private var editing = false
+    @State private var sharing = false
+    @State private var exportURL: URL?
+    @State private var exporting = false
+    @State private var error: String?
+
+    var body: some View {
+        Group {
+            if file.kind == .quickLook {
+                ShareLink(item: file.url) { Image(systemName: "square.and.arrow.up") }
+            } else {
+                Menu {
+                    Button {
+                        do {
+                            let snapshot = try WorkspaceEditableText(url: file.url)
+                            edit = snapshot
+                            draft = snapshot.text
+                            editing = true
+                        } catch { self.error = error.localizedDescription }
+                    } label: { Label(PalmiL10n.tr("common.edit"), systemImage: "pencil") }
+                    ShareLink(item: file.url) { Label(PalmiL10n.tr("common.share"), systemImage: "square.and.arrow.up") }
+                    Button { Task { await exportPDF() } } label: {
+                        Label(PalmiL10n.tr("office.export.pdf"), systemImage: "doc.richtext")
+                    }
+                } label: {
+                    if exporting { ProgressView() }
+                    else { Image(systemName: "ellipsis.circle") }
+                }
+                .disabled(exporting)
+                .accessibilityLabel(PalmiL10n.tr("filePreview.title"))
+            }
+        }
+        .sheet(isPresented: $editing) {
+            NavigationStack {
+                TextEditor(text: $draft)
+                    .font(.body.monospaced())
+                    .padding(.horizontal, 10)
+                    .navigationTitle(file.title)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(PalmiL10n.tr("common.cancel")) { editing = false }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(PalmiL10n.tr("common.save")) {
+                                do {
+                                    try edit?.save(draft, at: file.url)
+                                    NotificationCenter.default.post(name: .workspaceTextDidChange, object: file.url, userInfo: ["text": draft])
+                                    editing = false
+                                } catch { self.error = error.localizedDescription }
+                            }
+                        }
+                    }
+                    .interactiveDismissDisabled(draft != edit?.text)
+                    .alert(PalmiL10n.tr("common.saveFailed"), isPresented: errorBinding(whenEditing: true)) {
+                        Button(PalmiL10n.tr("common.close")) {}
+                    } message: { Text(error ?? "") }
+            }
+        }
+        .sheet(isPresented: $sharing, onDismiss: {
+            if let exportURL { try? FileManager.default.removeItem(at: exportURL.deletingLastPathComponent()) }
+            exportURL = nil
+        }) {
+            if let exportURL { ShareSheet(items: [exportURL]) }
+        }
+        .alert(PalmiL10n.tr("filePreview.title"), isPresented: errorBinding(whenEditing: false)) {
+            Button(PalmiL10n.tr("common.close")) {}
+        } message: { Text(error ?? "") }
+    }
+
+    private func errorBinding(whenEditing: Bool) -> Binding<Bool> {
+        Binding(get: { error != nil && editing == whenEditing }, set: { if !$0 { error = nil } })
+    }
+
+    private func exportPDF() async {
+        exporting = true
+        defer { exporting = false }
+        do {
+            let title = file.url.deletingPathExtension().lastPathComponent
+            let pdf = try await WorkspacePreviewContentLoader.exportPDF(at: file.url)
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let output = folder.appendingPathComponent(title).appendingPathExtension("pdf")
+            try pdf.write(to: output, options: .atomic)
+            exportURL = output
+            sharing = true
+        } catch { self.error = error.localizedDescription }
     }
 }

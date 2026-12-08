@@ -109,7 +109,7 @@
 "chat.queue.description" = "当前这些消息会在下一次安全点一次性送出。";
 "chat.queue.pendingCount" = "%d 条待发送";
 "chat.queue.title" = "待发送队列";
-"chat.quickConfig.capability" = "能力";
+"chat.quickConfig.capability" = "工作流";
 "chat.quickConfig.close" = "关闭配置";
 "chat.quickConfig.thinkingCaption" = "思考能力配置需模型本身支持。";
 "chat.quickConfig.thinkingMode" = "思考模式";
@@ -2030,6 +2030,13 @@
 
 "browser.untitled" = "未命名网页";
 
+"workflow.standard" = "标准";
+"workflow.ultra" = "极致";
+
+"office.export.pdf" = "分享为 PDF";
+"office.edit.changed" = "编辑期间文件已更改。请重新打开最新版本后再编辑。";
+"office.edit.encoding" = "部分字符无法使用此文件的原始编码保存。";
+
 "chat.action.regenerate" = "重新生成";
 "chat.action.branch" = "创建对话分支";
 "chat.action.branchTitle" = "%@ 的分支";
@@ -2041,15 +2048,28 @@
 "chat.action.edit" = "编辑消息";
 "chat.action.resend" = "重新发送";
 "chat.action.resendHint" = "重新发送后，这条消息及其后的对话将被替换。";
+"skill.office-pdf.title" = "PDF 文档";
+"skill.office-word.title" = "Word 文档";
+"skill.office-slides.title" = "演示文稿";
+"skill.office-sheets.title" = "电子表格";
+"workspace.harness.unchanged" = "已读行未发生变化。使用 force=true 可重新显示。";
+"workspace.harness.readFirst" = "请在当前会话中先读取文件，再编辑。文件版本可能已变化。";
+"workspace.harness.noExactMatch" = "未找到完全匹配的文本。用 force=true 重读目标行，并保留原文中的空白。";
+"workspace.harness.ambiguous" = "找到多处匹配。请在 old_string 中加入前后文，唯一定位要修改的内容。";
+"workspace.harness.missing" = "文件不存在。请确认路径，再用 write 创建新文件。";
+"workspace.harness.noMatches" = "没有匹配结果。";
+"workspace.harness.documentIndex" = "已更新 %@ 文档索引";
 "tool.action.breakDownFile.title" = "拆解文件";
 "tool.action.breakDownFile.effect" = "将文档文字、页面预览和内嵌文件提取到工作区。";
 "tool.action.createBionicPersona.title" = "创建人格";
 "tool.action.createBionicPersona.effect" = "在仿生模式中创建一个人格。";
+
 "greatPalmi.title" = "大Palmi！";
 "greatPalmi.launch" = "启动时显示 Palmi";
 "greatPalmi.runtime" = "在会话顶部显示 Palmi";
 "greatPalmi.tune" = "材质调节";
 "greatPalmi.reset" = "恢复默认";
+
 "chat.quote.action" = "引用";
 "chat.quote.number" = "引用 %d";
 "chat.quote.comment" = "评价或提问";

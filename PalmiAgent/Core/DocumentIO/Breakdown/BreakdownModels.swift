@@ -37,6 +37,7 @@ struct BreakdownDiagnostic: Codable, Sendable {
     let code: String; let message: String; let unitIndex: Int?; let itemID: String?; let recoverable: Bool
 }
 struct BreakdownManifest: Codable, Sendable {
+    var documentMetadata: [String: String]?
     var schemaVersion: Int; var generatorVersion: String; var source: BreakdownSourceRecord
     var format: BreakdownFormat; var role: BreakdownDocumentRole; var status: BreakdownStatus
     var unitKind: BreakdownUnitKind; var unitCount: Int?; var completedRanges: [BreakdownRangeRecord]
@@ -49,6 +50,7 @@ struct BreakdownContext: Sendable {
     let sourceURL: URL; let sourceRelativePath: String; let bundleURL: URL; let format: BreakdownFormat
 }
 struct DocumentBreakdownResult: Sendable {
+    let preview: String
     let summary: String; let readmeRelativePath: String; let readmeWasCreated: Bool; let readmeByteCount: UInt64
 }
 

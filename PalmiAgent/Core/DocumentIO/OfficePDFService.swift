@@ -181,3 +181,162 @@ enum OfficePDFService {
         }
     }
 }
+
+@MainActor
+enum OfficeDocumentOperation {
+    static let names = ["render_pdf", "compose_pdf", "render_page"]
+
+    private struct OutputKey: Hashable {
+        let url: URL
+        let session: WorkspaceSelection
+    }
+    private static var outputVersions: [OutputKey: SHA256.Digest] = [:]
+
+    private static func version(_ url: URL) throws -> SHA256.Digest? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return SHA256.hash(data: try Data(contentsOf: url, options: .mappedIfSafe))
+    }
+
+    private static func decode<T: Decodable>(_ type: T.Type, content: String, example: String) throws -> T {
+        do { return try JSONDecoder().decode(type, from: Data(content.utf8)) }
+        catch { throw AppError.invalidState("Supply JSON in content, for example " + example) }
+    }
+
+    struct PDFSource: Decodable {
+        let path: String
+        let pages: [Int]?
+        let rotate: Int?
+        let stamp: String?
+        var header: String? = nil
+        var footer: String? = nil
+    }
+
+    private struct Composition: Decodable { let sources: [PDFSource] }
+    private struct Preview: Decodable { let source: String; let page: Int }
+
+    static func execute(operation: String, content: String, path: String, workspaceManager: WorkspaceManager, report: (String) -> Void = { _ in }) async throws -> URL {
+        let root = try workspaceManager.ensureWorkspace().standardizedFileURL.resolvingSymlinksInPath()
+        func file(_ relative: String) throws -> URL {
+            let url = try workspaceManager.url(for: relative).standardizedFileURL.resolvingSymlinksInPath()
+            guard !relative.hasPrefix("/"), url.pathComponents.count > root.pathComponents.count,
+                  url.pathComponents.starts(with: root.pathComponents) else { throw RawTextReadError.outsideWorkspace }
+            return url
+        }
+        let target = try file(path)
+        guard target.pathExtension.lowercased() == (operation == "render_page" ? "png" : "pdf") else {
+            throw AppError.invalidState("The output extension must match the document operation.")
+        }
+        let original = try version(target)
+        let key = try OutputKey(url: target, session: workspaceManager.currentSelection())
+        func checkOverwrite(readsTarget: Bool = false) throws {
+            if let original, outputVersions[key] != original && !readsTarget {
+                throw AppError.invalidState("Output already exists. Choose a new output path to preserve this file.")
+            }
+        }
+        let output: Data
+        switch operation {
+        case "render_pdf":
+            try checkOverwrite()
+            output = try await OfficePDFService.htmlPDF(content)
+        case "compose_pdf":
+            let spec = try decode(Composition.self, content: content, example: #"{"sources":[{"path":"source.pdf","pages":[2,1]}]}"#)
+            try checkOverwrite(readsTarget: spec.sources.contains { try file($0.path) == target })
+            output = try compose(spec.sources, resolve: file)
+        case "render_page":
+            let spec = try decode(Preview.self, content: content, example: #"{"source":"slides.pptx","page":2}"#)
+            try checkOverwrite()
+            let source = try file(spec.source)
+            guard spec.page > 0 else { throw AppError.invalidState("Page numbers start at 1.") }
+            if source.pathExtension.lowercased() == "pdf" {
+                let document = try pdf(at: source)
+                guard let page = spec.page <= document.pageCount ? document.page(at: spec.page - 1) : nil else {
+                    throw AppError.invalidState("Page outside the PDF.")
+                }
+                let box = page.bounds(for: .cropBox)
+                let size = box.size.applying(CGAffineTransform(scaleX: 1600 / max(1, box.width, box.height), y: 1600 / max(1, box.width, box.height)))
+                guard let data = page.thumbnail(of: size, for: .cropBox).pngData() else { throw BreakdownError.unsupportedFormat }
+                output = data
+            } else {
+                guard ["pptx", "pptm", "ppsx"].contains(source.pathExtension.lowercased()) else { throw BreakdownError.unsupportedFormat }
+                let preview = try await OfficeSlidePreview.png(at: source, page: spec.page)
+                output = preview.data
+                report(preview.note)
+            }
+        default:
+            throw AppError.invalidState("Unknown document operation.")
+        }
+        try Task.checkCancellation()
+        guard try file(path) == target, try version(target) == original else { throw RawTextReadError.fileChanged }
+        if original != nil {
+            try output.write(to: target, options: .atomic)
+        } else {
+            let parent = target.deletingLastPathComponent()
+            try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+            let staged = parent.appendingPathComponent(".palmi-" + UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: staged) }
+            try output.write(to: staged, options: .withoutOverwriting)
+            // Install a complete file only if a concurrent writer hasn't created this path.
+            try FileManager.default.linkItem(at: staged, to: target)
+        }
+        if outputVersions.count >= 256, let first = outputVersions.keys.first { outputVersions.removeValue(forKey: first) }
+        outputVersions[key] = SHA256.hash(data: output)
+        try workspaceManager.touchActiveThread()
+        return target
+    }
+
+    private static func pdf(at url: URL) throws -> PDFDocument {
+        guard let document = PDFDocument(url: url) else { throw BreakdownError.unsupportedFormat }
+        guard !document.isLocked else { throw BreakdownError.passwordRequired }
+        return document
+    }
+
+    static func compose(_ sources: [PDFSource], resolve: (String) throws -> URL) throws -> Data {
+        let result = PDFDocument()
+        var labels: [(PDFPage, String?, String?)] = []
+        for source in sources {
+            let document = try pdf(at: resolve(source.path))
+            if result.pageCount == 0 { result.documentAttributes = document.documentAttributes }
+            guard document.pageCount > 0, (source.rotate ?? 0).isMultiple(of: 90) else {
+                throw AppError.invalidState("Each source needs pages and rotations in 90-degree increments.")
+            }
+            let pages = source.pages ?? Array(1...document.pageCount)
+            guard !pages.isEmpty, pages.count <= 1500 - result.pageCount else { throw BreakdownError.resourceLimit }
+            for number in pages {
+                try Task.checkCancellation()
+                guard (1...document.pageCount).contains(number), let original = document.page(at: number - 1),
+                      let page = original.copy() as? PDFPage else { throw AppError.invalidState("Page outside the PDF.") }
+                page.rotation = (page.rotation + (source.rotate ?? 0) % 360 + 360) % 360
+                if let text = source.stamp, !text.isEmpty {
+                    annotate(text, on: page, header: false, align: .right, size: 15)
+                }
+                result.insert(page, at: result.pageCount)
+                labels.append((page, source.header, source.footer))
+            }
+        }
+        for (index, label) in labels.enumerated() {
+            for (text, header) in [(label.1, true), (label.2, false)] {
+                guard let text, !text.isEmpty else { continue }
+                let expanded = text.replacingOccurrences(of: "{page}", with: String(index + 1))
+                    .replacingOccurrences(of: "{pages}", with: String(result.pageCount))
+                annotate(expanded, on: label.0, header: header, align: .left, size: 10)
+            }
+        }
+        guard result.pageCount > 0, let output = result.dataRepresentation() else { throw BreakdownError.unsupportedFormat }
+        return output
+    }
+
+    private static func annotate(_ text: String, on page: PDFPage, header: Bool, align: NSTextAlignment, size: CGFloat) {
+        let transform = page.transform(for: .cropBox)
+        let bounds = page.bounds(for: .cropBox).applying(transform).insetBy(dx: 18, dy: 18)
+        let rect = CGRect(x: bounds.minX, y: header ? bounds.maxY - 23 : bounds.minY, width: bounds.width, height: 23)
+        let annotation = PDFAnnotation(bounds: rect.applying(transform.inverted()), forType: .freeText, withProperties: nil)
+        if page.rotation != 0 { annotation.setValue(page.rotation, forAnnotationKey: PDFAnnotationKey(rawValue: "/Rotate")) }
+        annotation.font = .boldSystemFont(ofSize: size)
+        annotation.fontColor = .darkGray
+        annotation.color = .clear
+        annotation.alignment = align
+        annotation.contents = text
+        page.addAnnotation(annotation)
+    }
+
+}

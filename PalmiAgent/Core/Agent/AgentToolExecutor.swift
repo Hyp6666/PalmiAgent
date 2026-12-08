@@ -207,8 +207,8 @@ final class AgentToolExecutor {
             details: details,
             requiresUserInteraction: outcome.presentation != nil,
             shareURL: outcome.shareURL?.absoluteString,
-            argumentsJSON: argumentsJSON,
-            fileDeltas: outcome.fileDeltas,
+            argumentsJSON: argumentsJSON.utf8.count <= 512 ? argumentsJSON : "{}",
+            fileDeltas: Array(outcome.fileDeltas.prefix(40)),
             resultArtifact: artifact,
             resultStorageError: storageError
         )

@@ -163,17 +163,18 @@ enum AgentExternalToolFacadeCatalog {
             _ = try BrowserTaskRequest(arguments: arguments)
             return .browser
         case .edit:
-            switch try normalizedOperation(arguments) {
-            case "write":
+            switch try editOperation(arguments) {
+            case "write", "replace":
                 return .fileWrite
             case "append":
                 return .fileAppend
             default:
-                throw AppError.invalidState("edit.operation 只支持 write 或 append。")
+                if OfficeDocumentOperation.names.contains(try editOperation(arguments)) { return .fileWrite }
+                throw AppError.invalidState("Use replace with old_string and new_string, write/append with content, or a document operation from the schema.")
             }
         case .workspace:
-            let operation = try normalizedOperation(arguments)
-            if operation == "list" {
+            let operation = WorkspaceSearch.operation(for: arguments)
+            if ["list", "glob", "grep"].contains(operation) {
                 return .listDirectory
             }
             guard ["mkdir", "delete", "move", "rename", "copy", "info", "exists"].contains(operation) else {
@@ -215,7 +216,7 @@ enum AgentExternalToolFacadeCatalog {
             }
         case .edit:
             _ = try arguments.requiredString("path")
-            _ = try arguments.requiredString("content")
+            _ = try editContent(arguments, operation: editOperation(arguments))
         case .workspace:
             if actionID == .listDirectory {
                 return
@@ -248,6 +249,39 @@ enum AgentExternalToolFacadeCatalog {
         default:
             break
         }
+    }
+
+    static func editContent(_ arguments: ToolArguments, operation: String) throws -> String {
+        if operation == "replace" {
+            guard let old = arguments.string("old_string"), !old.isEmpty, let new = arguments.string("new_string") else {
+                throw AppError.invalidState("Pass an exact non-empty old_string and a new_string (empty deletes the match).")
+            }
+            return new
+        }
+        // Accept the original content payload for stored calls. Newly advertised
+        // page operations accept real JSON fields, including numeric page numbers.
+        if let content = arguments.string("content") { return content }
+        let spec: [String: Any]
+        switch operation {
+        case "render_page":
+            guard let source = arguments.string("source"), let page = arguments.int("page"), page >= 1 else {
+                throw AppError.invalidState("render_page requires source, a 1-based page, and an output path ending in .png.")
+            }
+            spec = ["source": source, "page": page]
+        case "compose_pdf":
+            guard let sources = arguments.dictionaryArray("sources"), !sources.isEmpty else {
+                throw AppError.invalidState("compose_pdf requires sources, e.g. [{\"path\":\"input.pdf\",\"pages\":[2,1]}].")
+            }
+            spec = ["sources": sources]
+        default:
+            throw AppError.invalidState("Pass content as a string.")
+        }
+        return String(decoding: try JSONSerialization.data(withJSONObject: spec), as: UTF8.self)
+    }
+
+    static func editOperation(_ arguments: ToolArguments) throws -> String {
+        if arguments.contains("operation") { return try normalizedOperation(arguments) }
+        return arguments.contains("old_string") || arguments.contains("new_string") ? "replace" : "write"
     }
 
     private static func normalizedOperation(_ arguments: ToolArguments) throws -> String {

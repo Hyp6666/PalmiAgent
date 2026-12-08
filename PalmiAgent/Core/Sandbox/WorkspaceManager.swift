@@ -1000,12 +1000,19 @@ final class WorkspaceManager {
         guard candidate.pathComponents.starts(with: rootComponents) else {
             throw AppError.permissionDenied("不允许访问工作区外部路径：\(relativePath)")
         }
-        if Self.executionStorageRoot != nil {
-            let resolvedRoot = root.resolvingSymlinksInPath().pathComponents
-            guard !normalized.hasPrefix("/"),
-                  candidate.resolvingSymlinksInPath().pathComponents.starts(with: resolvedRoot) else {
-                throw AppError.permissionDenied("不允许访问工作区外部路径：\(relativePath)")
+        let resolvedRoot = root.resolvingSymlinksInPath()
+        guard !normalized.hasPrefix("/") else { throw RawTextReadError.outsideWorkspace }
+        // Resolve existing ancestors too: the leaf of a new output need not exist yet.
+        var ancestor = candidate
+        while ancestor.pathComponents.count > rootComponents.count,
+              !fileManager.fileExists(atPath: ancestor.path) {
+            if (try? fileManager.destinationOfSymbolicLink(atPath: ancestor.path)) != nil {
+                throw RawTextReadError.outsideWorkspace
             }
+            ancestor.deleteLastPathComponent()
+        }
+        guard ancestor.resolvingSymlinksInPath().pathComponents.starts(with: resolvedRoot.pathComponents) else {
+            throw RawTextReadError.outsideWorkspace
         }
         return candidate
     }
@@ -1499,7 +1506,7 @@ final class WorkspaceManager {
         return try decoder.decode(type, from: data)
     }
 
-    private func touchActiveThread(at date: Date = .now) throws {
+    func touchActiveThread(at date: Date = .now) throws {
         // 项目级作用域（withProject）下没有具体会话可触碰：跳过，避免误碰别的会话。
         if Self.pinnedProjectID != nil && Self.pinnedSelection == nil {
             return

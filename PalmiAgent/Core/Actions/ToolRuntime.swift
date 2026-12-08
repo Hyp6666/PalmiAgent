@@ -93,7 +93,7 @@ struct ToolArguments {
 
     func int(_ key: String) -> Int? {
         if let value = raw[key] as? Int { return value }
-        if let value = raw[key] as? Double { return Int(value) }
+        if let value = raw[key] as? Double { return Int(exactly: value) }
         if let value = raw[key] as? String { return Int(value) }
         return nil
     }
@@ -134,7 +134,7 @@ struct ToolArguments {
         guard let value = raw[key] as? [Any] else { return nil }
         let items = value.compactMap { item -> Int? in
             if let intValue = item as? Int { return intValue }
-            if let doubleValue = item as? Double { return Int(doubleValue) }
+            if let doubleValue = item as? Double { return Int(exactly: doubleValue) }
             if let stringValue = item as? String { return Int(stringValue) }
             return nil
         }

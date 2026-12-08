@@ -64,7 +64,7 @@ struct WorkspaceSubagentOrigin: Hashable, Codable, Sendable {
     let spawnToolUseID: String
 }
 
-struct WorkspaceSelection: Equatable, Hashable, Codable, Sendable {
+nonisolated struct WorkspaceSelection: Equatable, Hashable, Codable, Sendable {
     let projectID: UUID
     let threadID: UUID
 }

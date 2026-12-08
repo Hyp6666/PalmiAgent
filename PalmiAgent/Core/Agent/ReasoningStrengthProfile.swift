@@ -12,6 +12,11 @@ enum ProfessionalReasoningTier: String, CaseIterable, Identifiable, Sendable {
     case infinite = "极致"
 
     static let storageKey = "palmi.prof.reasoning-tier"
+    static let workflows: [Self] = [.balanced, .infinite]
+
+    static func workflow(rawValue: String?) -> Self {
+        resolved(rawValue: rawValue) == .infinite ? .infinite : .balanced
+    }
 
     var id: String { rawValue }
     var title: String {
@@ -19,9 +24,9 @@ enum ProfessionalReasoningTier: String, CaseIterable, Identifiable, Sendable {
         case .speed:
             PalmiL10n.tr("reasoning.tier.speed")
         case .balanced:
-            PalmiL10n.tr("reasoning.tier.balanced")
+            PalmiL10n.tr("workflow.standard")
         case .infinite:
-            PalmiL10n.tr("reasoning.tier.infinite")
+            PalmiL10n.tr("workflow.ultra")
         }
     }
 
@@ -151,7 +156,7 @@ enum ReasoningStrengthProfile {
         switch surface {
         case .professional:
             let rawValue = userDefaults.string(forKey: ProfessionalReasoningTier.storageKey)
-            return ProfessionalReasoningTier.resolved(rawValue: rawValue)
+            return ProfessionalReasoningTier.workflow(rawValue: rawValue)
         case .chat:
             let rawValue = userDefaults.string(forKey: ChatReasoningTier.storageKey)
             let chatTier = ChatReasoningTier.resolved(rawValue: rawValue)

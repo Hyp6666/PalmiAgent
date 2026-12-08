@@ -96,6 +96,16 @@ struct SkillPackage: Identifiable, Sendable, Hashable {
     let projectID: UUID?
     let isEnabled: Bool
 
+    var displayName: String {
+        guard source == .builtIn else { return name }
+        switch slug {
+        case "office-pdf", "office-word", "office-slides", "office-sheets":
+            return PalmiL10n.tr("skill.\(slug).title")
+        default:
+            return name
+        }
+    }
+
     var isAlwaysEnabled: Bool {
         source == .builtIn
     }

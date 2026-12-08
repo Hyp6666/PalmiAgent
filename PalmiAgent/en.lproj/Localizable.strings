@@ -109,7 +109,7 @@
 "chat.queue.description" = "These messages will be sent together at the next safe point.";
 "chat.queue.pendingCount" = "%d pending";
 "chat.queue.title" = "Pending send queue";
-"chat.quickConfig.capability" = "Capability";
+"chat.quickConfig.capability" = "Workflow";
 "chat.quickConfig.close" = "Close";
 "chat.quickConfig.thinkingCaption" = "Thinking controls require model support.";
 "chat.quickConfig.thinkingMode" = "Thinking Mode";
@@ -2029,6 +2029,13 @@
 
 "browser.untitled" = "Untitled Page";
 
+"workflow.standard" = "Standard";
+"workflow.ultra" = "Ultra";
+
+"office.export.pdf" = "Share as PDF";
+"office.edit.changed" = "The file changed while you were editing. Reopen it to edit the latest version.";
+"office.edit.encoding" = "Some characters cannot be saved in this file’s original encoding.";
+
 "chat.action.regenerate" = "Regenerate";
 "chat.action.branch" = "Branch conversation";
 "chat.action.branchTitle" = "Branch of %@";
@@ -2040,15 +2047,28 @@
 "chat.action.edit" = "Edit message";
 "chat.action.resend" = "Resend";
 "chat.action.resendHint" = "Resending replaces this message and the conversation after it.";
+"skill.office-pdf.title" = "PDF documents";
+"skill.office-word.title" = "Word documents";
+"skill.office-slides.title" = "Presentations";
+"skill.office-sheets.title" = "Spreadsheets";
+"workspace.harness.unchanged" = "Previously read lines are unchanged. Use force=true to show them again.";
+"workspace.harness.readFirst" = "Read this file in this conversation before editing. Its version may have changed.";
+"workspace.harness.noExactMatch" = "No exact match. Read the target lines with force=true and copy the original whitespace.";
+"workspace.harness.ambiguous" = "Multiple matches. Include surrounding text in old_string to identify one occurrence.";
+"workspace.harness.missing" = "The file is missing. Check the path and use write to create a new file.";
+"workspace.harness.noMatches" = "No matches.";
+"workspace.harness.documentIndex" = "Updated the %@ document index";
 "tool.action.breakDownFile.title" = "Break Down";
 "tool.action.breakDownFile.effect" = "Extracts text, page images and embedded files into the workspace.";
 "tool.action.createBionicPersona.title" = "Create persona";
 "tool.action.createBionicPersona.effect" = "Creates a persona in Bionic mode.";
+
 "greatPalmi.title" = "The Great Palmi !";
 "greatPalmi.launch" = "Show Palmi at launch";
 "greatPalmi.runtime" = "Show Palmi at the top of conversations";
 "greatPalmi.tune" = "Tune";
 "greatPalmi.reset" = "Restore defaults";
+
 "chat.quote.action" = "Quote";
 "chat.quote.number" = "Quote %d";
 "chat.quote.comment" = "Comment or question";

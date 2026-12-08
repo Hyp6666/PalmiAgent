@@ -109,7 +109,7 @@
 "chat.queue.description" = "De här meddelandena skickas tillsammans vid nästa säkra tillfälle.";
 "chat.queue.pendingCount" = "%d väntande";
 "chat.queue.title" = "Kö för väntande meddelanden";
-"chat.quickConfig.capability" = "Funktion";
+"chat.quickConfig.capability" = "Arbetsflöde";
 "chat.quickConfig.close" = "Stäng";
 "chat.quickConfig.thinkingCaption" = "Inställningar för tänkande kräver stöd från modellen.";
 "chat.quickConfig.thinkingMode" = "Tankeläge";
@@ -1981,6 +1981,13 @@
 
 "browser.untitled" = "Namnlös sida";
 
+"workflow.standard" = "Standard";
+"workflow.ultra" = "Ultra";
+
+"office.export.pdf" = "Dela som PDF";
+"office.edit.changed" = "Filen ändrades under redigeringen. Öppna den senaste versionen igen.";
+"office.edit.encoding" = "Vissa tecken kan inte sparas med filens ursprungliga kodning.";
+
 "chat.action.regenerate" = "Generera igen";
 "chat.action.branch" = "Förgrena konversationen";
 "chat.action.branchTitle" = "Förgrening av %@";
@@ -1992,15 +1999,28 @@
 "chat.action.edit" = "Redigera meddelande";
 "chat.action.resend" = "Skicka igen";
 "chat.action.resendHint" = "Om du skickar igen ersätts det här meddelandet och den efterföljande konversationen.";
+"skill.office-pdf.title" = "PDF-dokument";
+"skill.office-word.title" = "Word-dokument";
+"skill.office-slides.title" = "Presentationer";
+"skill.office-sheets.title" = "Kalkylblad";
+"workspace.harness.unchanged" = "Tidigare lästa rader är oförändrade. Visa dem igen med force=true.";
+"workspace.harness.readFirst" = "Läs filen i den här chatten före redigering. Versionen kan ha ändrats.";
+"workspace.harness.noExactMatch" = "Ingen exakt träff. Läs raderna igen med force=true och behåll alla blanktecken.";
+"workspace.harness.ambiguous" = "Flera träffar. Lägg till omgivande text i old_string för att välja en enda träff.";
+"workspace.harness.missing" = "Filen saknas. Kontrollera sökvägen och skapa en ny fil med write.";
+"workspace.harness.noMatches" = "Inga träffar.";
+"workspace.harness.documentIndex" = "Dokumentindex för %@ har uppdaterats";
 "tool.action.breakDownFile.title" = "Dela upp";
 "tool.action.breakDownFile.effect" = "Extraherar text, sidbilder och inbäddade filer till arbetsytan.";
 "tool.action.createBionicPersona.title" = "Skapa persona";
 "tool.action.createBionicPersona.effect" = "Skapar en persona i bioniskt läge.";
+
 "greatPalmi.title" = "Den store Palmi!";
 "greatPalmi.launch" = "Visa Palmi vid start";
 "greatPalmi.runtime" = "Visa Palmi högst upp i konversationer";
 "greatPalmi.tune" = "Material";
 "greatPalmi.reset" = "Återställ";
+
 "chat.quote.action" = "Citera";
 "chat.quote.number" = "Citat %d";
 "chat.quote.comment" = "Kommentar eller fråga";

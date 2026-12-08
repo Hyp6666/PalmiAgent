@@ -109,7 +109,7 @@
 "chat.queue.description" = "Bu mesajlar bir sonraki güvenli noktada birlikte gönderilecek.";
 "chat.queue.pendingCount" = "%d bekleyen";
 "chat.queue.title" = "Gönderim kuyruğu";
-"chat.quickConfig.capability" = "Yetenek";
+"chat.quickConfig.capability" = "İş akışı";
 "chat.quickConfig.close" = "Kapat";
 "chat.quickConfig.thinkingCaption" = "Düşünme denetimleri model desteği gerektirir.";
 "chat.quickConfig.thinkingMode" = "Düşünme Modu";
@@ -1981,6 +1981,13 @@
 
 "browser.untitled" = "Adsız sayfa";
 
+"workflow.standard" = "Standart";
+"workflow.ultra" = "Ultra";
+
+"office.export.pdf" = "PDF olarak paylaş";
+"office.edit.changed" = "Dosya düzenleme sırasında değişti. Güncel sürümü yeniden açın.";
+"office.edit.encoding" = "Bazı karakterler dosyanın özgün kodlamasıyla kaydedilemiyor.";
+
 "chat.action.regenerate" = "Yeniden oluştur";
 "chat.action.branch" = "Sohbeti dallandır";
 "chat.action.branchTitle" = "%@ sohbetinin dalı";
@@ -1992,15 +1999,28 @@
 "chat.action.edit" = "Mesajı düzenle";
 "chat.action.resend" = "Yeniden gönder";
 "chat.action.resendHint" = "Yeniden gönderdiğinizde bu mesaj ve sonraki konuşma değiştirilir.";
+"skill.office-pdf.title" = "PDF belgeleri";
+"skill.office-word.title" = "Word belgeleri";
+"skill.office-slides.title" = "Sunumlar";
+"skill.office-sheets.title" = "Elektronik tablolar";
+"workspace.harness.unchanged" = "Daha önce okunan satırlar değişmedi. Yeniden göstermek için force=true kullanın.";
+"workspace.harness.readFirst" = "Düzenlemeden önce dosyayı bu sohbette okuyun. Dosyanın sürümü değişmiş olabilir.";
+"workspace.harness.noExactMatch" = "Tam eşleşme yok. Hedef satırları force=true ile yeniden okuyup özgün boşlukları koruyun.";
+"workspace.harness.ambiguous" = "Birden fazla eşleşme var. Tek bir eşleşme için old_string içine çevresindeki metni ekleyin.";
+"workspace.harness.missing" = "Dosya bulunamadı. Yolu kontrol edin ve yeni dosya oluşturmak için write kullanın.";
+"workspace.harness.noMatches" = "Eşleşme yok.";
+"workspace.harness.documentIndex" = "%@ belge dizini güncellendi";
 "tool.action.breakDownFile.title" = "Alt Görevlere Ayır";
 "tool.action.breakDownFile.effect" = "Metni, sayfa görsellerini ve gömülü dosyaları çalışma alanına çıkarır.";
 "tool.action.createBionicPersona.title" = "Kişilik oluştur";
 "tool.action.createBionicPersona.effect" = "Biyonik modda bir kişilik oluşturur.";
+
 "greatPalmi.title" = "Büyük Palmi!";
 "greatPalmi.launch" = "Başlangıçta Palmi’yi göster";
 "greatPalmi.runtime" = "Palmi’yi sohbetlerin üst kısmında göster";
 "greatPalmi.tune" = "Malzeme";
 "greatPalmi.reset" = "Varsayılana dön";
+
 "chat.quote.action" = "Alıntıla";
 "chat.quote.number" = "Alıntı %d";
 "chat.quote.comment" = "Yorum veya soru";

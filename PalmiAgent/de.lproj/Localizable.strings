@@ -109,7 +109,7 @@
 "chat.queue.description" = "Diese Nachrichten werden am nächsten sicheren Zeitpunkt gemeinsam gesendet.";
 "chat.queue.pendingCount" = "%d ausstehend";
 "chat.queue.title" = "Sendewarteschlange";
-"chat.quickConfig.capability" = "Funktion";
+"chat.quickConfig.capability" = "Workflow";
 "chat.quickConfig.close" = "Schließen";
 "chat.quickConfig.thinkingCaption" = "Denksteuerungen erfordern Modellunterstützung.";
 "chat.quickConfig.thinkingMode" = "Denkmodus";
@@ -1981,6 +1981,13 @@
 
 "browser.untitled" = "Unbenannte Seite";
 
+"workflow.standard" = "Standard";
+"workflow.ultra" = "Ultra";
+
+"office.export.pdf" = "Als PDF teilen";
+"office.edit.changed" = "Die Datei wurde während der Bearbeitung geändert. Öffne die aktuelle Version erneut.";
+"office.edit.encoding" = "Einige Zeichen werden von der ursprünglichen Dateikodierung nicht unterstützt.";
+
 "chat.action.regenerate" = "Neu generieren";
 "chat.action.branch" = "Unterhaltung verzweigen";
 "chat.action.branchTitle" = "Abzweigung von %@";
@@ -1992,15 +1999,28 @@
 "chat.action.edit" = "Nachricht bearbeiten";
 "chat.action.resend" = "Erneut senden";
 "chat.action.resendHint" = "Beim erneuten Senden werden diese Nachricht und der anschließende Gesprächsverlauf ersetzt.";
+"skill.office-pdf.title" = "PDF-Dokumente";
+"skill.office-word.title" = "Word-Dokumente";
+"skill.office-slides.title" = "Präsentationen";
+"skill.office-sheets.title" = "Tabellenkalkulation";
+"workspace.harness.unchanged" = "Bereits gelesene Zeilen sind unverändert. Mit force=true erneut anzeigen.";
+"workspace.harness.readFirst" = "Lies die Datei vor dem Bearbeiten in diesem Chat. Die Version hat sich möglicherweise geändert.";
+"workspace.harness.noExactMatch" = "Kein exakter Treffer. Lies die Zielzeilen mit force=true erneut und übernimm die Leerzeichen.";
+"workspace.harness.ambiguous" = "Mehrere Treffer. Ergänze old_string um den umgebenden Text, um einen Treffer eindeutig zu bestimmen.";
+"workspace.harness.missing" = "Die Datei fehlt. Prüfe den Pfad und erstelle mit write eine neue Datei.";
+"workspace.harness.noMatches" = "Keine Treffer.";
+"workspace.harness.documentIndex" = "Dokumentindex für %@ aktualisiert";
 "tool.action.breakDownFile.title" = "Aufteilen";
 "tool.action.breakDownFile.effect" = "Extrahiert Text, Seitenbilder und eingebettete Dateien in den Arbeitsbereich.";
 "tool.action.createBionicPersona.title" = "Persona erstellen";
 "tool.action.createBionicPersona.effect" = "Erstellt eine Persona im Bionikmodus.";
+
 "greatPalmi.title" = "Der große Palmi!";
 "greatPalmi.launch" = "Palmi beim Start anzeigen";
 "greatPalmi.runtime" = "Palmi oben in Unterhaltungen anzeigen";
 "greatPalmi.tune" = "Material";
 "greatPalmi.reset" = "Zurücksetzen";
+
 "chat.quote.action" = "Zitieren";
 "chat.quote.number" = "Zitat %d";
 "chat.quote.comment" = "Kommentar oder Frage";

@@ -109,7 +109,7 @@
 "chat.queue.description" = "Pesan ini akan dikirim bersama pada titik aman berikutnya.";
 "chat.queue.pendingCount" = "%d tertunda";
 "chat.queue.title" = "Antrean pengiriman tertunda";
-"chat.quickConfig.capability" = "Kemampuan";
+"chat.quickConfig.capability" = "Alur kerja";
 "chat.quickConfig.close" = "Tutup";
 "chat.quickConfig.thinkingCaption" = "Kontrol pemikiran memerlukan dukungan model.";
 "chat.quickConfig.thinkingMode" = "Mode Pemikiran";
@@ -1981,6 +1981,13 @@
 
 "browser.untitled" = "Halaman tanpa judul";
 
+"workflow.standard" = "Standar";
+"workflow.ultra" = "Ultra";
+
+"office.export.pdf" = "Bagikan sebagai PDF";
+"office.edit.changed" = "File berubah saat diedit. Buka kembali versi terbaru.";
+"office.edit.encoding" = "Beberapa karakter tidak dapat disimpan dalam pengodean asli file.";
+
 "chat.action.regenerate" = "Buat ulang";
 "chat.action.branch" = "Cabangkan percakapan";
 "chat.action.branchTitle" = "Cabang dari %@";
@@ -1992,15 +1999,28 @@
 "chat.action.edit" = "Edit pesan";
 "chat.action.resend" = "Kirim ulang";
 "chat.action.resendHint" = "Mengirim ulang akan mengganti pesan ini dan percakapan setelahnya.";
+"skill.office-pdf.title" = "Dokumen PDF";
+"skill.office-word.title" = "Dokumen Word";
+"skill.office-slides.title" = "Presentasi";
+"skill.office-sheets.title" = "Lembar kerja";
+"workspace.harness.unchanged" = "Baris yang sudah dibaca belum berubah. Gunakan force=true untuk menampilkannya lagi.";
+"workspace.harness.readFirst" = "Baca berkas dalam percakapan ini sebelum menyuntingnya. Versinya mungkin sudah berubah.";
+"workspace.harness.noExactMatch" = "Tidak ada kecocokan persis. Baca ulang baris dengan force=true dan pertahankan spasi aslinya.";
+"workspace.harness.ambiguous" = "Ada beberapa kecocokan. Sertakan teks sekitarnya dalam old_string untuk memilih satu bagian.";
+"workspace.harness.missing" = "Berkas tidak ditemukan. Periksa jalurnya dan gunakan write untuk membuat berkas baru.";
+"workspace.harness.noMatches" = "Tidak ada hasil.";
+"workspace.harness.documentIndex" = "Indeks dokumen %@ telah diperbarui";
 "tool.action.breakDownFile.title" = "Uraikan";
 "tool.action.breakDownFile.effect" = "Mengekstrak teks, gambar halaman, dan berkas tersemat ke ruang kerja.";
 "tool.action.createBionicPersona.title" = "Buat persona";
 "tool.action.createBionicPersona.effect" = "Membuat persona dalam mode bionik.";
+
 "greatPalmi.title" = "Palmi yang Hebat!";
 "greatPalmi.launch" = "Tampilkan Palmi saat aplikasi dibuka";
 "greatPalmi.runtime" = "Tampilkan Palmi di bagian atas percakapan";
 "greatPalmi.tune" = "Material";
 "greatPalmi.reset" = "Pulihkan default";
+
 "chat.quote.action" = "Kutip";
 "chat.quote.number" = "Kutipan %d";
 "chat.quote.comment" = "Komentar atau pertanyaan";

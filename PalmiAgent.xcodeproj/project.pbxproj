@@ -62,6 +62,10 @@
 				Resources/BrowserGuides/sites/travel.md,
 				"Resources/BrowserGuides/sites/work-learning.md",
 				"Resources/Skills/bionic-persona-creator/SKILL.md",
+				"Resources/Skills/office-pdf/SKILL.md",
+				"Resources/Skills/office-sheets/SKILL.md",
+				"Resources/Skills/office-slides/SKILL.md",
+				"Resources/Skills/office-word/SKILL.md",
 				"Resources/Skills/skill-creator/SKILL.md",
 			);
 			target = 762415DA2F89627200FBB4F0 /* PalmiAgent */;
@@ -260,6 +264,20 @@
 			);
 			inputPaths = (
 				"$(PROJECT_DIR)/scripts/install-python-runtime.sh",
+				"$(PROJECT_DIR)/scripts/python/palmi_office",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/__init__.py",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/author.py",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/charts.py",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/package.py",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/structure.py",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/chart.xml",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/notes.xml",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/python_docx-LICENSE.txt",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/python_pptx-LICENSE.txt",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/report.docx",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/slide.xml",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/wide.pptx",
+				"$(PROJECT_DIR)/scripts/python/palmi_office/templates/wordparts.xml",
 				"$(PROJECT_DIR)/Vendor/PythonSupport/Python.xcframework",
 			);
 			name = "Install Python Runtime";

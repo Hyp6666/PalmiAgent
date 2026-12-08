@@ -45,16 +45,18 @@ final class DocumentBreakdownService {
         }
         guard let handler = handlers.first(where: { $0.supports(format) }) else { throw BreakdownError.unsupportedFormat }
         let context = BreakdownContext(sourceURL: source, sourceRelativePath: relative, bundleURL: bundleURL, format: format)
-        if manifest.items.isEmpty && manifest.parts.isEmpty {
+        if (manifest.items.isEmpty && manifest.parts.isEmpty) || (format == .pdf && manifest.documentMetadata == nil) {
+            let previousItems = manifest.items
             let state = signposter.beginInterval("breakdown.index"); try await handler.index(context: context, manifest: &manifest); signposter.endInterval("breakdown.index", state)
+            if !previousItems.isEmpty { manifest.items = previousItems }
         }
         if !items.isEmpty {
             let known = Set(manifest.items.map(\.id)); guard items.allSatisfy(known.contains) else { throw BreakdownError.unknownItemID }
             let state = signposter.beginInterval("breakdown.materialize"); try await handler.materialize(itemIDs: items, context: context, manifest: &manifest); signposter.endInterval("breakdown.materialize", state)
         } else {
             let total = manifest.unitCount ?? 0, lower = start ?? 0, requested = count ?? defaultCount(for: format)
-            let upper = min(total, lower + min(requested, maximumCount(for: manifest.unitKind)))
-            if lower > total { throw BreakdownError.invalidRange }
+            guard lower <= total else { throw BreakdownError.invalidRange }
+            let upper = lower + min(total - lower, requested, maximumCount(for: manifest.unitKind))
             let state = signposter.beginInterval("breakdown.generate_part"); try await handler.generateParts(range: lower..<upper, context: context, manifest: &manifest); signposter.endInterval("breakdown.generate_part", state)
         }
         manifest.status = (manifest.unitCount ?? 0) <= manifest.parts.count ? .complete : .partial
@@ -65,7 +67,31 @@ final class DocumentBreakdownService {
         let finalFingerprint = try DocumentIOHashing.fastFingerprint(url: source, relativePath: relative, isDirectory: values.isDirectory == true)
         guard finalFingerprint == fingerprint else { throw BreakdownError.sourceChanged }
         let readmeRelativePath = try workspaceManager.workspaceRelativePath(for: bundleURL.appendingPathComponent("README.md"))
-        return .init(summary: "已生成或更新 \(format.rawValue) 拆解索引", readmeRelativePath: readmeRelativePath, readmeWasCreated: !existed, readmeByteCount: UInt64(readmeData.count))
+        let base = (readmeRelativePath as NSString).deletingLastPathComponent
+        var preview = ["index=\(readmeRelativePath)", "units=\(manifest.unitCount ?? 0)"]
+        if let metadata = manifest.documentMetadata, !metadata.isEmpty,
+           let json = try? JSONEncoder().encode(metadata) {
+            preview.append("metadata=" + String(decoding: json, as: UTF8.self))
+        }
+        if items.isEmpty {
+            let lower = start ?? 0
+            let requested = min(count ?? defaultCount(for: format), maximumCount(for: manifest.unitKind))
+            let parts = manifest.parts.filter { $0.unitStart >= lower && $0.unitStart - lower < requested }
+                .sorted { $0.unitStart < $1.unitStart }
+            for part in parts.prefix(12) { preview.append("part=\(base)/\(part.relativePath)") }
+            if let part = parts.first {
+                let handle = try FileHandle(forReadingFrom: bundleURL.appendingPathComponent(part.relativePath))
+                defer { try? handle.close() }
+                let prefix = try handle.read(upToCount: 2048) ?? Data()
+                preview.append(String(decoding: prefix, as: UTF8.self))
+            }
+            if let next = parts.last?.unitEndExclusive, next < manifest.unitCount ?? 0 { preview.append("next_start=\(next)") }
+        } else {
+            for item in manifest.items where items.contains(item.id) {
+                preview.append("\(item.id): " + (item.outputPath.map { "\(base)/\($0)" } ?? item.state.rawValue))
+            }
+        }
+        return .init(preview: preview.joined(separator: "\n"), summary: PalmiL10n.tr("workspace.harness.documentIndex", format.rawValue.uppercased()), readmeRelativePath: readmeRelativePath, readmeWasCreated: !existed, readmeByteCount: UInt64(readmeData.count))
     }
 
     private func safeBasename(_ input: String) -> String {

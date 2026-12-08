@@ -88,6 +88,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Office document templates
+
+The blank OOXML templates and XML examples in `scripts/python/palmi_office/templates`
+were generated from the default templates shipped with python-docx 1.2.0 and
+python-pptx 1.0.2. Both projects use the MIT license. Their copyright and license
+notices accompany the templates in the application bundle.
+
 ## UImaxxing — Spin to Reveal
 
 The native launch animation adapts the spin and surface material from Yogi

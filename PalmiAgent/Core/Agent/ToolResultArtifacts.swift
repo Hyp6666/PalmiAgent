@@ -9,8 +9,8 @@ nonisolated enum ToolResultBudget {
         guard let actionID else { return 12_000 }
         switch actionID {
         case .readSkill:
-            // SkillIOService 已做包级上限；read_skill 契约要求默认调用返回完整 SKILL.md。
-            return nil
+            // Longer instructions remain available through read_tool_result.
+            return 16_000
         case .fetchStaticWebPage:
             return 64_000
         case .searchWeb, .fileRead, .listDirectory, .recognizeImageText, .scanImageWithMultimodalModel, .browser:
