@@ -59,6 +59,7 @@ private nonisolated struct FaceFrame {
     var light: SIMD4<Float>
     var halfway: SIMD4<Float>
     var material: PalmiMaterial.Uniforms
+    var ripples: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero, .zero, .zero, .zero)
 }
 
 /// Startup and conversation surfaces share immutable GPU resources. Each surface
@@ -168,7 +169,8 @@ private nonisolated final class FaceResources: @unchecked Sendable {
         let radians = angles * (.pi / 180)
         let rotation = simd_quatf(angle: radians.z, axis: [0,0,1])
             * simd_quatf(angle: radians.y, axis: [0,1,0]) * simd_quatf(angle: radians.x, axis: [1,0,0])
-        let light = simd_normalize(SIMD3<Float>(-0.35, 0.605, 0.8))
+        let lightAngle = material.feature.w
+        let light = simd_normalize(SIMD3<Float>(sin(lightAngle) * 0.65, cos(lightAngle) * 0.65 + 0.055, 0.8))
         var frame = FaceFrame(rotation: rotation.vector, layout: [0.85,0.85,0,0], expression: [1,0,0,0],
                               touch: .zero, mood: .zero, light: SIMD4(light, 0),
                               halfway: SIMD4(simd_normalize(light + [0,0,1]), 0), material: material)
@@ -242,6 +244,8 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
     private let launch: Bool
     var reducedMotion = false
     var previewBlink: Float?
+    var bandageTargets = SIMD2<Float>.zero
+    private var easedBandage = SIMD2<Float>.zero
     private weak var companionPose: PalmiCompanionPose?
     func restorePose(from pose: PalmiCompanionPose?) {
         companionPose = pose
@@ -345,8 +349,9 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
         if launch && !transforming && motion.spinStart == nil && time >= max(nextAutoSpin, motion.down ? 1.55 : 0) { motion.beginSpin(time, autoAxis: exitStyle.axis) }
         motion.step(time: time, dt: dt, launch: launch, reducedMotion: reducedMotion)
         let spin = motion.spinStart.map { time - $0 } ?? 0
+        let bandageAnimating = abs(easedBandage.x - bandageTargets.x) > 0.004 || abs(easedBandage.y - bandageTargets.y) > 0.004
         if !reducedMotion {
-            let fps = launch || transforming || motion.interacting ? (lowPower ? 30 : 60) : (lowPower ? 15 : 30)
+            let fps = launch || transforming || motion.interacting || bandageAnimating ? (lowPower ? 30 : 60) : (lowPower ? 15 : 30)
             if view.preferredFramesPerSecond != fps { view.preferredFramesPerSecond = fps }
         }
         guard slots.wait(timeout: .now()) == .success else { return }
@@ -377,23 +382,41 @@ final class PalmiLaunchRenderer: NSObject, MTKViewDelegate {
         if previewBlink == nil { companionPose?.rotation = motion.rotation }
         let gaze = motion.gaze * SIMD2<Float>(22,13)
         let t: Float = reducedMotion ? 0 : time
-        let light = simd_normalize(SIMD3(-0.35 + 0.7 * motion.touch.x + 0.12 * sin(t * 0.85),
-                                         0.55 - 0.7 * motion.touch.y + 0.055 * sin(t * 0.61), 0.8))
-        let halfway = simd_normalize(light + SIMD3(0, 0, 1))
-        let flood: Float = reducedMotion ? 0 : motion.flood
-        let waveGate = simd_smoothstep(0, 0.08, flood) * (1 - simd_smoothstep(0.75, 1, flood))
         var material = PalmiMaterialStore.shared.uniforms
+        let lightAngle = material.feature.w
+        let light = simd_normalize(SIMD3(sin(lightAngle) * 0.65 + 0.7 * motion.touch.x + 0.12 * sin(t * 0.85),
+                                         cos(lightAngle) * 0.65 - 0.7 * motion.touch.y + 0.055 * sin(t * 0.61), 0.8))
+        let halfway = simd_normalize(light + SIMD3(0, 0, 1))
+        let activeRipples = reducedMotion ? [] : motion.ripples
+        let primaryFlood: Float = activeRipples.last?.progress ?? 0
+        let anyRippleGate: Float = activeRipples.contains(where: { $0.gate > 0.001 }) ? 1 : 0
+        func rippleSlot(_ index: Int) -> SIMD4<Float> {
+            guard index < activeRipples.count else { return .zero }
+            let r = activeRipples[index]
+            return SIMD4(r.center.x, r.center.y, r.progress, r.gate)
+        }
         let blend: Float = reducedMotion || previewBlink != nil ? 1 : 1 - exp(-12 * dt)
         if let previous = easedFace { material.face = previous + (material.face - previous) * blend }
         if let previous = easedSmile { material.smile = previous + (material.smile - previous) * blend }
         easedFace = material.face
         easedSmile = material.smile
+        if reducedMotion {
+            easedBandage = bandageTargets
+        } else {
+            let eyeRate: Float = bandageTargets.x > easedBandage.x ? 16 : 4.2
+            let mouthRate: Float = bandageTargets.y > easedBandage.y ? 16 : 4.2
+            easedBandage.x += (bandageTargets.x - easedBandage.x) * (1 - exp(-eyeRate * dt))
+            easedBandage.y += (bandageTargets.y - easedBandage.y) * (1 - exp(-mouthRate * dt))
+            if abs(easedBandage.x - bandageTargets.x) < 0.002 { easedBandage.x = bandageTargets.x }
+            if abs(easedBandage.y - bandageTargets.y) < 0.002 { easedBandage.y = bandageTargets.y }
+        }
         var frame = FaceFrame(rotation: motion.rotation.vector,
                           layout: SIMD4(2*radius/size.x, 2*radius/size.y, exitStyle.rise*lift, t),
                           expression: SIMD4(previewBlink ?? blink, gaze.x, gaze.y, 0),
-                          touch: SIMD4(motion.touch.x, motion.touch.y, motion.press, flood),
-                          mood: SIMD4(motion.mood, 0),
-                          light: SIMD4(light, waveGate), halfway: SIMD4(halfway, 0), material: material)
+                          touch: SIMD4(motion.touch.x, motion.touch.y, motion.press, primaryFlood),
+                          mood: SIMD4(motion.mood.x, easedBandage.x, motion.mood.z, easedBandage.y),
+                          light: SIMD4(light, anyRippleGate), halfway: SIMD4(halfway, 0), material: material,
+                          ripples: (rippleSlot(0), rippleSlot(1), rippleSlot(2), rippleSlot(3), rippleSlot(4), rippleSlot(5)))
         resources.encode(&frame, into: encoder, neutralPipeline: resources.neutralPipeline)
         let slots = self.slots
         command.addCompletedHandler { _ in slots.signal() }

@@ -95,7 +95,7 @@ struct ChatScreen: View {
     /// 统一会话外壳（侧栏 + 聊天/专业切换 + 新会话草稿）。nil 时保持旧的顶栏。
     let shellChrome: ChatShellChrome?
 
-    @FocusState private var isFocused: Bool
+    @State private var isFocused = false
     @State private var greetingSeed = Int.random(in: 0..<ChatStartGreeting.count)
     /// 新会话草稿里选的模型：草稿还没有会话作用域，落库时再写进会话绑定。
     @State private var draftModelID: UUID?
@@ -108,7 +108,7 @@ struct ChatScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copyFeedback: [UUID: UUID] = [:]
     @State private var quoteRequest: ChatQuoteRequest?
-    @State private var focusAfterQuote: WorkspaceSelection?
+    @State private var pendingQuoteInsertion: ChatQuoteInsertion?
     @State private var editRequest: ChatEditRequest?
     @State private var pendingRegenerate: RegenerateRequest?
     @State private var actionError: String?
@@ -130,6 +130,7 @@ struct ChatScreen: View {
     @State private var messageScrollIsInteracting = false
     @State private var messageScrollWorkID = UUID()
     @State private var messageListNearBottom = true
+    @State private var isRevealingEarlierTurns = false
     @State private var screenIsVisible = false
     @Environment(\.palmiLaunchIsCovering) private var launchIsCovering
     @Environment(UserQuestionService.self) private var questionService: UserQuestionService?
@@ -809,22 +810,8 @@ struct ChatScreen: View {
         } message: { _ in
             Text(PalmiL10n.tr("chat.action.regenerate.confirmMessage"))
         }
-        .sheet(item: $quoteRequest, onDismiss: {
-            if let selection = focusAfterQuote, selection == workspaceStore.selectedSelection { isFocused = true }
-            focusAfterQuote = nil
-        }) { request in
-            ChatQuoteSheet(request: request) { quote in
-                guard request.selection == workspaceStore.selectedSelection, store.hasLoadedDisplayedConversation else { return }
-                if quote.kind == .question {
-                    store.pendingQuotes.removeAll { $0.kind == .question && $0.id != quote.id }
-                }
-                if let index = store.pendingQuotes.firstIndex(where: { $0.id == quote.id }) {
-                    store.pendingQuotes[index] = quote
-                } else {
-                    store.pendingQuotes.append(quote)
-                }
-                focusAfterQuote = request.selection
-            }
+        .sheet(item: $quoteRequest) { request in
+            ChatQuoteSheet(request: request)
         }
         .sheet(item: $editRequest) { request in
             EditChatMessageSheet(message: request.message) { text in
@@ -1092,13 +1079,9 @@ struct ChatScreen: View {
         withAnimation(companionAnimation) {
             companion.collapseToOrb()
         }
-        isFocused = false
-        if let existing = store.pendingQuotes.first(where: { $0.kind == .question && $0.source == fork.question }) {
-            let comment = existing.comment.isEmpty ? store.inputText : existing.comment
-            presentQuote(existing, number: 1, comment: comment)
-        } else {
-            presentQuote(PalmiComposerQuote(kind: .question, source: fork.question), number: 1, comment: "")
-        }
+        let quote = PalmiComposerQuote(kind: .question, source: fork.question)
+        pendingQuoteInsertion = ChatQuoteInsertion(quote: quote, placeAtStart: true)
+        isFocused = true
     }
 
     private func sendReplyForkChoice(_ choice: PalmiReplyFork.Choice, headerID: UUID) {
@@ -1122,7 +1105,7 @@ struct ChatScreen: View {
             GeometryReader { geometry in
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(spacing: 0) {
-                        LazyVStack(alignment: .leading, spacing: 26) {
+                        VStack(alignment: .leading, spacing: 26) {
                             // 顶部让位：与底部 messageBottomClearance 对称的清空高度。
                             // 让最早的消息滚到顶时停在顶部 chrome（状态栏 + topChromeReservedHeight）
                             // 下方，而不是被 3 个按钮 / 顶部蒙版永久遮挡。
@@ -1135,22 +1118,13 @@ struct ChatScreen: View {
                                 emptyState
                             }
 
-                            if shownTurns.count < allTurns.count, let firstShown = shownTurns.first {
-                                // 只在用户亲手滚到这里时展开，避免首帧布局误触发。
-                                Color.clear
-                                    .frame(height: 1)
-                                    .task(id: messageScrollIsInteracting) {
-                                        guard messageScrollIsInteracting else { return }
-                                        revealEarlierTurns(keeping: firstShown.id, proxy: proxy)
-                                    }
-                            }
-
                             ForEach(shownTurns) { turn in
                                 runtimeTurnView(turn, readTargets: readTargets)
                                     .id(turn.id)
                             }
                         }
                         .padding(.horizontal, 18)
+                        .environment(\.palmiMarkdownAvailableWidth, max(0, geometry.size.width - 36))
                         Spacer(minLength: 0)
                         Color.clear.frame(height: bottomClearance).id(bottomAnchorID)
                     }
@@ -1170,35 +1144,51 @@ struct ChatScreen: View {
                 // 统一外壳：导航栏下沿始终用柔和渐隐，不随内容多少切成带分隔线的硬边。
                 .scrollEdgeEffectStyle(shellChrome == nil ? nil : .soft, for: .top)
                 .defaultScrollAnchor(.bottom, for: .initialOffset)
-                .defaultScrollAnchor(isMessageAutoFollowEnabled ? .bottom : nil, for: .sizeChanges)
+                .defaultScrollAnchor(isMessageAutoFollowEnabled && !messageScrollIsInteracting ? .bottom : nil, for: .sizeChanges)
                 .scrollBounceBehavior(.always, axes: .vertical)
                 .onScrollPhaseChange { _, phase in
-                    messageScrollIsInteracting = phase == .interacting || phase == .decelerating
+                    let interacting = phase == .interacting || phase == .decelerating
+                    if interacting != messageScrollIsInteracting {
+                        messageScrollIsInteracting = interacting
+                    }
+                    if phase == .idle, messageListNearBottom, !isMessageAutoFollowEnabled {
+                        isMessageAutoFollowEnabled = true
+                    }
                 }
                 .onScrollGeometryChange(for: PalmiChatScrollMetrics.self) {
                     PalmiChatScrollMetrics($0)
                 } action: { old, next in
-                    messageGeometryReady = true
+                    if !messageGeometryReady { messageGeometryReady = true }
                     if messageListNearBottom != next.nearBottom {
                         messageListNearBottom = next.nearBottom
                     }
-                    if next.nearBottom {
-                        if !isMessageAutoFollowEnabled { isMessageAutoFollowEnabled = true }
-                    } else if messageScrollIsInteracting,
-                              next.isUserMovingToOlder(comparedWith: old) {
-                        if isMessageAutoFollowEnabled { isMessageAutoFollowEnabled = false }
-                    }
-                    if isMessageAutoFollowEnabled, !next.atBottom,
-                       (abs(old.contentHeight - next.contentHeight) > 0.5
-                        || abs(old.containerHeight - next.containerHeight) > 0.5) {
-                        messageScrollWorkID = UUID()
+                    if messageScrollIsInteracting {
+                        if next.isUserMovingToOlder(comparedWith: old), isMessageAutoFollowEnabled {
+                            isMessageAutoFollowEnabled = false
+                        }
+                        if shownTurns.count < allTurns.count,
+                           let firstShown = shownTurns.first,
+                           !isRevealingEarlierTurns,
+                           next.nearTop,
+                           next.offset < old.offset - 1 {
+                            revealEarlierTurns(keeping: firstShown.id, proxy: proxy)
+                        }
+                    } else {
+                        if next.nearBottom, !isMessageAutoFollowEnabled {
+                            isMessageAutoFollowEnabled = true
+                        }
+                        if isMessageAutoFollowEnabled, !next.atBottom,
+                           (abs(old.contentHeight - next.contentHeight) > 0.5
+                            || abs(old.containerHeight - next.containerHeight) > 0.5) {
+                            messageScrollWorkID = UUID()
+                        }
                     }
                 }
                 .task(id: initialUnreadTarget) {
                     guard let target = initialUnreadTarget else { return }
                     await Task.yield()
                     guard !Task.isCancelled else { return }
-                    // 先让懒加载列表实现对应轮次，再定位到这一轮的回答。
+                    // 先让列表完成布局，再定位到这一轮的回答。
                     proxy.scrollTo(target, anchor: .top)
                     await Task.yield()
                     guard !Task.isCancelled else { return }
@@ -1210,7 +1200,8 @@ struct ChatScreen: View {
                     await Task.yield()
                     guard !Task.isCancelled, ticket == messageScrollWorkID,
                           selection == workspaceStore.selectedSelection,
-                          isMessageAutoFollowEnabled else { return }
+                          isMessageAutoFollowEnabled,
+                          !messageScrollIsInteracting else { return }
                     proxy.scrollTo(bottomAnchorID, anchor: .bottom)
                 }
                 .onAppear {
@@ -1510,8 +1501,10 @@ struct ChatScreen: View {
     }
 
     private func userBubble(_ message: PalmiChatMessage) -> some View {
-        let body = message.quotedInput?.text ?? message.content
-        let hasText = !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let quoted = message.quotedInput
+        let body = quoted?.inlineDisplayText ?? message.content
+        let hasQuotes = !(quoted?.quotes.isEmpty ?? true)
+        let hasText = !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || hasQuotes
 
         return VStack(alignment: .trailing, spacing: 8) {
             if !message.attachments.isEmpty {
@@ -1525,9 +1518,18 @@ struct ChatScreen: View {
                 }
             }
             if hasText {
-                SelectablePlainTextView(
-                    text: body, textColor: .white, tintColor: .white, widthBehavior: .fitContent
-                )
+                Group {
+                    if let quoted, !quoted.quotes.isEmpty {
+                        PalmiInlineQuotedBubbleTextView(text: body, quotes: quoted.quotes) { quote in
+                            let number = PalmiComposerQuote.displayNumber(for: quote, in: quoted.quotes)
+                            presentQuote(quote, number: number, comment: quoted.comment(for: quote), readOnly: true)
+                        }
+                    } else {
+                        SelectablePlainTextView(
+                            text: body, textColor: .white, tintColor: .white, widthBehavior: .fitContent
+                        )
+                    }
+                }
                 .environment(\.messageTextActions, { textMenuActions(for: message) })
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -1538,15 +1540,6 @@ struct ChatScreen: View {
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .contextMenu { userMessageContextMenu(message) }
                 .padding(.leading, 52)
-            }
-
-            if let quoted = message.quotedInput {
-                ChatQuoteStrip(quotes: quoted.quotes) { quote, number in
-                    presentQuote(quote, number: number, comment: quoted.comment(for: quote), readOnly: true)
-                }
-                .contextMenu {
-                    if !hasText && message.attachments.isEmpty { userMessageContextMenu(message) }
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1573,8 +1566,12 @@ struct ChatScreen: View {
         let selection = workspaceStore.selectedSelection
         return assistantContent(for: message)
             .environment(\.quoteSelectedText, { excerpt in
-                guard selection == workspaceStore.selectedSelection else { return }
-                presentQuote(PalmiComposerQuote(kind: .excerpt, source: excerpt))
+                guard selection == workspaceStore.selectedSelection, store.hasLoadedDisplayedConversation else { return }
+                pendingQuoteInsertion = ChatQuoteInsertion(
+                    quote: PalmiComposerQuote(kind: .excerpt, source: excerpt),
+                    placeAtStart: false
+                )
+                isFocused = true
             })
     }
 
@@ -1969,18 +1966,17 @@ struct ChatScreen: View {
                                  dismissKeyboard: { isFocused = false }) {
                 composerAttachmentTiles
             } editor: {
-                ComposerTextEditor(store: store, isFocused: $isFocused)
+                ComposerTextEditor(
+                    store: store,
+                    isFocused: $isFocused,
+                    pendingInsertion: $pendingQuoteInsertion,
+                    onTapQuote: { quote in
+                        let number = PalmiComposerQuote.displayNumber(for: quote, in: store.pendingQuotes)
+                        presentQuote(quote, number: number, comment: "", readOnly: true)
+                    }
+                )
             } controls: {
                 composerControlRow
-            }
-            if !store.pendingQuotes.isEmpty {
-                ChatQuoteStrip(quotes: store.pendingQuotes, open: { quote, number in
-                    let comment = (quote.kind == .question && quote.comment.isEmpty) ? store.inputText : quote.comment
-                    presentQuote(quote, number: number, comment: comment)
-                },
-                               remove: { id in store.pendingQuotes.removeAll { $0.id == id } })
-                    .padding(.top, 8)
-                    .padding(.horizontal, 16)
             }
         }
         .background(
@@ -3653,6 +3649,8 @@ struct ChatScreen: View {
     }
 
     private func revealEarlierTurns(keeping anchorID: UUID, proxy: ScrollViewProxy) {
+        guard !isRevealingEarlierTurns else { return }
+        isRevealingEarlierTurns = true
         let key = workspaceStore.selectedSelection.map(ChatUnreadStore.key)
         let current = turnWindow.selectionKey == key ? turnWindow.limit : ChatTurnWindow.initialLimit
         turnWindow = ChatTurnWindow(selectionKey: key, limit: current + ChatTurnWindow.step)
@@ -3661,6 +3659,8 @@ struct ChatScreen: View {
         Task { @MainActor in
             await Task.yield()
             proxy.scrollTo(anchorID, anchor: .top)
+            await Task.yield()
+            isRevealingEarlierTurns = false
         }
     }
 
@@ -4047,11 +4047,19 @@ struct NeoReasoningText: View {
 // 所以打字只重渲染这一小块，不会牵动聊天列表——这是「不卡」的关键。
 private struct ComposerTextEditor: View {
     @Bindable var store: ChatStore
-    @FocusState.Binding var isFocused: Bool
+    @Binding var isFocused: Bool
+    @Binding var pendingInsertion: ChatQuoteInsertion?
+    let onTapQuote: (PalmiComposerQuote) -> Void
 
     var body: some View {
-        PalmiComposerTextEditor(text: $store.inputText, isFocused: $isFocused,
-                                placeholder: PalmiL10n.tr("chat.input.placeholder"))
+        PalmiQuoteComposerTextView(
+            text: $store.inputText,
+            pendingQuotes: $store.pendingQuotes,
+            isFocused: $isFocused,
+            pendingInsertion: $pendingInsertion,
+            placeholder: PalmiL10n.tr("chat.input.placeholder"),
+            onTapQuote: onTapQuote
+        )
     }
 }
 

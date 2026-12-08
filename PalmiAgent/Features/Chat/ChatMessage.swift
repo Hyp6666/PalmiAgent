@@ -233,6 +233,9 @@ struct PalmiComposerQuote: Identifiable, Codable, Equatable, Sendable {
     let source: String
     var comment = ""
 
+    static let inlineTokenPrefix = "⟦palmi-quote:"
+    static let inlineTokenSuffix = "⟧"
+
     static func label(_ number: Int) -> String {
         PalmiL10n.tr("chat.quote.number", number)
     }
@@ -252,23 +255,120 @@ struct PalmiComposerQuote: Identifiable, Codable, Equatable, Sendable {
     }
 
     var link: String { "palmi-quote://ref/" + id.uuidString.lowercased() }
+
+    var inlineToken: String {
+        Self.inlineTokenPrefix + id.uuidString.lowercased() + Self.inlineTokenSuffix
+    }
+
+    /// Compact single-line snippet shown inside the inline blue quote pill.
+    var pillPreview: String {
+        let collapsed = source
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        guard !collapsed.isEmpty else { return displayLabel(number: 1) }
+        return Self.truncateForPill(collapsed, maxVisualUnits: 14.0)
+    }
+
+    private static func truncateForPill(_ text: String, maxVisualUnits: Double) -> String {
+        var used = 0.0
+        var endIndex = text.startIndex
+        for idx in text.indices {
+            let ch = text[idx]
+            let weight: Double = ch.unicodeScalars.contains(where: { $0.value > 0x7F }) ? 1.0 : 0.55
+            if used + weight > maxVisualUnits {
+                let prefix = String(text[..<endIndex]).trimmingCharacters(in: .whitespaces)
+                return (prefix.isEmpty ? String(text.prefix(1)) : prefix) + "…"
+            }
+            used += weight
+            endIndex = text.index(after: idx)
+        }
+        return text
+    }
+
+    enum InlineSegment: Equatable {
+        case text(String)
+        case quote(UUID)
+    }
+
+    static func parseInlineSegments(in text: String) -> [InlineSegment] {
+        guard text.contains(inlineTokenPrefix) else {
+            return text.isEmpty ? [] : [.text(text)]
+        }
+        var segments: [InlineSegment] = []
+        var cursor = text.startIndex
+        while let prefixRange = text.range(of: inlineTokenPrefix, range: cursor..<text.endIndex),
+              let suffixRange = text.range(of: inlineTokenSuffix, range: prefixRange.upperBound..<text.endIndex) {
+            if cursor < prefixRange.lowerBound {
+                segments.append(.text(String(text[cursor..<prefixRange.lowerBound])))
+            }
+            let rawID = String(text[prefixRange.upperBound..<suffixRange.lowerBound])
+            if let uuid = UUID(uuidString: rawID) {
+                segments.append(.quote(uuid))
+            } else {
+                segments.append(.text(String(text[prefixRange.lowerBound..<suffixRange.upperBound])))
+            }
+            cursor = suffixRange.upperBound
+        }
+        if cursor < text.endIndex {
+            segments.append(.text(String(text[cursor..<text.endIndex])))
+        }
+        return segments
+    }
+
+    static func inlineQuoteIDs(in text: String) -> [UUID] {
+        parseInlineSegments(in: text).compactMap {
+            if case .quote(let id) = $0 { return id }
+            return nil
+        }
+    }
+
+    static func containsInlineToken(in text: String) -> Bool {
+        !inlineQuoteIDs(in: text).isEmpty
+    }
+
+    static func replacingInlineTokens(in text: String, using transform: (UUID) -> String) -> String {
+        parseInlineSegments(in: text).map { segment in
+            switch segment {
+            case .text(let chunk): return chunk
+            case .quote(let id): return transform(id)
+            }
+        }.joined()
+    }
 }
 
 struct PalmiQuotedInput: Codable, Equatable, Sendable {
     let quotes: [PalmiComposerQuote]
     let text: String
 
+    var hasInlineTokens: Bool {
+        PalmiComposerQuote.containsInlineToken(in: text)
+    }
+
+    /// Canonical inline-tokenized string used to render the user bubble (backwards-compatible with legacy quotes).
+    var inlineDisplayText: String {
+        let referenced = Set(PalmiComposerQuote.inlineQuoteIDs(in: text))
+        let unreferenced = quotes.filter { !referenced.contains($0.id) }
+        guard !unreferenced.isEmpty else { return text }
+        let prefix = unreferenced.map(\.inlineToken).joined(separator: " ")
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? prefix : "\(prefix) \(trimmed)"
+    }
+
     var formatted: String { render(forModel: false) }
     var modelText: String { render(forModel: true) }
 
     func comment(for quote: PalmiComposerQuote) -> String {
         if quote.kind == .question {
-            return quote.comment.isEmpty ? text : quote.comment
+            return quote.comment.isEmpty && !hasInlineTokens ? text : quote.comment
         }
         return quote.comment
     }
 
     private func render(forModel: Bool) -> String {
+        if hasInlineTokens {
+            return renderInline(forModel: forModel)
+        }
         var blocks = quotes.map { quote in
             let number = PalmiComposerQuote.displayNumber(for: quote, in: quotes)
             let label = quote.displayLabel(number: number)
@@ -285,6 +385,49 @@ struct PalmiQuotedInput: Codable, Equatable, Sendable {
             blocks.append(text)
         }
         return blocks.joined(separator: "\n\n")
+    }
+
+    private func renderInline(forModel: Bool) -> String {
+        let byID = Dictionary(uniqueKeysWithValues: quotes.map { ($0.id, $0) })
+        if !forModel {
+            return PalmiComposerQuote.replacingInlineTokens(in: text) { id in
+                guard let quote = byID[id] else { return "" }
+                return "「\(quote.pillPreview)」"
+            }
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        let body = PalmiComposerQuote.replacingInlineTokens(in: text) { id in
+            guard let quote = byID[id] else { return "" }
+            let number = PalmiComposerQuote.displayNumber(for: quote, in: quotes)
+            return "[\(quote.displayLabel(number: number))](\(quote.link))"
+        }
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let orderedIDs = PalmiComposerQuote.inlineQuoteIDs(in: text)
+        var seen = Set<UUID>()
+        var orderedQuotes: [PalmiComposerQuote] = []
+        for id in orderedIDs where seen.insert(id).inserted {
+            if let quote = byID[id] { orderedQuotes.append(quote) }
+        }
+        for quote in quotes where seen.insert(quote.id).inserted {
+            orderedQuotes.append(quote)
+        }
+
+        let referenceBlocks = orderedQuotes.map { quote in
+            let number = PalmiComposerQuote.displayNumber(for: quote, in: quotes)
+            let heading = "[\(quote.displayLabel(number: number))](\(quote.link))"
+            let source = quote.source
+                .components(separatedBy: .newlines)
+                .map { "> " + $0 }
+                .joined(separator: "\n")
+            return "\(heading)\n\(source)"
+        }
+
+        var parts: [String] = []
+        if !body.isEmpty { parts.append(body) }
+        parts.append(contentsOf: referenceBlocks)
+        return parts.joined(separator: "\n\n")
     }
 }
 

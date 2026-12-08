@@ -374,7 +374,6 @@ final class ActionExecutor {
                 }
 
             case .runPython:
-                let before = workspaceFileSnapshot()
                 let inlineScript = arguments.string("script")?.trimmingCharacters(in: .whitespacesAndNewlines)
                 let scriptPath = arguments.string("script_path")?.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -382,20 +381,24 @@ final class ActionExecutor {
                     throw AppError.invalidState("script 和 script_path 只能传一个。")
                 }
 
+                let workspaceRootURL = try? workspaceManager.url(for: ".")
+                let before = await workspaceFileSnapshotAsync(rootURL: workspaceRootURL)
+
                 let result: PythonNotebookExecutionResult
                 if let inlineScript, !inlineScript.isEmpty {
-                    result = try pythonNotebookSandboxService.runInlineScript(
+                    result = try await pythonNotebookSandboxService.runInlineScript(
                         inlineScript,
                         saveTo: arguments.string("save_to")
                     )
                 } else if let scriptPath, !scriptPath.isEmpty {
-                    result = try pythonNotebookSandboxService.runScriptFile(at: scriptPath)
+                    result = try await pythonNotebookSandboxService.runScriptFile(at: scriptPath)
                 } else {
                     throw AppError.invalidState("必须提供 script（内联脚本）或 script_path（工作区 .py 文件路径）。")
                 }
+                let after = await workspaceFileSnapshotAsync(rootURL: workspaceRootURL ?? (try? workspaceManager.url(for: ".")))
                 let fileDeltas = diffWorkspaceFiles(
                     before: before,
-                    after: workspaceFileSnapshot(),
+                    after: after,
                     action: action,
                     summary: "Python 脚本修改了工作区文件"
                 )
@@ -1810,6 +1813,17 @@ final class ActionExecutor {
         guard let rootURL = try? workspaceManager.url(for: ".") else {
             return [:]
         }
+        return Self.captureWorkspaceFileSnapshot(at: rootURL)
+    }
+
+    private func workspaceFileSnapshotAsync(rootURL: URL?) async -> [String: WorkspaceFileSnapshotState] {
+        guard let rootURL else { return [:] }
+        return await Task.detached(priority: .userInitiated) {
+            Self.captureWorkspaceFileSnapshot(at: rootURL)
+        }.value
+    }
+
+    private nonisolated static func captureWorkspaceFileSnapshot(at rootURL: URL) -> [String: WorkspaceFileSnapshotState] {
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
         guard let enumerator = FileManager.default.enumerator(
             at: rootURL,
@@ -1819,13 +1833,24 @@ final class ActionExecutor {
             return [:]
         }
 
+        let standardizedRoot = rootURL.standardizedFileURL.path
+        let rootPrefix = standardizedRoot + "/"
         var snapshot: [String: WorkspaceFileSnapshotState] = [:]
         for case let url as URL in enumerator {
             guard let values = try? url.resourceValues(forKeys: keys),
                   values.isRegularFile == true else {
                 continue
             }
-            snapshot[workspaceRelativePath(for: url)] = WorkspaceFileSnapshotState(
+            let path = url.standardizedFileURL.path
+            let relative: String
+            if path == standardizedRoot {
+                relative = ""
+            } else if path.hasPrefix(rootPrefix) {
+                relative = String(path.dropFirst(rootPrefix.count))
+            } else {
+                relative = url.lastPathComponent
+            }
+            snapshot[relative] = WorkspaceFileSnapshotState(
                 byteCount: values.fileSize,
                 modifiedAt: values.contentModificationDate
             )
@@ -1899,7 +1924,7 @@ final class ActionExecutor {
         )
     }
 
-    private struct WorkspaceFileSnapshotState: Equatable {
+    private struct WorkspaceFileSnapshotState: Equatable, Sendable {
         let byteCount: Int?
         let modifiedAt: Date?
     }

@@ -39,12 +39,20 @@ struct PalmiFaceMotion {
     ]
     private static let glanceSpan = glances.reduce(Float.zero) { $0 + $1.1 }
     private static let identity = simd_quatf(angle: 0, axis: SIMD3(0,1,0))
+    struct Ripple: Sendable {
+        var center: SIMD2<Float>
+        var startTime: Float
+        var progress: Float
+        var gate: Float
+    }
+    static let maxRipples = 6
+
     private(set) var rotation = identity
     private(set) var gaze = SIMD2<Float>.zero
     private(set) var mood = SIMD3<Float>.zero
     private(set) var press: Float = 0
     private(set) var touch = SIMD2<Float>.zero
-    private(set) var flood: Float = 0
+    private(set) var ripples: [Ripple] = []
     private(set) var down = false
     private(set) var spinStart: Float?
     private(set) var axis = simd_normalize(SIMD3<Float>(0.12, 1, 0))
@@ -54,7 +62,6 @@ struct PalmiFaceMotion {
     private var lastMove: Float = 0
     private var downTime: Float = 0
     private var distance: CGFloat = 0
-    private var floodTime: Float?
     private var smileVelocity: Float = 0
     private var dizzyUntil: Float = 0
     private var touchedDuringCoast = false
@@ -74,7 +81,10 @@ struct PalmiFaceMotion {
         omega = .zero
         spinStart = nil
         touch = normalized
-        floodTime = time
+        if ripples.count >= Self.maxRipples {
+            ripples.removeFirst()
+        }
+        ripples.append(Ripple(center: normalized, startTime: time, progress: 0, gate: 0))
     }
 
     mutating func move(to point: CGPoint, normalized: SIMD2<Float>, radius: Float, time: Float) {
@@ -180,11 +190,17 @@ struct PalmiFaceMotion {
             mood.x = targetSmile
             mood.z = 0
         }
-        if let floodTime {
-            flood = min(1, (time - floodTime) / 1.25)
-            if flood >= 1 { self.floodTime = nil; flood = 0 }
+        if reducedMotion {
+            ripples.removeAll()
+        } else {
+            for index in ripples.indices {
+                let progress = min(1, max(0, (time - ripples[index].startTime) / 1.25))
+                ripples[index].progress = progress
+                ripples[index].gate = simd_smoothstep(0, 0.08, progress) * (1 - simd_smoothstep(0.75, 1, progress))
+            }
+            ripples.removeAll { $0.progress >= 1 }
         }
     }
 
-    var interacting: Bool { down || spinStart != nil || floodTime != nil || simd_length(omega) > 0.1 }
+    var interacting: Bool { down || spinStart != nil || !ripples.isEmpty || simd_length(omega) > 0.1 }
 }

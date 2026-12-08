@@ -71,18 +71,98 @@ struct EmbeddedPythonExecutionResult: Sendable {
     let runtimeDescription: String
 }
 
-@MainActor
-final class EmbeddedPythonRuntime {
+/// 专用 CPython 后台执行线程：
+/// 1. 彻底脱离主线程，冷启动初始化（Py_InitializeFromConfig）与脚本执行均不阻塞 UI；
+/// 2. 固定 2MB 栈空间（高于 GCD 默认 512KB），避免 sympy/bs4/openpyxl 深递归栈溢出；
+/// 3. 单线程强亲和性，保证 CPython 解释器、GIL、os.chdir 与 sys.stdout 严格串行无竞态。
+private final class PythonWorkerThread: Thread, @unchecked Sendable {
+    private let condition = NSCondition()
+    private var queue: [() -> Void] = []
+
+    override init() {
+        super.init()
+        name = "com.palmiagent.python-runtime"
+        qualityOfService = .userInitiated
+        stackSize = 2 * 1024 * 1024
+    }
+
+    override func main() {
+        while true {
+            var nextJob: (() -> Void)?
+            condition.lock()
+            while queue.isEmpty {
+                condition.wait()
+            }
+            nextJob = queue.removeFirst()
+            condition.unlock()
+
+            autoreleasepool {
+                nextJob?()
+            }
+        }
+    }
+
+    func enqueue(_ job: @escaping () -> Void) {
+        condition.lock()
+        queue.append(job)
+        condition.signal()
+        condition.unlock()
+    }
+}
+
+final class EmbeddedPythonRuntime: @unchecked Sendable {
     static let shared = EmbeddedPythonRuntime()
+
+    private static let maxCapturedOutputCharacters = 262_144
 
     private let fileManager = FileManager.default
     private let pythonTag = "3.14"
     private let runtimeDescription = PythonPackageCatalog.runtimeDescription
+    private let workerLock = NSLock()
+    private var worker: PythonWorkerThread?
+
+    // 以下状态仅在 PythonWorkerThread 内读写，无跨线程竞态。
     private var initialized = false
+    private var cachedSupportRoot: URL?
 
     private init() {}
 
-    func execute(scriptAt scriptURL: URL, workspaceRoot: URL) throws -> EmbeddedPythonExecutionResult {
+    func execute(scriptAt scriptURL: URL, workspaceRoot: URL) async throws -> EmbeddedPythonExecutionResult {
+        try Task.checkCancellation()
+        return try await runOnWorker {
+            try Task.checkCancellation()
+            return try self.executeOnWorkerThread(scriptAt: scriptURL, workspaceRoot: workspaceRoot)
+        }
+    }
+
+    private func runOnWorker<T: Sendable>(
+        _ work: @escaping @Sendable () throws -> T
+    ) async throws -> T {
+        let thread = ensureWorkerThread()
+        return try await withCheckedThrowingContinuation { continuation in
+            thread.enqueue {
+                do {
+                    continuation.resume(returning: try work())
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    private func ensureWorkerThread() -> PythonWorkerThread {
+        workerLock.lock()
+        defer { workerLock.unlock() }
+        if let worker {
+            return worker
+        }
+        let thread = PythonWorkerThread()
+        thread.start()
+        worker = thread
+        return thread
+    }
+
+    private func executeOnWorkerThread(scriptAt scriptURL: URL, workspaceRoot: URL) throws -> EmbeddedPythonExecutionResult {
         let supportRoot = try ensureSupportModules()
         try ensureInitialized(additionalModuleSearchPath: supportRoot.path)
 
@@ -91,25 +171,45 @@ final class EmbeddedPythonRuntime {
         let gilState = PyGILState_Ensure()
         defer { PyGILState_Release(gilState) }
 
-        let bootstrap = pythonBootstrapScript(
-            scriptPath: scriptURL.path,
-            workspaceRoot: workspaceRoot.path,
-            supportRoot: supportRoot.path
-        )
+        guard let mainModule = PyImport_AddModule("__main__"),
+              let globals = PyModule_GetDict(mainModule),
+              let runner = PyDict_GetItemString(globals, "__palmi_run_script") else {
+            throw AppError.operationFailed("无法读取 Python 运行入口。")
+        }
 
-        guard PyRun_SimpleStringFlags(bootstrap, nil) == 0 else {
-            let failure = fetchPythonErrorDescription() ?? "Python runtime bootstrap failed."
+        guard let args = PyTuple_New(4) else {
+            throw AppError.operationFailed("无法构建 Python 执行参数。")
+        }
+        defer { Py_DecRef(args) }
+
+        guard let pyScriptPath = scriptURL.path.withCString({ PyUnicode_FromString($0) }),
+              let pyWorkspaceRoot = workspaceRoot.path.withCString({ PyUnicode_FromString($0) }),
+              let pySupportRoot = supportRoot.path.withCString({ PyUnicode_FromString($0) }),
+              let pyMaxChars = PyLong_FromLong(Self.maxCapturedOutputCharacters) else {
+            let failure = fetchPythonErrorDescription() ?? "无法编码 Python 执行参数。"
             throw AppError.operationFailed(failure)
         }
 
-        guard let mainModule = PyImport_AddModule("__main__"),
-              let globals = PyModule_GetDict(mainModule) else {
-            throw AppError.operationFailed("无法读取 Python 主模块状态。")
+        // PyTuple_SetItem steals references to each item.
+        PyTuple_SetItem(args, 0, pyScriptPath)
+        PyTuple_SetItem(args, 1, pyWorkspaceRoot)
+        PyTuple_SetItem(args, 2, pySupportRoot)
+        PyTuple_SetItem(args, 3, pyMaxChars)
+
+        guard let resultTuple = PyObject_CallObject(runner, args) else {
+            let failure = fetchPythonErrorDescription() ?? "Python runtime execution failed."
+            throw AppError.operationFailed(failure)
+        }
+        defer { Py_DecRef(resultTuple) }
+
+        guard PyTuple_Size(resultTuple) == 2,
+              let transcriptObj = PyTuple_GetItem(resultTuple, 0),
+              let errorObj = PyTuple_GetItem(resultTuple, 1) else {
+            throw AppError.operationFailed("Python 运行入口返回了无效结果。")
         }
 
-        let transcript = pyDictString(globals, key: "__palmi_transcript")?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let errorText = pyDictString(globals, key: "__palmi_error")?.trimmingCharacters(in: .whitespacesAndNewlines)
-        clearBootstrapState(from: globals)
+        let transcript = pyString(transcriptObj)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let errorText = pyString(errorObj)?.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if let errorText, !errorText.isEmpty {
             let combined = [transcript, errorText]
@@ -175,6 +275,13 @@ final class EmbeddedPythonRuntime {
         try appendSearchPath(additionalModuleSearchPath, to: &config)
 
         try check(Py_InitializeFromConfig(&config), context: "初始化 Python 解释器")
+
+        // 仅在解释器冷启动时编译一次运行入口函数，后续每次执行直接调用，避免重复解析与污染 sys.path。
+        guard PyRun_SimpleStringFlags(Self.runnerDefinitionScript, nil) == 0 else {
+            let failure = fetchPythonErrorDescription() ?? "Python runner bootstrap failed."
+            throw AppError.operationFailed(failure)
+        }
+
         initialized = true
     }
 
@@ -211,6 +318,11 @@ final class EmbeddedPythonRuntime {
     }
 
     private func ensureSupportModules() throws -> URL {
+        if let cachedSupportRoot,
+           fileManager.fileExists(atPath: cachedSupportRoot.appendingPathComponent("workspace.py").path) {
+            return cachedSupportRoot
+        }
+
         let baseURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
             .appendingPathComponent("PalmiPythonSupport", isDirectory: true)
         try fileManager.createDirectory(at: baseURL, withIntermediateDirectories: true)
@@ -221,70 +333,91 @@ final class EmbeddedPythonRuntime {
             try workspaceModuleSource.write(to: workspaceModuleURL, atomically: true, encoding: .utf8)
         }
 
+        cachedSupportRoot = baseURL
         return baseURL
     }
 
-    private func pythonBootstrapScript(
-        scriptPath: String,
-        workspaceRoot: String,
-        supportRoot: String
-    ) -> String {
-        """
-        import io
-        import os
-        import runpy
-        import sys
-        import traceback
+    private static let runnerDefinitionScript = #"""
+import io
+import os
+import runpy
+import sys
+import traceback
 
-        __palmi_stdout = io.StringIO()
-        __palmi_stderr = io.StringIO()
-        __palmi_prev_stdout = sys.stdout
-        __palmi_prev_stderr = sys.stderr
-        __palmi_error = ""
 
-        try:
-            sys.stdout = __palmi_stdout
-            sys.stderr = __palmi_stderr
-            os.environ["PALMI_WORKSPACE_ROOT"] = \(pythonStringLiteral(workspaceRoot))
-            os.chdir(\(pythonStringLiteral(workspaceRoot)))
-            if \(pythonStringLiteral(supportRoot)) not in sys.path:
-                sys.path.insert(0, \(pythonStringLiteral(supportRoot)))
-            if \(pythonStringLiteral(workspaceRoot)) not in sys.path:
-                sys.path.insert(0, \(pythonStringLiteral(workspaceRoot)))
-            runpy.run_path(\(pythonStringLiteral(scriptPath)), run_name="__main__")
-        except SystemExit as exc:
-            code = exc.code if exc.code is not None else 0
-            if code not in (0, ""):
-                traceback.print_exc()
-                __palmi_error = __palmi_stderr.getvalue() or f"SystemExit: {code}"
-        except Exception:
+class _PalmiBoundedStream(io.TextIOBase):
+    def __init__(self, limit: int):
+        self._limit = max(1024, int(limit))
+        self._chunks = []
+        self._length = 0
+        self._truncated = False
+
+    def write(self, s):
+        if not isinstance(s, str):
+            s = str(s)
+        n = len(s)
+        if n == 0:
+            return 0
+        if not self._truncated:
+            remaining = self._limit - self._length
+            if remaining > 0:
+                if n <= remaining:
+                    self._chunks.append(s)
+                    self._length += n
+                else:
+                    self._chunks.append(s[:remaining])
+                    self._length += remaining
+                    self._truncated = True
+            else:
+                self._truncated = True
+        return n
+
+    def flush(self):
+        return None
+
+    def getvalue(self) -> str:
+        text = "".join(self._chunks)
+        if self._truncated:
+            text += "\n... (输出过长，已截断)"
+        return text
+
+
+def __palmi_run_script(script_path: str, workspace_root: str, support_root: str, max_chars: int):
+    stdout_buf = _PalmiBoundedStream(max_chars)
+    stderr_buf = _PalmiBoundedStream(max_chars)
+    prev_stdout = sys.stdout
+    prev_stderr = sys.stderr
+    prev_path = list(sys.path)
+    error_text = ""
+
+    try:
+        sys.stdout = stdout_buf
+        sys.stderr = stderr_buf
+        os.environ["PALMI_WORKSPACE_ROOT"] = workspace_root
+        os.chdir(workspace_root)
+        if support_root not in sys.path:
+            sys.path.insert(0, support_root)
+        if workspace_root not in sys.path:
+            sys.path.insert(0, workspace_root)
+        runpy.run_path(script_path, run_name="__main__")
+    except SystemExit as exc:
+        code = exc.code if exc.code is not None else 0
+        if code not in (0, ""):
             traceback.print_exc()
-            __palmi_error = __palmi_stderr.getvalue() or traceback.format_exc()
-        finally:
-            __palmi_stdout_text = __palmi_stdout.getvalue()
-            __palmi_stderr_text = __palmi_stderr.getvalue()
-            __palmi_transcript = __palmi_stdout_text + (__palmi_stderr_text if __palmi_stderr_text else "")
-            sys.stdout = __palmi_prev_stdout
-            sys.stderr = __palmi_prev_stderr
-        """
-    }
+            error_text = stderr_buf.getvalue() or f"SystemExit: {code}"
+    except Exception:
+        traceback.print_exc()
+        error_text = stderr_buf.getvalue() or traceback.format_exc()
+    finally:
+        stdout_text = stdout_buf.getvalue()
+        stderr_text = stderr_buf.getvalue()
+        transcript = stdout_text + (stderr_text if stderr_text else "")
+        sys.stdout = prev_stdout
+        sys.stderr = prev_stderr
+        sys.path[:] = prev_path
 
-    private func pythonStringLiteral(_ value: String) -> String {
-        let escaped = value
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "'", with: "\\'")
-            .replacingOccurrences(of: "\n", with: "\\n")
-        return "'\(escaped)'"
-    }
-
-    private func pyDictString(_ dict: UnsafeMutablePointer<PyObject>, key: String) -> String? {
-        key.withCString { cString in
-            guard let value = PyDict_GetItemString(dict, cString) else {
-                return nil
-            }
-            return pyString(value)
-        }
-    }
+    return (transcript, error_text)
+"""#
 
     private func pyString(_ object: UnsafeMutablePointer<PyObject>) -> String? {
         guard let utf8 = PyUnicode_AsUTF8(object) else {
@@ -299,23 +432,6 @@ final class EmbeddedPythonRuntime {
         }
         defer { Py_DecRef(stringObject) }
         return pyString(stringObject)
-    }
-
-    private func clearBootstrapState(from globals: UnsafeMutablePointer<PyObject>) {
-        [
-            "__palmi_stdout",
-            "__palmi_stderr",
-            "__palmi_prev_stdout",
-            "__palmi_prev_stderr",
-            "__palmi_stdout_text",
-            "__palmi_stderr_text",
-            "__palmi_transcript",
-            "__palmi_error"
-        ].forEach { key in
-            key.withCString { cString in
-                _ = PyDict_DelItemString(globals, cString)
-            }
-        }
     }
 
     private func fetchPythonErrorDescription() -> String? {

@@ -92,9 +92,17 @@ struct SelectableMarkdownTextView: View {
 
     var body: some View {
         let key = renderKey
+        let resolvedTextColor = textColor.resolvedColor(with: colorTraits)
+        let resolvedTintColor = tintColor.resolvedColor(with: colorTraits)
         // 渲染结果未就绪时继续显示上一次的 Markdown 渲染结果，绝不回退成原始纯文本；
-        // 这样流式输出时不会在“纯文本 ↔ Markdown”之间来回闪烁。
-        let attributedText = renderer.attributedText(for: key)
+        // 首次出现且长度在同步阈值内时首帧直接产出完整富文本，避免首帧预览高度与次帧真实高度不一致导致滚动跳动。
+        let attributedText = renderer.resolveImmediate(
+            key: key,
+            markdown: markdown,
+            textColor: resolvedTextColor,
+            tintColor: resolvedTintColor,
+            baseFont: baseFont
+        )
             ?? renderer.latest
             ?? MarkdownAttributedTextRenderer.inlinePreview(markdown, font: baseFont, color: textColor)
 
@@ -110,8 +118,8 @@ struct SelectableMarkdownTextView: View {
             }
         }
         .onChange(of: key, initial: true) {
-            renderer.request(key: key, markdown: markdown, textColor: textColor.resolvedColor(with: colorTraits),
-                             tintColor: tintColor.resolvedColor(with: colorTraits), baseFont: baseFont)
+            renderer.request(key: key, markdown: markdown, textColor: resolvedTextColor,
+                             tintColor: resolvedTintColor, baseFont: baseFont)
         }
     }
 }
@@ -137,6 +145,29 @@ final class SelectableMarkdownRenderState {
 
     func attributedText(for key: String) -> NSAttributedString? {
         latestKey == key ? latest : Self.cache.object(forKey: key as NSString)
+    }
+
+    func resolveImmediate(
+        key: String,
+        markdown: String,
+        textColor: UIColor,
+        tintColor: UIColor,
+        baseFont: UIFont
+    ) -> NSAttributedString? {
+        if let existing = attributedText(for: key) {
+            return existing
+        }
+        guard latest == nil, markdown.utf8.count <= Self.synchronousLimit else {
+            return nil
+        }
+        let rendered = MarkdownAttributedTextRenderer.render(
+            markdown: markdown,
+            textColor: textColor,
+            tintColor: tintColor,
+            baseFont: baseFont
+        )
+        Self.cache.setObject(rendered, forKey: key as NSString, cost: rendered.length * 4)
+        return rendered
     }
 
     func request(key: String, markdown: String, textColor: UIColor, tintColor: UIColor, baseFont: UIFont) {

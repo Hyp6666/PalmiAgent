@@ -62,27 +62,41 @@ struct EditChatMessageSheet: View {
     let resend: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var draft: String
-    @FocusState private var focused: Bool
+    @State private var quotes: [PalmiComposerQuote]
+    @State private var isFocused = false
+    @State private var pendingInsertion: ChatQuoteInsertion?
 
     init(message: PalmiChatMessage, resend: @escaping (String) -> Void) {
         self.message = message
         self.resend = resend
-        _draft = State(initialValue: message.quotedInput?.text ?? message.content)
+        if let quoted = message.quotedInput, !quoted.quotes.isEmpty {
+            _draft = State(initialValue: quoted.inlineDisplayText)
+            _quotes = State(initialValue: quoted.quotes)
+        } else {
+            _draft = State(initialValue: message.content)
+            _quotes = State(initialValue: [])
+        }
     }
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                if let quoted = message.quotedInput {
-                    ScrollView {
-                        Text(verbatim: PalmiQuotedInput(quotes: quoted.quotes, text: "").formatted)
-                            .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(maxHeight: 120)
+                ScrollView {
+                    PalmiQuoteComposerTextView(
+                        text: $draft,
+                        pendingQuotes: $quotes,
+                        isFocused: $isFocused,
+                        pendingInsertion: $pendingInsertion,
+                        placeholder: PalmiL10n.tr("chat.action.edit"),
+                        onTapQuote: { _ in }
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
                 }
-                TextEditor(text: $draft)
-                    .focused($focused)
-                    .accessibilityLabel(PalmiL10n.tr("chat.action.edit"))
+                .padding(10)
+                .background(
+                    Color(uiColor: .secondarySystemFill),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                )
                 Text(PalmiL10n.tr("chat.action.resendHint"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -99,10 +113,10 @@ struct EditChatMessageSheet: View {
                         dismiss()
                         resend(draft)
                     }
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && message.attachments.isEmpty && message.quotedInput == nil)
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && message.attachments.isEmpty && quotes.isEmpty)
                 }
             }
-            .onAppear { focused = true }
+            .onAppear { isFocused = true }
         }
         .presentationDetents([.medium, .large])
     }

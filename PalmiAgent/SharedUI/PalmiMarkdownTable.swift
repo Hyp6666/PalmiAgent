@@ -208,116 +208,92 @@ enum MarkdownTableParser {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var palmiMarkdownAvailableWidth: CGFloat = 0
+}
+
 struct MarkdownTableCard: View {
     let table: MarkdownTableContent
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var containerWidth: CGFloat = 0
-    @State private var isCopied = false
+    @Environment(\.palmiMarkdownAvailableWidth) private var inheritedAvailableWidth
+    @State private var measuredWidth: CGFloat = 0
 
-    private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-
-    var body: some View {
-        let widths = Self.columnWidths(for: table, availableWidth: containerWidth)
-
-        VStack(spacing: 0) {
-            topStrip
-
-            ScrollView(.horizontal, showsIndicators: true) {
-                VStack(alignment: .leading, spacing: 0) {
-                    headerRow(widths: widths)
-
-                    Rectangle()
-                        .fill(Color.primary.opacity(0.14))
-                        .frame(height: 0.75)
-
-                    ForEach(Array(table.rows.enumerated()), id: \.offset) { rowIndex, row in
-                        if rowIndex > 0 {
-                            Rectangle()
-                                .fill(Color.primary.opacity(0.08))
-                                .frame(height: 0.5)
-                        }
-                        bodyRow(row, widths: widths)
-                    }
-                }
-            }
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(uiColor: .secondarySystemBackground).opacity(colorScheme == .dark ? 0.50 : 0.42),
-            in: shape
-        )
-        .overlay {
-            shape.strokeBorder(Color.primary.opacity(0.09), lineWidth: 0.5)
-        }
-        .clipShape(shape)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-            if abs(containerWidth - width) > 0.5 {
-                containerWidth = width
-            }
-        }
-        .task(id: isCopied) {
-            guard isCopied else { return }
-            try? await Task.sleep(nanoseconds: 1_400_000_000)
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.16)) {
-                isCopied = false
-            }
-        }
+    private var effectiveAvailableWidth: CGFloat {
+        measuredWidth > 0 ? measuredWidth : inheritedAvailableWidth
     }
 
-    private var topStrip: some View {
-        HStack {
-            Spacer(minLength: 0)
-            Button(action: copyTable) {
-                Label(
-                    isCopied ? PalmiL10n.tr("chat.code.copied") : PalmiL10n.tr("chat.code.copy"),
-                    systemImage: isCopied ? "checkmark" : "doc.on.doc"
-                )
-                .font(.caption.weight(.medium))
-                .foregroundStyle(isCopied ? Color.green : Color.secondary)
-                .contentTransition(.opacity)
-                .padding(.horizontal, 12)
-                .frame(height: 30)
-                .contentShape(Rectangle())
+    var body: some View {
+        let widths = Self.columnWidths(for: table, availableWidth: effectiveAvailableWidth)
+        let headerDividerColor = Color.primary.opacity(colorScheme == .dark ? 0.22 : 0.16)
+        let rowDividerColor = Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08)
+
+        ScrollView(.horizontal, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                headerRow(widths: widths)
+
+                Rectangle()
+                    .fill(headerDividerColor)
+                    .frame(height: 0.75)
+
+                ForEach(Array(table.rows.enumerated()), id: \.offset) { rowIndex, row in
+                    if rowIndex > 0 {
+                        Rectangle()
+                            .fill(rowDividerColor)
+                            .frame(height: 0.5)
+                    }
+                    bodyRow(row, widths: widths)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(
-                isCopied ? PalmiL10n.tr("chat.code.copied") : PalmiL10n.tr("chat.code.copy")
-            )
         }
-        .background(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
+        .scrollClipDisabled()
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 2)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            if abs(measuredWidth - width) > 0.5 {
+                measuredWidth = width
+            }
+        }
+        .contextMenu {
+            Button(action: copyTable) {
+                Label(PalmiL10n.tr("chat.code.copy"), systemImage: "doc.on.doc")
+            }
+        }
     }
 
     private func headerRow(widths: [CGFloat]) -> some View {
-        HStack(alignment: .top, spacing: 0) {
+        let count = table.headers.count
+        return HStack(alignment: .bottom, spacing: 0) {
             ForEach(Array(table.headers.enumerated()), id: \.offset) { colIndex, header in
                 let alignment = table.alignments.indices.contains(colIndex)
                     ? table.alignments[colIndex]
                     : .leading
                 cellText(header, isHeader: true, alignment: alignment)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
+                    .padding(.leading, colIndex == 0 ? 0 : 12)
+                    .padding(.trailing, colIndex == count - 1 ? 0 : 12)
+                    .padding(.top, 4)
+                    .padding(.bottom, 10)
                     .frame(
                         width: widths.indices.contains(colIndex) ? widths[colIndex] : nil,
-                        alignment: Alignment(horizontal: alignment.horizontal, vertical: .top)
+                        alignment: Alignment(horizontal: alignment.horizontal, vertical: .bottom)
                     )
             }
         }
-        .background(Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03))
     }
 
     private func bodyRow(_ row: [String], widths: [CGFloat]) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(0..<table.headers.count, id: \.self) { colIndex in
+        let count = table.headers.count
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(0..<count, id: \.self) { colIndex in
                 let value = row.indices.contains(colIndex) ? row[colIndex] : ""
                 let alignment = table.alignments.indices.contains(colIndex)
                     ? table.alignments[colIndex]
                     : .leading
                 cellText(value, isHeader: false, alignment: alignment)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
+                    .padding(.leading, colIndex == 0 ? 0 : 12)
+                    .padding(.trailing, colIndex == count - 1 ? 0 : 12)
+                    .padding(.vertical, 12)
                     .frame(
                         width: widths.indices.contains(colIndex) ? widths[colIndex] : nil,
                         alignment: Alignment(horizontal: alignment.horizontal, vertical: .top)
@@ -342,8 +318,8 @@ struct MarkdownTableCard: View {
         }()
 
         textView
-            .font(isHeader ? .footnote.weight(.semibold) : .subheadline)
-            .foregroundStyle(isHeader ? .secondary : .primary)
+            .font(isHeader ? .subheadline.weight(.semibold) : .subheadline)
+            .foregroundStyle(.primary)
             .monospacedDigit()
             .lineSpacing(3)
             .multilineTextAlignment(alignment.textAlignment)
@@ -353,9 +329,6 @@ struct MarkdownTableCard: View {
 
     private func copyTable() {
         UIPasteboard.general.string = table.rawMarkdown
-        withAnimation(.easeInOut(duration: 0.16)) {
-            isCopied = true
-        }
     }
 
     static func columnWidths(for table: MarkdownTableContent, availableWidth: CGFloat) -> [CGFloat] {
@@ -366,15 +339,16 @@ struct MarkdownTableCard: View {
         widths.reserveCapacity(count)
 
         for colIndex in 0..<count {
+            let horizontalPadding: CGFloat = (colIndex > 0 ? 12 : 0) + (colIndex < count - 1 ? 12 : 0)
             let headerEstimated = estimatedLineWidth(of: table.headers[colIndex])
-            let minColWidth = max(64, ceil(headerEstimated) + 26)
+            let minColWidth = max(64, ceil(headerEstimated) + horizontalPadding + 4)
             var maxCellEstimated = headerEstimated
 
             for row in table.rows where row.indices.contains(colIndex) {
                 maxCellEstimated = max(maxCellEstimated, estimatedLineWidth(of: row[colIndex]))
             }
 
-            let natural = min(256, max(minColWidth, ceil(maxCellEstimated) + 26))
+            let natural = min(220, max(minColWidth, ceil(maxCellEstimated) + horizontalPadding + 4))
             widths.append(natural)
         }
 

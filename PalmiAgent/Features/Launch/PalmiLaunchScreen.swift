@@ -42,6 +42,8 @@ struct PalmiRuntimeFace: View {
     let playbackActive: Bool
     var pose: PalmiCompanionPose? = nil
     var preview = false
+    var eyeBandage = false
+    var mouthBandage = false
     var contact: ((Bool) -> Void)? = nil
     let tapped: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -54,7 +56,7 @@ struct PalmiRuntimeFace: View {
                     .resizable().scaledToFit().padding(5)
                     .accessibilityHidden(true)
             }
-            LaunchSurface(reducedMotion: reduceMotion, playbackActive: playbackActive, firstFrame: { ready = true }, finish: {}, tapped: tapped, pose: pose, preview: preview, contact: contact)
+            LaunchSurface(reducedMotion: reduceMotion, playbackActive: playbackActive, firstFrame: { ready = true }, finish: {}, tapped: tapped, pose: pose, preview: preview, eyeBandage: eyeBandage, mouthBandage: mouthBandage, contact: contact)
         }
     }
 }
@@ -243,12 +245,15 @@ private struct LaunchSurface: UIViewRepresentable {
     var tapped: (() -> Void)?
     var pose: PalmiCompanionPose?
     var preview = false
+    var eyeBandage = false
+    var mouthBandage = false
     var contact: ((Bool) -> Void)?
 
     func makeUIView(context: Context) -> Surface {
         let view = Surface(frame: .zero, device: PalmiLaunchRenderer.device)
         view.pose = pose
         view.preview = preview
+        view.setBandages(eye: eyeBandage, mouth: mouthBandage)
         view.setPlaybackSuspended(!playbackActive)
         view.prepare(launch: false, firstFrame: firstFrame, finish: finish)
         return view
@@ -257,6 +262,7 @@ private struct LaunchSurface: UIViewRepresentable {
     func updateUIView(_ view: Surface, context: Context) {
         view.contact = contact
         view.tapped = tapped
+        view.setBandages(eye: eyeBandage, mouth: mouthBandage)
         view.setPlaybackSuspended(!playbackActive)
         view.setReducedMotion(reducedMotion)
     }
@@ -265,7 +271,7 @@ private struct LaunchSurface: UIViewRepresentable {
         view.stop()
     }
 
-    final class Surface: MTKView {
+    final class Surface: MTKView, UIGestureRecognizerDelegate {
         var tapped: (() -> Void)?
         var pose: PalmiCompanionPose?
         var contact: ((Bool) -> Void)?
@@ -286,7 +292,17 @@ private struct LaunchSurface: UIViewRepresentable {
         private var secondaryTouch: UITouch?
         private var lastSpan: CGVector = .zero
         private var waitingForLift = false
+        private var faceDragLock: UIPanGestureRecognizer?
+        private var bandageTargets = SIMD2<Float>.zero
         var isHandlingTransform: Bool { secondaryTouch != nil }
+
+        func setBandages(eye: Bool, mouth: Bool) {
+            let next = SIMD2<Float>(eye ? 1 : 0, mouth ? 1 : 0)
+            guard next != bandageTargets else { return }
+            bandageTargets = next
+            renderer?.bandageTargets = next
+            if reducedMotion && !playbackSuspended && window != nil { setNeedsDisplay() }
+        }
 
         override func layoutSubviews() {
             super.layoutSubviews()
@@ -315,6 +331,19 @@ private struct LaunchSurface: UIViewRepresentable {
             powerStateChanged()
             tracksFaceOnly = !launch
             isMultipleTouchEnabled = true
+            if faceDragLock == nil {
+                // Claim drags that start on the face so ancestor sheet-dismiss or
+                // NavigationStack swipe-back pan gestures never cancel rotation.
+                let lock = UIPanGestureRecognizer(target: self, action: #selector(handleFaceDragLock(_:)))
+                lock.minimumNumberOfTouches = 1
+                lock.maximumNumberOfTouches = 2
+                lock.cancelsTouchesInView = false
+                lock.delaysTouchesBegan = false
+                lock.delaysTouchesEnded = false
+                lock.delegate = self
+                addGestureRecognizer(lock)
+                faceDragLock = lock
+            }
             isAccessibilityElement = !launch
             accessibilityLabel = "Palmi"
             accessibilityTraits = .button
@@ -331,6 +360,7 @@ private struct LaunchSurface: UIViewRepresentable {
                 renderer.onFinish = finish
                 renderer.restorePose(from: pose)
                 renderer.previewBlink = preview ? 1 : nil
+                renderer.bandageTargets = bandageTargets
                 self.renderer = renderer
                 renderer.lowPower = lowPower
                 if secondaryTouch != nil {
@@ -415,6 +445,26 @@ private struct LaunchSurface: UIViewRepresentable {
         private func span(from first: UITouch, to second: UITouch) -> CGVector {
             let a = first.location(in: self), b = second.location(in: self)
             return CGVector(dx: b.x - a.x, dy: b.y - a.y)
+        }
+
+        @objc private func handleFaceDragLock(_ recognizer: UIPanGestureRecognizer) {}
+
+        override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            if gestureRecognizer === faceDragLock {
+                return primaryDrivesFace || secondaryTouch != nil || singleTouchHitsFace(gestureRecognizer.location(in: self))
+            }
+            if gestureRecognizer.view !== self, primaryDrivesFace || secondaryTouch != nil {
+                return false
+            }
+            return super.gestureRecognizerShouldBegin(gestureRecognizer)
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            false
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            gestureRecognizer === faceDragLock && otherGestureRecognizer.view !== self
         }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {

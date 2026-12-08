@@ -15,17 +15,21 @@ struct PalmiChatScrollMetrics: Equatable {
         bottomInset = value.contentInsets.bottom
     }
 
+    var distanceToTop: CGFloat {
+        max(0, offset + topInset)
+    }
+
     var distanceToBottom: CGFloat {
         let lastOffset = max(-topInset, contentHeight - containerHeight + bottomInset)
         return max(0, lastOffset - offset)
     }
 
+    var nearTop: Bool { distanceToTop <= 160 && contentHeight > containerHeight + 1 }
     var nearBottom: Bool { distanceToBottom <= 48 }
     var atBottom: Bool { distanceToBottom <= 2 }
 
     func isUserMovingToOlder(comparedWith previous: Self) -> Bool {
-        abs(contentHeight - previous.contentHeight) < 1
-            && abs(containerHeight - previous.containerHeight) < 1
+        abs(containerHeight - previous.containerHeight) < 1
             && abs(topInset - previous.topInset) < 1
             && abs(bottomInset - previous.bottomInset) < 1
             && offset < previous.offset - 1

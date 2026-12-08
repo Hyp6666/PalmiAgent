@@ -420,7 +420,7 @@ final class ChatStore {
     var canSend: Bool {
         guard hasLoadedDisplayedConversation else { return false }
         let trimmedInput = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedInput.isEmpty || !pendingAttachments.isEmpty || pendingQuotes.contains(where: { !$0.comment.isEmpty }) else { return false }
+        guard !trimmedInput.isEmpty || !pendingAttachments.isEmpty || !pendingQuotes.isEmpty else { return false }
         guard let displayedSelection,
               let run = activeRuns[displayedSelection] else {
             return !isLoading
@@ -513,7 +513,13 @@ final class ChatStore {
         do {
             let preceding = index == 0 ? [] : try ConversationHistory.snapshot(messages, through: messages[index - 1].id)
             let edited = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            let quoted = message.quotedInput.map { PalmiQuotedInput(quotes: $0.quotes, text: edited) }
+            let quoted: PalmiQuotedInput? = message.quotedInput.flatMap { original in
+                let remainingIDs = Set(PalmiComposerQuote.inlineQuoteIDs(in: edited))
+                let activeQuotes = remainingIDs.isEmpty && !original.hasInlineTokens
+                    ? original.quotes
+                    : original.quotes.filter { remainingIDs.contains($0.id) }
+                return activeQuotes.isEmpty ? nil : PalmiQuotedInput(quotes: activeQuotes, text: edited)
+            }
             let revised = PalmiChatMessage(role: .user, content: quoted?.formatted ?? edited,
                                            attachments: message.attachments, quotedInput: quoted)
             let history = preceding + [revised]
@@ -525,7 +531,7 @@ final class ChatStore {
             messagesNeedPersistence = false
             let draft = currentComposerState()
             inputText = text
-            pendingQuotes = message.quotedInput?.quotes ?? []
+            pendingQuotes = quoted?.quotes ?? []
             pendingAttachments = message.attachments.map {
                 PendingAttachment(id: $0.id, name: $0.name, relativePath: $0.relativePath, source: $0.source)
             }
@@ -582,10 +588,10 @@ final class ChatStore {
 
     func send() { send(stagedSessionBeforeInput: nil) }
 
-    private func send(stagedSessionBeforeInput: AgentSession?, quickReply: String? = nil) {
-        let quoted = quickReply == nil ? quotedInput : nil
-        let visibleText = quickReply ?? visibleInputText()
-        let hiddenText = quickReply ?? composedInputText()
+    private func send(stagedSessionBeforeInput: AgentSession?, quickReply: PalmiQuotedInput? = nil) {
+        let quoted = quickReply ?? quotedInput
+        let visibleText = quickReply?.formatted ?? visibleInputText()
+        let hiddenText = quickReply?.modelText ?? composedInputText()
         let attachments = quickReply == nil ? pendingAttachments : []
         guard !hiddenText.isEmpty else { return }
 
@@ -696,8 +702,14 @@ final class ChatStore {
         )
         if stagedSessionBeforeInput == nil { messages.append(userMessage) }
         messages.append(headerMessage)
-        if quickReply != nil, let question = nextPromptSuggestions[turnSelection]?.content.question {
-            pendingQuotes.removeAll { $0.kind == .question && $0.source == question }
+        if let quickReply, let question = quickReply.quotes.first(where: { $0.kind == .question })?.source {
+            let removedIDs = Set(pendingQuotes.filter { $0.kind == .question && $0.source == question }.map(\.id))
+            if !removedIDs.isEmpty {
+                pendingQuotes.removeAll { removedIDs.contains($0.id) }
+                inputText = PalmiComposerQuote.replacingInlineTokens(in: inputText) { id in
+                    removedIDs.contains(id) ? "" : (PalmiComposerQuote.inlineTokenPrefix + id.uuidString.lowercased() + PalmiComposerQuote.inlineTokenSuffix)
+                }.trimmingCharacters(in: .whitespaces)
+            }
         }
         clearNextPromptSuggestion(for: turnSelection)
         saveRunLedger(runLedger, for: turnSelection)
@@ -1880,7 +1892,11 @@ final class ChatStore {
         guard let selection = displayedSelection, hasLoadedDisplayedConversation,
               activeRuns[selection] == nil, !isCompactingContext, let fork = replyFork(for: headerID),
               choice == fork.positive || choice == fork.alternative else { return }
-        send(stagedSessionBeforeInput: nil, quickReply: choice.message)
+        let quote = PalmiComposerQuote(kind: .question, source: fork.question)
+        let messageText = choice.message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let inlineText = messageText.isEmpty ? quote.inlineToken : "\(quote.inlineToken) \(messageText)"
+        let quickReply = PalmiQuotedInput(quotes: [quote], text: inlineText)
+        send(stagedSessionBeforeInput: nil, quickReply: quickReply)
     }
 
     private func clearNextPromptSuggestion(for selection: WorkspaceSelection) {
@@ -2052,7 +2068,13 @@ final class ChatStore {
 
     private var quotedInput: PalmiQuotedInput? {
         guard !pendingQuotes.isEmpty else { return nil }
-        return PalmiQuotedInput(quotes: pendingQuotes, text: inputText.trimmingCharacters(in: .whitespacesAndNewlines))
+        let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let referencedIDs = Set(PalmiComposerQuote.inlineQuoteIDs(in: trimmed))
+        let activeQuotes = referencedIDs.isEmpty
+            ? pendingQuotes
+            : pendingQuotes.filter { referencedIDs.contains($0.id) }
+        guard !activeQuotes.isEmpty else { return nil }
+        return PalmiQuotedInput(quotes: activeQuotes, text: trimmed)
     }
 
     private func visibleInputText() -> String {
@@ -2575,7 +2597,11 @@ final class ChatStore {
     }
 
     private func applyComposerState(_ state: SessionComposerState) {
-        inputText = state.inputText
+        if !state.quotes.isEmpty, !PalmiComposerQuote.containsInlineToken(in: state.inputText) {
+            inputText = PalmiQuotedInput(quotes: state.quotes, text: state.inputText).inlineDisplayText
+        } else {
+            inputText = state.inputText
+        }
         pendingAttachments = state.pendingAttachments
         pendingQuotes = state.quotes
         composerMode = state.composerMode
