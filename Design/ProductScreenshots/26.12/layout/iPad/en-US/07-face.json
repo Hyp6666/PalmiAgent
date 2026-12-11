@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "07-face",
+  "title": "Meet Palmi|Pick a finish",
+  "titleLines": [
+    "Meet Palmi",
+    "Pick a finish"
+  ],
+  "titleBounds": [
+    129,
+    816,
+    817,
+    1039
+  ],
+  "lineBounds": [
+    [
+      129,
+      816,
+      813,
+      906
+    ],
+    [
+      129,
+      926,
+      817,
+      1039
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/07-face.png",
+  "sourceSHA256": "8fcfc30af2ae577c45cd8a904898a4ab9c8d537457000b246653d13c4ee10f21",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/07-face-26.12.png",
+  "sha256": "90cdbea1382db08dd74a90edebdeb1050e64e0f848551a1055434d566fe35dcc",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4353,
+  "fontPixels": 130,
+  "lineFontPixels": [
+    130,
+    124
+  ],
+  "frame": [
+    880,
+    341,
+    1789,
+    1382
+  ]
+}

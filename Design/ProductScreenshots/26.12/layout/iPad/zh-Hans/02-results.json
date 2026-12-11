@@ -8,38 +8,38 @@
     "告别枯燥Markdown"
   ],
   "titleBounds": [
-    506,
+    510,
     72,
-    2163,
-    443
+    2159,
+    442
   ],
   "lineBounds": [
     [
-      640,
+      644,
       72,
-      2030,
+      2026,
       246
     ],
     [
-      506,
-      278,
-      2163,
-      443
+      510,
+      277,
+      2159,
+      442
     ]
   ],
   "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/02-results.png",
   "sourceSHA256": "b55924aac8b2c96a6ccd4d7235e1f80d5b23c7bc7e5972cbcda83f5bb8c93ae0",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/02-results-26.12.png",
-  "sha256": "de39880d0b03bf9a59e180254acbf2766903c45f5beab8fe7b2a698fc7075ce2",
+  "sha256": "32d6ad54a2d3ba0bdb3fef61c78e0b7801351990a7f3794197241f757374449c",
   "dimensions": [
     2752,
     2064
   ],
   "deviceArea": 0.497,
-  "fontPixels": 175,
+  "fontPixels": 174,
   "lineFontPixels": [
-    175,
-    175
+    174,
+    174
   ],
   "frame": [
     416,

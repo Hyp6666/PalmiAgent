@@ -8,15 +8,15 @@
     "成熟好用"
   ],
   "titleBounds": [
-    922,
-    1648,
+    923,
+    1647,
     1827,
     1963
   ],
   "lineBounds": [
     [
-      922,
-      1648,
+      923,
+      1647,
       1827,
       1792
     ],
@@ -30,7 +30,7 @@
   "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/04-files.png",
   "sourceSHA256": "dabdb6e99f934f2cb85e32ca694897d958c1f80a5a6e156ab86fbb2f9925dfab",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/04-files-26.12.png",
-  "sha256": "a5773a77cb640a65ab99c2fc50c3565fbeddcee97111eef65526b1aec26d2d75",
+  "sha256": "aa4fb1af046fc9a6eb144b0a175d1154e4691b4ceb135025aa40ef7087598f61",
   "dimensions": [
     2752,
     2064

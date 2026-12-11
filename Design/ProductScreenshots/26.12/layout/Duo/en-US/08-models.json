@@ -8,10 +8,10 @@
     "Three major protocols"
   ],
   "titleBounds": [
-    730,
+    729,
     1596,
-    2120,
-    1915
+    2122,
+    1914
   ],
   "lineBounds": [
     [
@@ -21,16 +21,16 @@
       1743
     ],
     [
-      730,
+      729,
       1767,
-      2120,
-      1915
+      2122,
+      1914
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png",
   "sourceSHA256": "894e5613da1b8b8da97c1faca34a6a1206900d6727dff297dfbc0a72ace82898",
   "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/08-models-26.12.png",
-  "sha256": "cf4f4faa893cef115665d0ff8e2a83bc3d17b7f7a795611a41751b7476362f37",
+  "sha256": "5cbeac455f00646beb206f8257fc37634c689e983136c1acacc9257a5f45a239",
   "dimensions": [
     2853,
     2007

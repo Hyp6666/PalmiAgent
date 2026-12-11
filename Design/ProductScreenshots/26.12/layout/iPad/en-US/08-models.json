@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "08-models",
+  "title": "Model setup|Three major protocols",
+  "titleLines": [
+    "Model setup",
+    "Three major protocols"
+  ],
+  "titleBounds": [
+    659,
+    1642,
+    2091,
+    1968
+  ],
+  "lineBounds": [
+    [
+      987,
+      1642,
+      1763,
+      1793
+    ],
+    [
+      659,
+      1817,
+      2091,
+      1968
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/08-models.png",
+  "sourceSHA256": "a6f2067b17cafb95d6c28ce0880028d932689bb2da8449899cc51c85e396d5da",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/08-models-26.12.png",
+  "sha256": "dccbb56f1d616b26e031acc64ed7a5b8b060dd5bf90b61c553f460aa8565779f",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4966,
+  "fontPixels": 152,
+  "lineFontPixels": [
+    152,
+    152
+  ],
+  "frame": [
+    420,
+    72,
+    1911,
+    1476
+  ]
+}

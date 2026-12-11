@@ -10,7 +10,7 @@
   "titleBounds": [
     108,
     222,
-    755,
+    756,
     494
   ],
   "lineBounds": [
@@ -23,14 +23,14 @@
     [
       108,
       371,
-      755,
+      756,
       494
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/05-professional.png",
   "sourceSHA256": "37541e95c6855c8e6060b9b95de149fdc3ad94c7ee86fcb038dd154a5908bd14",
   "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/05-professional-26.12.png",
-  "sha256": "b6ff3577944660ebfa52fffcc170c3126c6d681ce905da2f7f15b158b9e908ed",
+  "sha256": "ada3c7dd00978e881efd04ebe4678f510b68159ecb950861f85f757823bd0ee7",
   "dimensions": [
     1206,
     2622

@@ -1,0 +1,54 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / iPad-zh-face.jpg",
+  "sourceSha256": "b7bdc855fb2eb812f7c9aef66c30762bba18d295dfa203b38532a55d3e51b329",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3024,
+  "sourceHeight": 1700,
+  "crop": {
+    "left": 834,
+    "top": 132,
+    "width": 1862,
+    "height": 1437
+  },
+  "detectedHardwareBounds": {
+    "left": 839,
+    "top": 137,
+    "width": 1852,
+    "height": 1427
+  },
+  "detection": {
+    "bounds": {
+      "left": 839,
+      "top": 137,
+      "width": 1852,
+      "height": 1427
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 839,
+        "top": 146,
+        "width": 1852,
+        "height": 1418,
+        "pixels": 344691
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 247
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 61221,
+  "cropSha256": "234b26a4f3d22c8a0cf4c025c992c226a1d2151b310da7d7ea3aa20fae10901b",
+  "output": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/07-face.png"
+}

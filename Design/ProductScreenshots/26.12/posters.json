@@ -2,6 +2,28 @@
   {
     "device": "DI",
     "locale": "en-US",
+    "id": "04-documents",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/04-documents.png",
+    "lines": [
+      "From chat to PDF",
+      "Sunday brunch, on paper"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#f4dfa4",
+      "#47331e",
+      "#d2aa60",
+      "paper",
+      "serif"
+    ],
+    "sha256": "e6864486cf2007222fa832637d682bcfba97890dcf24a65c51b77930818f39aa"
+  },
+  {
+    "device": "DI",
+    "locale": "en-US",
     "id": "05-professional",
     "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/05-professional.png",
     "lines": [
@@ -19,7 +41,7 @@
       "dial",
       "italic"
     ],
-    "sha256": "69164e5541a7d876f35875e25570b1ffb84c5de8cd1a23a352f63eca912afbe7"
+    "sha256": "1c55f73e9eb436afe3c7832de5998014907187126648d78595db7f5c2e351cfc"
   },
   {
     "device": "DI",
@@ -41,7 +63,7 @@
       "moon",
       "italic"
     ],
-    "sha256": "54b904cb15c18e2729da7f42e2887eebc6a4f93fc94e9d5e9b09b80a96f3ae0b"
+    "sha256": "fe00ea131cd3d1d3623fc2add707416a959764585e81209af83ad1b31079ebcf"
   },
   {
     "device": "DI",
@@ -63,7 +85,7 @@
       "paper",
       "serif"
     ],
-    "sha256": "8400cb2194da1666b7ae990a698fff42f37fbea94767e46fc0518fddd0e68b99"
+    "sha256": "63a7e5359bcc585e39bef275a69059733f35b65e6d0c8e862b84d9a9406231d8"
   },
   {
     "device": "DI",
@@ -85,7 +107,7 @@
       "dial",
       "italic"
     ],
-    "sha256": "b6ff3577944660ebfa52fffcc170c3126c6d681ce905da2f7f15b158b9e908ed"
+    "sha256": "ada3c7dd00978e881efd04ebe4678f510b68159ecb950861f85f757823bd0ee7"
   },
   {
     "device": "DI",
@@ -107,7 +129,7 @@
       "moon",
       "italic"
     ],
-    "sha256": "88b2eac4d8f7afeacaf44bc8e95e9bbae4021b6dde46d6f0e026db7783c37c64"
+    "sha256": "d2ec947916b782f2a16b7183a3ecf9da1b99a7ab7eb55b81bc276ebf10151d7e"
   },
   {
     "device": "Duo",
@@ -129,7 +151,7 @@
       "dial",
       "italic"
     ],
-    "sha256": "fb0ddbeb092cd9363ede4f83b55887bf7098572ea993186e84fd7747bf974e9e"
+    "sha256": "c03e2ba1ab955d99f4596f3630f6e4610add005d56d4fd7af13dd5ffc9cfbd7d"
   },
   {
     "device": "Duo",
@@ -151,7 +173,7 @@
       "steps",
       "sans"
     ],
-    "sha256": "223241fe26713b5ef93d42d428419624e511777742ddcdff67f280099fd38abb"
+    "sha256": "6d13ed83271927e2d8852c7deb2538f6be98fb897fe00b2f157f78dd3f0987fc"
   },
   {
     "device": "Duo",
@@ -173,7 +195,7 @@
       "tabs",
       "serif"
     ],
-    "sha256": "cf4f4faa893cef115665d0ff8e2a83bc3d17b7f7a795611a41751b7476362f37"
+    "sha256": "5cbeac455f00646beb206f8257fc37634c689e983136c1acacc9257a5f45a239"
   },
   {
     "device": "Duo",
@@ -195,7 +217,7 @@
       "steps",
       "sans"
     ],
-    "sha256": "2f8558e7eb1f1a923e02c17f02a49153b5039bb7fe5dd769780e672baceb17e1"
+    "sha256": "cf96f63ee2b0753d2d00b380460ab9c38020bbd6e0c2517d30b96bb434ff46ee"
   },
   {
     "device": "Duo",
@@ -217,7 +239,7 @@
       "tabs",
       "serif"
     ],
-    "sha256": "0f79f9214f95b57250591c0c06232663542c70950e07d711900623c64496d6cb"
+    "sha256": "6d8153998b13519276c7f25b5b7d5271ad581c6b36f265fce829760df792f2b3"
   },
   {
     "device": "iPad",
@@ -239,7 +261,7 @@
       "bars",
       "serif"
     ],
-    "sha256": "d01d63701079fcfecbfeb766cb0286c38bb5fe6f5748a0df60e95ca62f627914"
+    "sha256": "72e040a828154c4018fcc824efc848d0b1d136f5bd26b282f20af4b4ea7b67eb"
   },
   {
     "device": "iPad",
@@ -261,7 +283,7 @@
       "paper",
       "serif"
     ],
-    "sha256": "be415fe1e4e349201c13bd9b7a2d71f09e3bbbd9634152fe302683dfb1254bfd"
+    "sha256": "619d55ad0a9a3aba9fecb0ba145a75ab041833abfe331f9893d36a263bed8446"
   },
   {
     "device": "iPad",
@@ -283,7 +305,7 @@
       "dial",
       "italic"
     ],
-    "sha256": "110ae086227d3b764deb98dc818643bd24c9e6b29351184f2da4ce8f5f4a6885"
+    "sha256": "b29e3f1d62ae03c3badfe4ba29d959616588908fa2b0a62733ceb73a44d4ed8f"
   },
   {
     "device": "iPad",
@@ -305,7 +327,51 @@
       "steps",
       "sans"
     ],
-    "sha256": "c4cc457e9a0ebc2089a0c406c52584c9ddf0e5d457293089d0a370c4e844dcd1"
+    "sha256": "b79a5bb567678b016a573e3bdc42fdf6a5db1fdf83be77fdf525f48028fc339f"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "07-face",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/07-face.png",
+    "lines": [
+      "Meet Palmi",
+      "Pick a finish"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#e3e9f4",
+      "#273656",
+      "#aebcda",
+      "moon",
+      "italic"
+    ],
+    "sha256": "90cdbea1382db08dd74a90edebdeb1050e64e0f848551a1055434d566fe35dcc"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "08-models",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/08-models.png",
+    "lines": [
+      "Model setup",
+      "Three major protocols"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#254868",
+      "#fff2d8",
+      "#c0a989",
+      "tabs",
+      "serif"
+    ],
+    "sha256": "dccbb56f1d616b26e031acc64ed7a5b8b060dd5bf90b61c553f460aa8565779f"
   },
   {
     "device": "iPad",
@@ -327,7 +393,7 @@
       "moon",
       "italic"
     ],
-    "sha256": "56fafdb1edfa27dd4282444e5ae65de631ddae5cd7c6ad4309c095d53377bc45"
+    "sha256": "eb5d10a7547f8179a691fef3c68af53305bc69ea542b4a419175f3c3969fbd1b"
   },
   {
     "device": "iPad",
@@ -349,7 +415,7 @@
       "tile",
       "sans"
     ],
-    "sha256": "9c61b1b7eadce5da3d3642550f4b327462c689f6732af5e66267d2a858721ea3"
+    "sha256": "9a6095b0c98245e64c829f5d03adbc1d4c2aeeeadc782f98e161da9e2e7a0224"
   },
   {
     "device": "iPad",
@@ -371,7 +437,7 @@
       "bars",
       "serif"
     ],
-    "sha256": "de39880d0b03bf9a59e180254acbf2766903c45f5beab8fe7b2a698fc7075ce2"
+    "sha256": "32d6ad54a2d3ba0bdb3fef61c78e0b7801351990a7f3794197241f757374449c"
   },
   {
     "device": "iPad",
@@ -393,7 +459,7 @@
       "paper",
       "serif"
     ],
-    "sha256": "a5773a77cb640a65ab99c2fc50c3565fbeddcee97111eef65526b1aec26d2d75"
+    "sha256": "aa4fb1af046fc9a6eb144b0a175d1154e4691b4ceb135025aa40ef7087598f61"
   },
   {
     "device": "iPad",
@@ -415,7 +481,7 @@
       "dial",
       "italic"
     ],
-    "sha256": "aa246e622f20bd1a85616260b497fff6e0e8e733f83f09c5a096874981a7ff30"
+    "sha256": "a75ceefce4541da7e1d68eef2cee9367c241a554054833ee4229b3912c26cfca"
   },
   {
     "device": "iPad",
@@ -437,7 +503,51 @@
       "steps",
       "sans"
     ],
-    "sha256": "91a9cb7ad2ff5d4d3fde3401c0450d47c0d9cc24378b56868ad08a27291286ec"
+    "sha256": "28e7a2f80eec14db26639df010c94fae0686fc54744c125b6b79b24027008fd5"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "07-face",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/07-face.png",
+    "lines": [
+      "大 Palmi！",
+      "今天什么造型？"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#e3e9f4",
+      "#273656",
+      "#aebcda",
+      "moon",
+      "italic"
+    ],
+    "sha256": "08c93b15b53db6fa844ee8c1cd6c77e031b97b1de9428bdef728744bb6e4f3ad"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "08-models",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/08-models.png",
+    "lines": [
+      "模型配置",
+      "兼容三个主流协议"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#254868",
+      "#fff2d8",
+      "#c0a989",
+      "tabs",
+      "serif"
+    ],
+    "sha256": "6762f108c8db007aa61e8a4f37a88ba3ab495b1fbcdac937b24f9a908dae0fb3"
   },
   {
     "device": "iPad",
@@ -459,6 +569,6 @@
       "moon",
       "italic"
     ],
-    "sha256": "25f95e5d7fec3b87b2743090d0cf7e1873d135914b9db05fd48af34839b3be63"
+    "sha256": "097980675597f5d2f0305b7f5397da4dcbec830c9bfe314f16a7cb1a3ec00ba1"
   }
 ]

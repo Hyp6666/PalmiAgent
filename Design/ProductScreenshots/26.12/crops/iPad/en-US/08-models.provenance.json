@@ -1,0 +1,54 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / iPad-en-models.jpg",
+  "sourceSha256": "ffde8d999c8fdfacd42708e732881860d964cc32588254c8a7fc55a6cb0f608a",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3024,
+  "sourceHeight": 1700,
+  "crop": {
+    "left": 834,
+    "top": 131,
+    "width": 1862,
+    "height": 1438
+  },
+  "detectedHardwareBounds": {
+    "left": 839,
+    "top": 136,
+    "width": 1852,
+    "height": 1428
+  },
+  "detection": {
+    "bounds": {
+      "left": 839,
+      "top": 136,
+      "width": 1852,
+      "height": 1428
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 839,
+        "top": 146,
+        "width": 1852,
+        "height": 1418,
+        "pixels": 344691
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 247
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 62983,
+  "cropSha256": "a6f2067b17cafb95d6c28ce0880028d932689bb2da8449899cc51c85e396d5da",
+  "output": "Design/ProductScreenshots/26.12/crops/iPad/en-US/08-models.png"
+}

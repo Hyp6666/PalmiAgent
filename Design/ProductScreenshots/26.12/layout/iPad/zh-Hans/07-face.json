@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "zh-Hans",
+  "scene": "07-face",
+  "title": "大 Palmi！|今天什么造型？",
+  "titleLines": [
+    "大 Palmi！",
+    "今天什么造型？"
+  ],
+  "titleBounds": [
+    129,
+    796,
+    815,
+    1060
+  ],
+  "lineBounds": [
+    [
+      129,
+      796,
+      815,
+      941
+    ],
+    [
+      129,
+      960,
+      813,
+      1060
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/07-face.png",
+  "sourceSHA256": "234b26a4f3d22c8a0cf4c025c992c226a1d2151b310da7d7ea3aa20fae10901b",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/07-face-26.12.png",
+  "sha256": "08c93b15b53db6fa844ee8c1cd6c77e031b97b1de9428bdef728744bb6e4f3ad",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.435,
+  "fontPixels": 155,
+  "lineFontPixels": [
+    155,
+    106
+  ],
+  "frame": [
+    880,
+    341,
+    1789,
+    1381
+  ]
+}

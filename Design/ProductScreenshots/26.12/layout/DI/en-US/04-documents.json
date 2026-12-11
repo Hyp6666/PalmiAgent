@@ -1,0 +1,50 @@
+{
+  "device": "DI",
+  "locale": "en-US",
+  "scene": "04-documents",
+  "title": "From chat to PDF|Sunday brunch, on paper",
+  "titleLines": [
+    "From chat to PDF",
+    "Sunday brunch, on paper"
+  ],
+  "titleBounds": [
+    108,
+    2194,
+    1096,
+    2403
+  ],
+  "lineBounds": [
+    [
+      108,
+      2194,
+      1096,
+      2296
+    ],
+    [
+      111,
+      2311,
+      1093,
+      2403
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/04-documents.png",
+  "sourceSHA256": "7aa157ed7813ce124a5bbadb1903c3e52b51aa27aa7a7e631b394b215d20a030",
+  "file": "Screenshots/AppStore/26.12/posters/DI/en-US/04-documents-26.12.png",
+  "sha256": "e6864486cf2007222fa832637d682bcfba97890dcf24a65c51b77930818f39aa",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.5097,
+  "fontPixels": 136,
+  "lineFontPixels": [
+    136,
+    92
+  ],
+  "frame": [
+    157,
+    157,
+    891,
+    1809
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "zh-Hans",
+  "scene": "08-models",
+  "title": "模型配置|兼容三个主流协议",
+  "titleLines": [
+    "模型配置",
+    "兼容三个主流协议"
+  ],
+  "titleBounds": [
+    770,
+    1648,
+    1979,
+    1962
+  ],
+  "lineBounds": [
+    [
+      1074,
+      1648,
+      1675,
+      1791
+    ],
+    [
+      770,
+      1818,
+      1979,
+      1962
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/08-models.png",
+  "sourceSHA256": "79bb5a595e9b39378727a7ced07a07ae78d53ae940dfb5158ab3b5c39d2162b1",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/08-models-26.12.png",
+  "sha256": "6762f108c8db007aa61e8a4f37a88ba3ab495b1fbcdac937b24f9a908dae0fb3",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4966,
+  "fontPixels": 152,
+  "lineFontPixels": [
+    152,
+    152
+  ],
+  "frame": [
+    420,
+    72,
+    1911,
+    1476
+  ]
+}
