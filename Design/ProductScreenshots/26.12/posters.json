@@ -1,0 +1,464 @@
+[
+  {
+    "device": "DI",
+    "locale": "en-US",
+    "id": "05-professional",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/05-professional.png",
+    "lines": [
+      "Professional Mode",
+      "Your project workspace"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#343747",
+      "#f8e9df",
+      "#a99cb9",
+      "dial",
+      "italic"
+    ],
+    "sha256": "69164e5541a7d876f35875e25570b1ffb84c5de8cd1a23a352f63eca912afbe7"
+  },
+  {
+    "device": "DI",
+    "locale": "en-US",
+    "id": "07-face",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/07-face.png",
+    "lines": [
+      "Meet Palmi",
+      "Pick a finish"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#e3e9f4",
+      "#273656",
+      "#aebcda",
+      "moon",
+      "italic"
+    ],
+    "sha256": "54b904cb15c18e2729da7f42e2887eebc6a4f93fc94e9d5e9b09b80a96f3ae0b"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "04-documents",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/04-documents.png",
+    "lines": [
+      "一句话做茶单",
+      "在对话里排好版"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#f4dfa4",
+      "#47331e",
+      "#d2aa60",
+      "paper",
+      "serif"
+    ],
+    "sha256": "8400cb2194da1666b7ae990a698fff42f37fbea94767e46fc0518fddd0e68b99"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "05-professional",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/05-professional.png",
+    "lines": [
+      "专业模式",
+      "项目随身带"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#343747",
+      "#f8e9df",
+      "#a99cb9",
+      "dial",
+      "italic"
+    ],
+    "sha256": "b6ff3577944660ebfa52fffcc170c3126c6d681ce905da2f7f15b158b9e908ed"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "07-face",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/07-face.png",
+    "lines": [
+      "大 Palmi！",
+      "今天什么造型？"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#e3e9f4",
+      "#273656",
+      "#aebcda",
+      "moon",
+      "italic"
+    ],
+    "sha256": "88b2eac4d8f7afeacaf44bc8e95e9bbae4021b6dde46d6f0e026db7783c37c64"
+  },
+  {
+    "device": "Duo",
+    "locale": "en-US",
+    "id": "05-professional",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/05-professional.png",
+    "lines": [
+      "Professional Mode",
+      "A desktop-style agent"
+    ],
+    "dimensions": [
+      1398,
+      2034
+    ],
+    "style": [
+      "#343747",
+      "#f8e9df",
+      "#a99cb9",
+      "dial",
+      "italic"
+    ],
+    "sha256": "fb0ddbeb092cd9363ede4f83b55887bf7098572ea993186e84fd7747bf974e9e"
+  },
+  {
+    "device": "Duo",
+    "locale": "en-US",
+    "id": "06-sources",
+    "source": "Design/ProductScreenshots/26.11-production/crops/Duo/en-US/06-sources.png",
+    "lines": [
+      "Reasoning steps",
+      "Clear at every step"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#f0e5dc",
+      "#532e26",
+      "#bd745e",
+      "steps",
+      "sans"
+    ],
+    "sha256": "223241fe26713b5ef93d42d428419624e511777742ddcdff67f280099fd38abb"
+  },
+  {
+    "device": "Duo",
+    "locale": "en-US",
+    "id": "08-models",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png",
+    "lines": [
+      "Model setup",
+      "Three major protocols"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#254868",
+      "#fff2d8",
+      "#c0a989",
+      "tabs",
+      "serif"
+    ],
+    "sha256": "cf4f4faa893cef115665d0ff8e2a83bc3d17b7f7a795611a41751b7476362f37"
+  },
+  {
+    "device": "Duo",
+    "locale": "zh-Hans",
+    "id": "06-sources",
+    "source": "Design/ProductScreenshots/26.11-production/crops/Duo/zh-Hans/06-sources.png",
+    "lines": [
+      "推理过程",
+      "清晰可见"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#f0e5dc",
+      "#532e26",
+      "#bd745e",
+      "steps",
+      "sans"
+    ],
+    "sha256": "2f8558e7eb1f1a923e02c17f02a49153b5039bb7fe5dd769780e672baceb17e1"
+  },
+  {
+    "device": "Duo",
+    "locale": "zh-Hans",
+    "id": "08-models",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/08-models.png",
+    "lines": [
+      "模型配置",
+      "兼容三个主流协议"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#254868",
+      "#fff2d8",
+      "#c0a989",
+      "tabs",
+      "serif"
+    ],
+    "sha256": "0f79f9214f95b57250591c0c06232663542c70950e07d711900623c64496d6cb"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "02-results",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/02-results.png",
+    "lines": [
+      "Colorful charts 🫶🥰🌈",
+      "Goodbye, dull Markdown"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#183d35",
+      "#fff2c9",
+      "#94b990",
+      "bars",
+      "serif"
+    ],
+    "sha256": "d01d63701079fcfecbfeb766cb0286c38bb5fe6f5748a0df60e95ca62f627914"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "04-files",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/04-files.png",
+    "lines": [
+      "File management",
+      "Ready for real work"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f4dfa4",
+      "#47331e",
+      "#d2aa60",
+      "paper",
+      "serif"
+    ],
+    "sha256": "be415fe1e4e349201c13bd9b7a2d71f09e3bbbd9634152fe302683dfb1254bfd"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "05-models",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/05-models.png",
+    "lines": [
+      "Professional Mode",
+      "A desktop-style agent"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#343747",
+      "#f8e9df",
+      "#a99cb9",
+      "dial",
+      "italic"
+    ],
+    "sha256": "110ae086227d3b764deb98dc818643bd24c9e6b29351184f2da4ce8f5f4a6885"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "06-sources",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/06-sources.png",
+    "lines": [
+      "Reasoning steps",
+      "Clear at every step"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f0e5dc",
+      "#532e26",
+      "#bd745e",
+      "steps",
+      "sans"
+    ],
+    "sha256": "c4cc457e9a0ebc2089a0c406c52584c9ddf0e5d457293089d0a370c4e844dcd1"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
+    "id": "09-palmi",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/09-palmi.png",
+    "lines": [
+      "Bionic mode 💬",
+      "Chat that feels human"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f4d9cf",
+      "#602b39",
+      "#d68c89",
+      "moon",
+      "italic"
+    ],
+    "sha256": "56fafdb1edfa27dd4282444e5ae65de631ddae5cd7c6ad4309c095d53377bc45"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "01-play",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/01-play.png",
+    "lines": [
+      "游戏即刻生成🎮",
+      "尽情许愿式创造"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f2e6d5",
+      "#35271f",
+      "#da542d",
+      "tile",
+      "sans"
+    ],
+    "sha256": "9c61b1b7eadce5da3d3642550f4b327462c689f6732af5e66267d2a858721ea3"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "02-results",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/02-results.png",
+    "lines": [
+      "多彩的图表🫶🥰🌈",
+      "告别枯燥Markdown"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#183d35",
+      "#fff2c9",
+      "#94b990",
+      "bars",
+      "serif"
+    ],
+    "sha256": "de39880d0b03bf9a59e180254acbf2766903c45f5beab8fe7b2a698fc7075ce2"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "04-files",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/04-files.png",
+    "lines": [
+      "文件管理系统",
+      "成熟好用"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f4dfa4",
+      "#47331e",
+      "#d2aa60",
+      "paper",
+      "serif"
+    ],
+    "sha256": "a5773a77cb640a65ab99c2fc50c3565fbeddcee97111eef65526b1aec26d2d75"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "05-models",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/05-models.png",
+    "lines": [
+      "专业模式",
+      "接近桌面端智能体"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#343747",
+      "#f8e9df",
+      "#a99cb9",
+      "dial",
+      "italic"
+    ],
+    "sha256": "aa246e622f20bd1a85616260b497fff6e0e8e733f83f09c5a096874981a7ff30"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "06-sources",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/06-sources.png",
+    "lines": [
+      "推理过程",
+      "清晰可见"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f0e5dc",
+      "#532e26",
+      "#bd745e",
+      "steps",
+      "sans"
+    ],
+    "sha256": "91a9cb7ad2ff5d4d3fde3401c0450d47c0d9cc24378b56868ad08a27291286ec"
+  },
+  {
+    "device": "iPad",
+    "locale": "zh-Hans",
+    "id": "09-palmi",
+    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/09-palmi.png",
+    "lines": [
+      "仿生模式💬",
+      "真人感交互聊天"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f4d9cf",
+      "#602b39",
+      "#d68c89",
+      "moon",
+      "italic"
+    ],
+    "sha256": "25f95e5d7fec3b87b2743090d0cf7e1873d135914b9db05fd48af34839b3be63"
+  }
+]

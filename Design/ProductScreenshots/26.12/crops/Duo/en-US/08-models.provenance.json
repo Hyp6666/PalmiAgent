@@ -1,0 +1,54 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Screenshots/AppStore/26.11-final/raw/Duo/en-US/08-skills.png",
+  "sourceSha256": "239b6ad77341d8774e998b3a6e4df81859818f87d73dd00dcf86c09a22eea21c",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3840,
+  "sourceHeight": 1916,
+  "crop": {
+    "left": 1166,
+    "top": 239,
+    "width": 2025,
+    "height": 1449
+  },
+  "detectedHardwareBounds": {
+    "left": 1171,
+    "top": 244,
+    "width": 2015,
+    "height": 1439
+  },
+  "detection": {
+    "bounds": {
+      "left": 1171,
+      "top": 244,
+      "width": 2015,
+      "height": 1439
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 1171,
+        "top": 244,
+        "width": 2015,
+        "height": 1439,
+        "pixels": 260240
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 247
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 69194,
+  "cropSha256": "894e5613da1b8b8da97c1faca34a6a1206900d6727dff297dfbc0a72ace82898",
+  "output": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png"
+}

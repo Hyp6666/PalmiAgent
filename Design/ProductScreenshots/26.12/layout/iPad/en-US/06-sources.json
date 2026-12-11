@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "06-sources",
+  "title": "Reasoning steps|Clear at every step",
+  "titleLines": [
+    "Reasoning steps",
+    "Clear at every step"
+  ],
+  "titleBounds": [
+    165,
+    72,
+    1661,
+    442
+  ],
+  "lineBounds": [
+    [
+      165,
+      72,
+      1471,
+      239
+    ],
+    [
+      165,
+      267,
+      1661,
+      442
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/06-sources.png",
+  "sourceSHA256": "470cc9d9b27bf936af5795341dc7f72575c6cf3617504e08269ae4d5b132955b",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/06-sources-26.12.png",
+  "sha256": "c4cc457e9a0ebc2089a0c406c52584c9ddf0e5d457293089d0a370c4e844dcd1",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.497,
+  "fontPixels": 175,
+  "lineFontPixels": [
+    175,
+    175
+  ],
+  "frame": [
+    416,
+    505,
+    1918,
+    1472
+  ]
+}

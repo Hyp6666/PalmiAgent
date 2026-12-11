@@ -1,0 +1,57 @@
+{
+  "🌈": {
+    "topFromBaseline": -446,
+    "advance": 512,
+    "renderedAtPixels": 512,
+    "nativeAlphaBounds": [
+      182,
+      322,
+      687,
+      827
+    ]
+  },
+  "🎮": {
+    "topFromBaseline": -379,
+    "advance": 512,
+    "renderedAtPixels": 512,
+    "nativeAlphaBounds": [
+      180,
+      389,
+      692,
+      832
+    ]
+  },
+  "💬": {
+    "topFromBaseline": -443,
+    "advance": 512,
+    "renderedAtPixels": 512,
+    "nativeAlphaBounds": [
+      185,
+      325,
+      687,
+      827
+    ]
+  },
+  "🥰": {
+    "topFromBaseline": -427,
+    "advance": 512,
+    "renderedAtPixels": 512,
+    "nativeAlphaBounds": [
+      180,
+      341,
+      692,
+      832
+    ]
+  },
+  "🫶": {
+    "topFromBaseline": -357,
+    "advance": 512,
+    "renderedAtPixels": 512,
+    "nativeAlphaBounds": [
+      185,
+      411,
+      687,
+      737
+    ]
+  }
+}

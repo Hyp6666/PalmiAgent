@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "zh-Hans",
+  "scene": "09-palmi",
+  "title": "仿生模式💬|真人感交互聊天",
+  "titleLines": [
+    "仿生模式💬",
+    "真人感交互聊天"
+  ],
+  "titleBounds": [
+    129,
+    804,
+    817,
+    1051
+  ],
+  "lineBounds": [
+    [
+      129,
+      804,
+      817,
+      940
+    ],
+    [
+      129,
+      958,
+      816,
+      1051
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/09-palmi.png",
+  "sourceSHA256": "2e640e5da54f1afad4170ce15165701817794e733b05b0bfef741ad3d302fd77",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/09-palmi-26.12.png",
+  "sha256": "25f95e5d7fec3b87b2743090d0cf7e1873d135914b9db05fd48af34839b3be63",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4324,
+  "fontPixels": 139,
+  "lineFontPixels": [
+    139,
+    99
+  ],
+  "frame": [
+    880,
+    345,
+    1789,
+    1373
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "02-results",
+  "title": "Colorful charts 🫶🥰🌈|Goodbye, dull Markdown",
+  "titleLines": [
+    "Colorful charts 🫶🥰🌈",
+    "Goodbye, dull Markdown"
+  ],
+  "titleBounds": [
+    420,
+    72,
+    2249,
+    443
+  ],
+  "lineBounds": [
+    [
+      518,
+      72,
+      2151,
+      244
+    ],
+    [
+      420,
+      272,
+      2249,
+      443
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/02-results.png",
+  "sourceSHA256": "dafe0ff798f266e181ed6013dba792dd3cfb7a26d19f4a212ee076b17b0dab93",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/02-results-26.12.png",
+  "sha256": "d01d63701079fcfecbfeb766cb0286c38bb5fe6f5748a0df60e95ca62f627914",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.497,
+  "fontPixels": 172,
+  "lineFontPixels": [
+    172,
+    172
+  ],
+  "frame": [
+    416,
+    505,
+    1918,
+    1472
+  ]
+}

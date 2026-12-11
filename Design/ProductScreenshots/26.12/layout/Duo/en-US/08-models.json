@@ -1,0 +1,50 @@
+{
+  "device": "Duo",
+  "locale": "en-US",
+  "scene": "08-models",
+  "title": "Model setup|Three major protocols",
+  "titleLines": [
+    "Model setup",
+    "Three major protocols"
+  ],
+  "titleBounds": [
+    730,
+    1596,
+    2120,
+    1915
+  ],
+  "lineBounds": [
+    [
+      1048,
+      1596,
+      1802,
+      1743
+    ],
+    [
+      730,
+      1767,
+      2120,
+      1915
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png",
+  "sourceSHA256": "894e5613da1b8b8da97c1faca34a6a1206900d6727dff297dfbc0a72ace82898",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/08-models-26.12.png",
+  "sha256": "cf4f4faa893cef115665d0ff8e2a83bc3d17b7f7a795611a41751b7476362f37",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.5025,
+  "fontPixels": 148,
+  "lineFontPixels": [
+    148,
+    148
+  ],
+  "frame": [
+    424,
+    70,
+    2005,
+    1435
+  ]
+}

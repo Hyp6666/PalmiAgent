@@ -1,0 +1,50 @@
+{
+  "device": "Duo",
+  "locale": "en-US",
+  "scene": "05-professional",
+  "title": "Professional Mode|A desktop-style agent",
+  "titleLines": [
+    "Professional Mode",
+    "A desktop-style agent"
+  ],
+  "titleBounds": [
+    125,
+    150,
+    1270,
+    405
+  ],
+  "lineBounds": [
+    [
+      125,
+      150,
+      1269,
+      276
+    ],
+    [
+      125,
+      295,
+      1270,
+      405
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/05-professional.png",
+  "sourceSHA256": "2dbb6ba34dd75d0c35e09f45f2b87cfdd182bc950fb23bf20682a1bb859fc3cb",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/05-professional-26.12.png",
+  "sha256": "fb0ddbeb092cd9363ede4f83b55887bf7098572ea993186e84fd7747bf974e9e",
+  "dimensions": [
+    1398,
+    2034
+  ],
+  "deviceArea": 0.5094,
+  "fontPixels": 137,
+  "lineFontPixels": [
+    137,
+    120
+  ],
+  "frame": [
+    187,
+    518,
+    1023,
+    1416
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "zh-Hans",
+  "scene": "05-models",
+  "title": "专业模式|接近桌面端智能体",
+  "titleLines": [
+    "专业模式",
+    "接近桌面端智能体"
+  ],
+  "titleBounds": [
+    129,
+    806,
+    815,
+    1051
+  ],
+  "lineBounds": [
+    [
+      129,
+      806,
+      741,
+      954
+    ],
+    [
+      129,
+      969,
+      815,
+      1051
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/05-models.png",
+  "sourceSHA256": "44eeca561b0ae4c6214d318102395f3f1ecbc5e61236c29237e73a730b0a150c",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/05-models-26.12.png",
+  "sha256": "aa246e622f20bd1a85616260b497fff6e0e8e733f83f09c5a096874981a7ff30",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4324,
+  "fontPixels": 156,
+  "lineFontPixels": [
+    156,
+    86
+  ],
+  "frame": [
+    880,
+    345,
+    1789,
+    1373
+  ]
+}

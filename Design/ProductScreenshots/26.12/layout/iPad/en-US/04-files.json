@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "04-files",
+  "title": "File management|Ready for real work",
+  "titleLines": [
+    "File management",
+    "Ready for real work"
+  ],
+  "titleBounds": [
+    744,
+    1641,
+    2005,
+    1969
+  ],
+  "lineBounds": [
+    [
+      820,
+      1641,
+      1931,
+      1792
+    ],
+    [
+      744,
+      1816,
+      2005,
+      1969
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/04-files.png",
+  "sourceSHA256": "1016e4d3aa706b54e4f73fefdb54b212828f70ab612a71ddecc523fb69e7c810",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/04-files-26.12.png",
+  "sha256": "be415fe1e4e349201c13bd9b7a2d71f09e3bbbd9634152fe302683dfb1254bfd",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4997,
+  "fontPixels": 152,
+  "lineFontPixels": [
+    152,
+    152
+  ],
+  "frame": [
+    414,
+    72,
+    1923,
+    1476
+  ]
+}

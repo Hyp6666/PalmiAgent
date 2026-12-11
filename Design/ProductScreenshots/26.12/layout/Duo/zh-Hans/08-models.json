@@ -1,0 +1,50 @@
+{
+  "device": "Duo",
+  "locale": "zh-Hans",
+  "scene": "08-models",
+  "title": "模型配置|兼容三个主流协议",
+  "titleLines": [
+    "模型配置",
+    "兼容三个主流协议"
+  ],
+  "titleBounds": [
+    837,
+    1602,
+    2014,
+    1910
+  ],
+  "lineBounds": [
+    [
+      1132,
+      1602,
+      1719,
+      1742
+    ],
+    [
+      837,
+      1769,
+      2014,
+      1910
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/08-models.png",
+  "sourceSHA256": "0db0e78e53603a49dc8ac567e2c1698eb871d07a94af01681e024136f9af67a0",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/08-models-26.12.png",
+  "sha256": "0f79f9214f95b57250591c0c06232663542c70950e07d711900623c64496d6cb",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.5025,
+  "fontPixels": 148,
+  "lineFontPixels": [
+    148,
+    148
+  ],
+  "frame": [
+    424,
+    70,
+    2005,
+    1435
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / DI-zh-face.jpg",
+  "sourceSha256": "e699e4e6a3cb70d50b66e04a618d4eadec895e8e65f1a8294acfd26ca5ca16a9",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3024,
+  "sourceHeight": 1700,
+  "crop": {
+    "left": 1525,
+    "top": 366,
+    "width": 485,
+    "height": 985
+  },
+  "detectedHardwareBounds": {
+    "left": 1530,
+    "top": 371,
+    "width": 475,
+    "height": 975
+  },
+  "detection": {
+    "bounds": {
+      "left": 1530,
+      "top": 371,
+      "width": 475,
+      "height": 975
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 1530,
+        "top": 371,
+        "width": 475,
+        "height": 975,
+        "pixels": 45762
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 247
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 24858,
+  "cropSha256": "ade4bf9d7147eb50732712301bf5d95f14dc0b830d778d053b060a9a31f9e839",
+  "output": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/07-face.png"
+}

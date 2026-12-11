@@ -1,0 +1,54 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / DI-zh-professional.jpg",
+  "sourceSha256": "abb9fff32ff2756c692b08615b36dbd087a847a348994b7cf7076c59ee6f2f20",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3024,
+  "sourceHeight": 1700,
+  "crop": {
+    "left": 1525,
+    "top": 366,
+    "width": 485,
+    "height": 985
+  },
+  "detectedHardwareBounds": {
+    "left": 1530,
+    "top": 371,
+    "width": 475,
+    "height": 975
+  },
+  "detection": {
+    "bounds": {
+      "left": 1530,
+      "top": 371,
+      "width": 475,
+      "height": 975
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 1530,
+        "top": 371,
+        "width": 475,
+        "height": 975,
+        "pixels": 45718
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 247
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 24858,
+  "cropSha256": "37541e95c6855c8e6060b9b95de149fdc3ad94c7ee86fcb038dd154a5908bd14",
+  "output": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/05-professional.png"
+}

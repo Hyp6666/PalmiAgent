@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "zh-Hans",
+  "scene": "06-sources",
+  "title": "推理过程|清晰可见",
+  "titleLines": [
+    "推理过程",
+    "清晰可见"
+  ],
+  "titleBounds": [
+    165,
+    80,
+    856,
+    436
+  ],
+  "lineBounds": [
+    [
+      165,
+      80,
+      856,
+      241
+    ],
+    [
+      165,
+      273,
+      854,
+      436
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/06-sources.png",
+  "sourceSHA256": "c79cd060f3acbaae9c6c2237f15c87413c67291784c0b5940dd0576e5f463aeb",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/06-sources-26.12.png",
+  "sha256": "91a9cb7ad2ff5d4d3fde3401c0450d47c0d9cc24378b56868ad08a27291286ec",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.497,
+  "fontPixels": 177,
+  "lineFontPixels": [
+    177,
+    177
+  ],
+  "frame": [
+    416,
+    505,
+    1918,
+    1472
+  ]
+}

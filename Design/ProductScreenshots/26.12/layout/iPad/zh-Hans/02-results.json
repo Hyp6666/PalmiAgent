@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "zh-Hans",
+  "scene": "02-results",
+  "title": "多彩的图表🫶🥰🌈|告别枯燥Markdown",
+  "titleLines": [
+    "多彩的图表🫶🥰🌈",
+    "告别枯燥Markdown"
+  ],
+  "titleBounds": [
+    506,
+    72,
+    2163,
+    443
+  ],
+  "lineBounds": [
+    [
+      640,
+      72,
+      2030,
+      246
+    ],
+    [
+      506,
+      278,
+      2163,
+      443
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/02-results.png",
+  "sourceSHA256": "b55924aac8b2c96a6ccd4d7235e1f80d5b23c7bc7e5972cbcda83f5bb8c93ae0",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/02-results-26.12.png",
+  "sha256": "de39880d0b03bf9a59e180254acbf2766903c45f5beab8fe7b2a698fc7075ce2",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.497,
+  "fontPixels": 175,
+  "lineFontPixels": [
+    175,
+    175
+  ],
+  "frame": [
+    416,
+    505,
+    1918,
+    1472
+  ]
+}

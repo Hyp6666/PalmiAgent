@@ -1,0 +1,50 @@
+{
+  "device": "Duo",
+  "locale": "zh-Hans",
+  "scene": "06-sources",
+  "title": "推理过程|清晰可见",
+  "titleLines": [
+    "推理过程",
+    "清晰可见"
+  ],
+  "titleBounds": [
+    171,
+    78,
+    843,
+    424
+  ],
+  "lineBounds": [
+    [
+      171,
+      78,
+      843,
+      235
+    ],
+    [
+      171,
+      266,
+      840,
+      424
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/Duo/zh-Hans/06-sources.png",
+  "sourceSHA256": "c30d2918570ccbecb442a0ce1add96eb2ef3c1218c54ef0b195444764189d5e0",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/06-sources-26.12.png",
+  "sha256": "2f8558e7eb1f1a923e02c17f02a49153b5039bb7fe5dd769780e672baceb17e1",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.4998,
+  "fontPixels": 172,
+  "lineFontPixels": [
+    172,
+    172
+  ],
+  "frame": [
+    426,
+    491,
+    2000,
+    1431
+  ]
+}

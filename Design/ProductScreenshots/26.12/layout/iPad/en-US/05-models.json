@@ -1,0 +1,50 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "05-models",
+  "title": "Professional Mode|A desktop-style agent",
+  "titleLines": [
+    "Professional Mode",
+    "A desktop-style agent"
+  ],
+  "titleBounds": [
+    129,
+    850,
+    817,
+    1005
+  ],
+  "lineBounds": [
+    [
+      129,
+      850,
+      817,
+      926
+    ],
+    [
+      129,
+      938,
+      816,
+      1005
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/05-models.png",
+  "sourceSHA256": "c54b3a9e8d37ba2c139e8deca38b8c1834cb75ecc6e3751ca5a8711f0f7778ea",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/05-models-26.12.png",
+  "sha256": "110ae086227d3b764deb98dc818643bd24c9e6b29351184f2da4ce8f5f4a6885",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.4324,
+  "fontPixels": 82,
+  "lineFontPixels": [
+    82,
+    72
+  ],
+  "frame": [
+    880,
+    345,
+    1789,
+    1373
+  ]
+}

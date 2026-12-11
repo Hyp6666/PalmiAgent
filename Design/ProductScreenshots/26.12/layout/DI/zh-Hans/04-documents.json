@@ -1,0 +1,50 @@
+{
+  "device": "DI",
+  "locale": "zh-Hans",
+  "scene": "04-documents",
+  "title": "一句话做茶单|在对话里排好版",
+  "titleLines": [
+    "一句话做茶单",
+    "在对话里排好版"
+  ],
+  "titleBounds": [
+    146,
+    2163,
+    1058,
+    2435
+  ],
+  "lineBounds": [
+    [
+      213,
+      2163,
+      991,
+      2287
+    ],
+    [
+      146,
+      2311,
+      1058,
+      2435
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/04-documents.png",
+  "sourceSHA256": "ab23d63c5d2526bbb5f887831cfca39415aae725c387017ae8121276c98be664",
+  "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/04-documents-26.12.png",
+  "sha256": "8400cb2194da1666b7ae990a698fff42f37fbea94767e46fc0518fddd0e68b99",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.5097,
+  "fontPixels": 131,
+  "lineFontPixels": [
+    131,
+    131
+  ],
+  "frame": [
+    157,
+    157,
+    891,
+    1809
+  ]
+}
