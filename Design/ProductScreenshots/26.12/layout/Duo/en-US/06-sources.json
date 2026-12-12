@@ -2,49 +2,50 @@
   "device": "Duo",
   "locale": "en-US",
   "scene": "06-sources",
-  "title": "Reasoning steps|Clear at every step",
+  "title": "Palmi’s toolbox",
   "titleLines": [
-    "Reasoning steps",
-    "Clear at every step"
+    "Palmi’s toolbox"
   ],
   "titleBounds": [
     171,
-    70,
-    1631,
-    431
+    110,
+    1498,
+    264
   ],
   "lineBounds": [
     [
       171,
-      70,
-      1446,
-      233
-    ],
-    [
-      171,
-      260,
-      1631,
-      431
+      110,
+      1498,
+      264
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/Duo/en-US/06-sources.png",
-  "sourceSHA256": "136087c5c27c0f6934b928391a50339d2fd9f8c1147662f185f4d612ff68b294",
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/06-sources.png",
+  "sourceSHA256": "e23c7d75ba952124edee1795fd75fc39cabd6f1d5885c81d20d7822d337f2c16",
   "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/06-sources-26.12.png",
-  "sha256": "6d13ed83271927e2d8852c7deb2538f6be98fb897fe00b2f157f78dd3f0987fc",
+  "sha256": "473f94084d7773ce304c4915ec796505516a46797c45546509532316e0b130d0",
   "dimensions": [
     2853,
     2007
   ],
-  "deviceArea": 0.4998,
-  "fontPixels": 171,
+  "deviceArea": 0.5949,
+  "fontPixels": 204,
   "lineFontPixels": [
-    171,
-    171
+    204
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi’s toolbox",
+        "font": "Source Serif 4",
+        "px": 204
+      }
+    ]
   ],
   "frame": [
-    426,
-    491,
-    2000,
-    1431
+    335,
+    363,
+    2182,
+    1561
   ]
 }

@@ -1,0 +1,86 @@
+{
+  "device": "Duo",
+  "locale": "zh-Hans",
+  "scene": "02-results",
+  "title": "多彩的图表🫶🥰🌈|告别枯燥 Markdown",
+  "titleLines": [
+    "多彩的图表🫶🥰🌈",
+    "告别枯燥 Markdown"
+  ],
+  "titleBounds": [
+    602,
+    70,
+    2165,
+    431
+  ],
+  "lineBounds": [
+    [
+      708,
+      70,
+      2059,
+      239
+    ],
+    [
+      602,
+      270,
+      2165,
+      431
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/02-results.png",
+  "sourceSHA256": "f15a8ab050e5175bc71073bbf815ceb16e7c1159f29187b2e0127209cd00585e",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/02-results-26.12.png",
+  "sha256": "cf9e5d28ec0053670d9717a4a37f5eac80e0ba612610ad70cd5c2fe62ae81942",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.4996,
+  "fontPixels": 170,
+  "lineFontPixels": [
+    170,
+    170
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "多彩的图表",
+        "font": "Noto Serif SC",
+        "px": 170
+      },
+      {
+        "text": "🫶",
+        "font": "Apple Color Emoji",
+        "px": 170
+      },
+      {
+        "text": "🥰",
+        "font": "Apple Color Emoji",
+        "px": 170
+      },
+      {
+        "text": "🌈",
+        "font": "Apple Color Emoji",
+        "px": 170
+      }
+    ],
+    [
+      {
+        "text": "告别枯燥 ",
+        "font": "Noto Serif SC",
+        "px": 170
+      },
+      {
+        "text": "Markdown",
+        "font": "Source Serif 4",
+        "px": 185
+      }
+    ]
+  ],
+  "frame": [
+    426,
+    491,
+    1999,
+    1431
+  ]
+}

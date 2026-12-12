@@ -1,0 +1,51 @@
+{
+  "device": "Duo",
+  "locale": "zh-Hans",
+  "scene": "05-professional",
+  "title": "专业模式",
+  "titleLines": [
+    "专业模式"
+  ],
+  "titleBounds": [
+    125,
+    124,
+    804,
+    289
+  ],
+  "lineBounds": [
+    [
+      125,
+      124,
+      804,
+      289
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/05-professional.png",
+  "sourceSHA256": "3e5bd0b90ff065ba8829011d279ec41c3d48cda26eacb9e1f1cf1e1ee573a863",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/05-professional-26.12.png",
+  "sha256": "c503d975deeb6d62db556097c400b25945141ef723d06d1402135149c0bcc620",
+  "dimensions": [
+    1398,
+    2034
+  ],
+  "deviceArea": 0.5996,
+  "fontPixels": 173,
+  "lineFontPixels": [
+    173
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "专业模式",
+        "font": "Noto Serif SC",
+        "px": 173
+      }
+    ]
+  ],
+  "frame": [
+    143,
+    390,
+    1110,
+    1536
+  ]
+}

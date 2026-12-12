@@ -1,0 +1,55 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / Duo-zh-04-menu.jpg",
+  "sourceSha256": "e75365a27141a1097fb024a74e0de9c203ab8fd989ede14af3e0a790d2a5033d",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
+  "crop": {
+    "left": 1024,
+    "top": 259,
+    "width": 2310,
+    "height": 1652
+  },
+  "detectedHardwareBounds": {
+    "left": 1029,
+    "top": 264,
+    "width": 2300,
+    "height": 1642
+  },
+  "detection": {
+    "bounds": {
+      "left": 1029,
+      "top": 264,
+      "width": 2300,
+      "height": 1642
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 1029,
+        "top": 264,
+        "width": 2300,
+        "height": 1642,
+        "pixels": 338449
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 174,
+    "whiteChroma": 22
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 88045,
+  "cropSha256": "1a7856017b6c2b0fde502af4ecef56e455dfbd1e4a010c2c73ccb47807ee15cb",
+  "output": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/04-files.png"
+}

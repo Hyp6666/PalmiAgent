@@ -2,35 +2,35 @@
   "device": "Duo",
   "locale": "en-US",
   "scene": "08-models",
-  "title": "Model setup|Three major protocols",
+  "title": "Model setup|Three API formats",
   "titleLines": [
     "Model setup",
-    "Three major protocols"
+    "Three API formats"
   ],
   "titleBounds": [
-    729,
-    1596,
-    2122,
-    1914
+    856,
+    1614,
+    1995,
+    1898
   ],
   "lineBounds": [
     [
       1048,
-      1596,
+      1614,
       1802,
-      1743
+      1761
     ],
     [
-      729,
-      1767,
-      2122,
-      1914
+      856,
+      1785,
+      1995,
+      1898
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png",
-  "sourceSHA256": "894e5613da1b8b8da97c1faca34a6a1206900d6727dff297dfbc0a72ace82898",
+  "sourceSHA256": "70b34e61c88a409589a84cf474da3b6d0e1e3b02d3355244265ade2fa3f91a30",
   "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/08-models-26.12.png",
-  "sha256": "5cbeac455f00646beb206f8257fc37634c689e983136c1acacc9257a5f45a239",
+  "sha256": "82424099adaf9798aabbf3fe3fc3676acd73ffc3013f8974248be531fe6e1ea1",
   "dimensions": [
     2853,
     2007
@@ -40,6 +40,22 @@
   "lineFontPixels": [
     148,
     148
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Model setup",
+        "font": "Source Serif 4",
+        "px": 148
+      }
+    ],
+    [
+      {
+        "text": "Three API formats",
+        "font": "Source Serif 4",
+        "px": 148
+      }
+    ]
   ],
   "frame": [
     424,

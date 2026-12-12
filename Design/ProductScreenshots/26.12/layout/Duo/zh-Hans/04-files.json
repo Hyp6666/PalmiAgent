@@ -1,0 +1,61 @@
+{
+  "device": "Duo",
+  "locale": "zh-Hans",
+  "scene": "04-files",
+  "title": "文档编辑与 PDF 导出",
+  "titleLines": [
+    "文档编辑与 PDF 导出"
+  ],
+  "titleBounds": [
+    674,
+    1703,
+    2178,
+    1856
+  ],
+  "lineBounds": [
+    [
+      674,
+      1703,
+      2178,
+      1856
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/04-files.png",
+  "sourceSHA256": "1a7856017b6c2b0fde502af4ecef56e455dfbd1e4a010c2c73ccb47807ee15cb",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/04-files-26.12.png",
+  "sha256": "0b5298ab638fb759d11b7af76de997911e1491ab98846f27df118d356cc92ba6",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.5756,
+  "fontPixels": 162,
+  "lineFontPixels": [
+    162
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "文档编辑与 ",
+        "font": "Noto Serif SC",
+        "px": 162
+      },
+      {
+        "text": "PDF",
+        "font": "Source Serif 4",
+        "px": 177
+      },
+      {
+        "text": " 导出",
+        "font": "Noto Serif SC",
+        "px": 162
+      }
+    ]
+  ],
+  "frame": [
+    353,
+    66,
+    2147,
+    1535
+  ]
+}

@@ -2,49 +2,65 @@
   "device": "Duo",
   "locale": "zh-Hans",
   "scene": "08-models",
-  "title": "模型配置|兼容三个主流协议",
+  "title": "自选模型|兼容三种协议",
   "titleLines": [
-    "模型配置",
-    "兼容三个主流协议"
+    "自选模型",
+    "兼容三种协议"
   ],
   "titleBounds": [
-    837,
+    985,
     1602,
-    2014,
-    1910
+    1866,
+    1909
   ],
   "lineBounds": [
     [
-      1132,
+      1146,
       1602,
-      1719,
+      1706,
       1742
     ],
     [
-      837,
+      985,
       1769,
-      2014,
-      1910
+      1866,
+      1909
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/08-models.png",
-  "sourceSHA256": "0db0e78e53603a49dc8ac567e2c1698eb871d07a94af01681e024136f9af67a0",
+  "sourceSHA256": "ebe7708ff5b708add206667e42eba8b79c57648b8f6046416e46a6347e160cd1",
   "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/08-models-26.12.png",
-  "sha256": "6d8153998b13519276c7f25b5b7d5271ad581c6b36f265fce829760df792f2b3",
+  "sha256": "e71889e98783ae4ad29835d8115fc97d2ec64cd789281ec63762416299bac5fd",
   "dimensions": [
     2853,
     2007
   ],
-  "deviceArea": 0.5025,
+  "deviceArea": 0.5027,
   "fontPixels": 148,
   "lineFontPixels": [
     148,
     148
   ],
+  "typeRuns": [
+    [
+      {
+        "text": "自选模型",
+        "font": "Noto Serif SC",
+        "px": 148
+      }
+    ],
+    [
+      {
+        "text": "兼容三种协议",
+        "font": "Noto Serif SC",
+        "px": 148
+      }
+    ]
+  ],
   "frame": [
-    424,
+    423,
     70,
-    2005,
+    2006,
     1435
   ]
 }

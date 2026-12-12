@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Screenshots/AppStore/26.11-final/raw/Duo/en-US/08-skills.png",
-  "sourceSha256": "239b6ad77341d8774e998b3a6e4df81859818f87d73dd00dcf86c09a22eea21c",
+  "source": "Device Hub window / Duo-en-08-models.jpg",
+  "sourceSha256": "0cc8d643ffeb16906fe4d63cd45a6deae30a63edf0c44f3485df4ababbe0211c",
   "sourceFormat": "jpeg",
   "sourceWidth": 3840,
-  "sourceHeight": 1916,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1166,
-    "top": 239,
-    "width": 2025,
-    "height": 1449
+    "left": 1024,
+    "top": 258,
+    "width": 2310,
+    "height": 1653
   },
   "detectedHardwareBounds": {
-    "left": 1171,
-    "top": 244,
-    "width": 2015,
-    "height": 1439
+    "left": 1029,
+    "top": 263,
+    "width": 2300,
+    "height": 1643
   },
   "detection": {
     "bounds": {
-      "left": 1171,
-      "top": 244,
-      "width": 2015,
-      "height": 1439
+      "left": 1029,
+      "top": 263,
+      "width": 2300,
+      "height": 1643
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1171,
-        "top": 244,
-        "width": 2015,
-        "height": 1439,
-        "pixels": 260240
+        "left": 1029,
+        "top": 263,
+        "width": 2300,
+        "height": 1643,
+        "pixels": 336091
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 69194,
-  "cropSha256": "894e5613da1b8b8da97c1faca34a6a1206900d6727dff297dfbc0a72ace82898",
+  "maskedPixels": 87913,
+  "cropSha256": "70b34e61c88a409589a84cf474da3b6d0e1e3b02d3355244265ade2fa3f91a30",
   "output": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png"
 }

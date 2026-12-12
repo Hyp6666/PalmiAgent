@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Screenshots/AppStore/26.11-final/raw/Duo/zh-Hans/08-skills.png",
-  "sourceSha256": "568dbddcc5fa9666a3970d20d28beda042aeeaa9250f3a6866f047581639470b",
+  "source": "Device Hub window / Duo-zh-08-models.jpg",
+  "sourceSha256": "8e564e4b5973fe34bb03cb6ff3987516a32a273dc620133f11cbdad70c030409",
   "sourceFormat": "jpeg",
   "sourceWidth": 3840,
-  "sourceHeight": 1916,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1166,
-    "top": 239,
-    "width": 2025,
-    "height": 1449
+    "left": 1024,
+    "top": 259,
+    "width": 2309,
+    "height": 1652
   },
   "detectedHardwareBounds": {
-    "left": 1171,
-    "top": 244,
-    "width": 2015,
-    "height": 1439
+    "left": 1029,
+    "top": 264,
+    "width": 2299,
+    "height": 1642
   },
   "detection": {
     "bounds": {
-      "left": 1171,
-      "top": 244,
-      "width": 2015,
-      "height": 1439
+      "left": 1029,
+      "top": 264,
+      "width": 2299,
+      "height": 1642
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1171,
-        "top": 244,
-        "width": 2015,
-        "height": 1439,
-        "pixels": 260240
+        "left": 1029,
+        "top": 264,
+        "width": 2299,
+        "height": 1642,
+        "pixels": 336020
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 69194,
-  "cropSha256": "0db0e78e53603a49dc8ac567e2c1698eb871d07a94af01681e024136f9af67a0",
+  "maskedPixels": 86809,
+  "cropSha256": "ebe7708ff5b708add206667e42eba8b79c57648b8f6046416e46a6347e160cd1",
   "output": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/08-models.png"
 }

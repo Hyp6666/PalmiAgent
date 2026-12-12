@@ -1,0 +1,81 @@
+{
+  "device": "Duo",
+  "locale": "en-US",
+  "scene": "02-results",
+  "title": "Colorful charts 🫶🥰🌈|Goodbye, dull Markdown",
+  "titleLines": [
+    "Colorful charts 🫶🥰🌈",
+    "Goodbye, dull Markdown"
+  ],
+  "titleBounds": [
+    490,
+    70,
+    2278,
+    431
+  ],
+  "lineBounds": [
+    [
+      584,
+      70,
+      2182,
+      237
+    ],
+    [
+      490,
+      264,
+      2278,
+      431
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/02-results.png",
+  "sourceSHA256": "b527f29f688b9aaaa06553dde891516feb819f61d116672f682ffd788fe77883",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/02-results-26.12.png",
+  "sha256": "b846ee06186e2ff75e56d8f5150cec57e5a738c7f244083abfeea13a4c399549",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.4998,
+  "fontPixels": 168,
+  "lineFontPixels": [
+    168,
+    168
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Colorful charts ",
+        "font": "Source Serif 4",
+        "px": 168
+      },
+      {
+        "text": "🫶",
+        "font": "Apple Color Emoji",
+        "px": 168
+      },
+      {
+        "text": "🥰",
+        "font": "Apple Color Emoji",
+        "px": 168
+      },
+      {
+        "text": "🌈",
+        "font": "Apple Color Emoji",
+        "px": 168
+      }
+    ],
+    [
+      {
+        "text": "Goodbye, dull Markdown",
+        "font": "Source Serif 4",
+        "px": 168
+      }
+    ]
+  ],
+  "frame": [
+    426,
+    491,
+    2000,
+    1431
+  ]
+}

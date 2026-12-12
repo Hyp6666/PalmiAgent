@@ -17,9 +17,6 @@ ICC = Path('/System/Library/ColorSync/Profiles/sRGB Profile.icc').read_bytes()
 
 @lru_cache(96)
 def font(f,size,zh):
- # Older Duo reasoning screenshots in the 26.12 manifest use the original sans faces.
- if f=='sans':
-  return ImageFont.truetype(str(SYS/('STHeiti Medium.ttc' if zh else 'Avenir Next.ttc')),size,index=1 if zh else 2)
  if f not in ('serif','italic','display'):
   raise ValueError(f'Unknown cover typeface: {f}')
  if zh:

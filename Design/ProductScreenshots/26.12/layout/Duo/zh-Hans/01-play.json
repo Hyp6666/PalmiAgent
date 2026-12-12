@@ -1,0 +1,71 @@
+{
+  "device": "Duo",
+  "locale": "zh-Hans",
+  "scene": "01-play",
+  "title": "游戏即刻生成🎮|尽情许愿式创造",
+  "titleLines": [
+    "游戏即刻生成🎮",
+    "尽情许愿式创造"
+  ],
+  "titleBounds": [
+    125,
+    118,
+    1185,
+    439
+  ],
+  "lineBounds": [
+    [
+      125,
+      118,
+      1185,
+      267
+    ],
+    [
+      125,
+      294,
+      1181,
+      439
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/01-play.png",
+  "sourceSHA256": "b8827822d0f7e80851d02e29e4fa774fec7c68ea572e7c467189f1e37b938e77",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/01-play-26.12.png",
+  "sha256": "79652590c4ae7b0c7c134809f9e081f87713a2efd29c1223038589864473b3fa",
+  "dimensions": [
+    1398,
+    2034
+  ],
+  "deviceArea": 0.5099,
+  "fontPixels": 152,
+  "lineFontPixels": [
+    152,
+    152
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "游戏即刻生成",
+        "font": "Noto Serif SC",
+        "px": 152
+      },
+      {
+        "text": "🎮",
+        "font": "Apple Color Emoji",
+        "px": 152
+      }
+    ],
+    [
+      {
+        "text": "尽情许愿式创造",
+        "font": "Noto Serif SC",
+        "px": 152
+      }
+    ]
+  ],
+  "frame": [
+    186,
+    518,
+    1024,
+    1416
+  ]
+}

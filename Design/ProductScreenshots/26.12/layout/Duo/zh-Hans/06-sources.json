@@ -2,49 +2,55 @@
   "device": "Duo",
   "locale": "zh-Hans",
   "scene": "06-sources",
-  "title": "推理过程|清晰可见",
+  "title": "Palmi 的工具箱",
   "titleLines": [
-    "推理过程",
-    "清晰可见"
+    "Palmi 的工具箱"
   ],
   "titleBounds": [
     171,
-    78,
-    843,
-    424
+    100,
+    1454,
+    275
   ],
   "lineBounds": [
     [
       171,
-      78,
-      843,
-      235
-    ],
-    [
-      171,
-      266,
-      840,
-      424
+      100,
+      1454,
+      275
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/Duo/zh-Hans/06-sources.png",
-  "sourceSHA256": "c30d2918570ccbecb442a0ce1add96eb2ef3c1218c54ef0b195444764189d5e0",
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/06-sources.png",
+  "sourceSHA256": "e3eb6a9b27863b6c6787e1904b343b783a2d89729c2e67de500041b2ba134c3d",
   "file": "Screenshots/AppStore/26.12/posters/Duo/zh-Hans/06-sources-26.12.png",
-  "sha256": "cf96f63ee2b0753d2d00b380460ab9c38020bbd6e0c2517d30b96bb434ff46ee",
+  "sha256": "6f25d56c7ed529ae6de0bb8b5d547a52c918ecba1aa12ac7ef31d7db39b211e2",
   "dimensions": [
     2853,
     2007
   ],
-  "deviceArea": 0.4998,
-  "fontPixels": 172,
+  "deviceArea": 0.5949,
+  "fontPixels": 186,
   "lineFontPixels": [
-    172,
-    172
+    186
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi",
+        "font": "Source Serif 4",
+        "px": 203
+      },
+      {
+        "text": " 的工具箱",
+        "font": "Noto Serif SC",
+        "px": 186
+      }
+    ]
   ],
   "frame": [
-    426,
-    491,
-    2000,
-    1431
+    335,
+    363,
+    2182,
+    1561
   ]
 }

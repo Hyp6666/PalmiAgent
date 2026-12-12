@@ -1,0 +1,51 @@
+{
+  "device": "Duo",
+  "locale": "en-US",
+  "scene": "04-files",
+  "title": "Document editing & PDF export",
+  "titleLines": [
+    "Document editing & PDF export"
+  ],
+  "titleBounds": [
+    240,
+    1692,
+    2610,
+    1867
+  ],
+  "lineBounds": [
+    [
+      240,
+      1692,
+      2610,
+      1867
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/04-files.png",
+  "sourceSHA256": "ab1240e1e55c96234fbfad774cd3f0bcfc035bac388ae3b388397e007046c917",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/04-files-26.12.png",
+  "sha256": "f45c6f627510f4c7a2e8c0fda18cd2896ccddb4fdd2ee8a51a635fbda1ca872e",
+  "dimensions": [
+    2853,
+    2007
+  ],
+  "deviceArea": 0.575,
+  "fontPixels": 178,
+  "lineFontPixels": [
+    178
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Document editing & PDF export",
+        "font": "Source Serif 4",
+        "px": 178
+      }
+    ]
+  ],
+  "frame": [
+    354,
+    66,
+    2145,
+    1535
+  ]
+}

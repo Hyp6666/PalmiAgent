@@ -326,6 +326,49 @@
   {
     "device": "Duo",
     "locale": "en-US",
+    "id": "02-results",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/02-results.png",
+    "lines": [
+      "Colorful charts 🫶🥰🌈",
+      "Goodbye, dull Markdown"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#183d35",
+      "#fff2c9",
+      "#94b990",
+      "bars",
+      "serif"
+    ],
+    "sha256": "b846ee06186e2ff75e56d8f5150cec57e5a738c7f244083abfeea13a4c399549"
+  },
+  {
+    "device": "Duo",
+    "locale": "en-US",
+    "id": "04-files",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/04-files.png",
+    "lines": [
+      "Document editing & PDF export"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#f4dfa4",
+      "#47331e",
+      "#d2aa60",
+      "paper",
+      "serif"
+    ],
+    "sha256": "f45c6f627510f4c7a2e8c0fda18cd2896ccddb4fdd2ee8a51a635fbda1ca872e"
+  },
+  {
+    "device": "Duo",
+    "locale": "en-US",
     "id": "05-professional",
     "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/05-professional.png",
     "lines": [
@@ -348,10 +391,9 @@
     "device": "Duo",
     "locale": "en-US",
     "id": "06-sources",
-    "source": "Design/ProductScreenshots/26.11-production/crops/Duo/en-US/06-sources.png",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/06-sources.png",
     "lines": [
-      "Reasoning steps",
-      "Clear at every step"
+      "Palmi’s toolbox"
     ],
     "dimensions": [
       2853,
@@ -362,9 +404,9 @@
       "#532e26",
       "#bd745e",
       "steps",
-      "sans"
+      "display"
     ],
-    "sha256": "6d13ed83271927e2d8852c7deb2538f6be98fb897fe00b2f157f78dd3f0987fc"
+    "sha256": "473f94084d7773ce304c4915ec796505516a46797c45546509532316e0b130d0"
   },
   {
     "device": "Duo",
@@ -373,7 +415,7 @@
     "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/08-models.png",
     "lines": [
       "Model setup",
-      "Three major protocols"
+      "Three API formats"
     ],
     "dimensions": [
       2853,
@@ -386,16 +428,101 @@
       "tabs",
       "serif"
     ],
-    "sha256": "5cbeac455f00646beb206f8257fc37634c689e983136c1acacc9257a5f45a239"
+    "sha256": "82424099adaf9798aabbf3fe3fc3676acd73ffc3013f8974248be531fe6e1ea1"
+  },
+  {
+    "device": "Duo",
+    "locale": "zh-Hans",
+    "id": "01-play",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/01-play.png",
+    "lines": [
+      "游戏即刻生成🎮",
+      "尽情许愿式创造"
+    ],
+    "dimensions": [
+      1398,
+      2034
+    ],
+    "style": [
+      "#f2e6d5",
+      "#35271f",
+      "#da542d",
+      "tile",
+      "display"
+    ],
+    "sha256": "79652590c4ae7b0c7c134809f9e081f87713a2efd29c1223038589864473b3fa"
+  },
+  {
+    "device": "Duo",
+    "locale": "zh-Hans",
+    "id": "02-results",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/02-results.png",
+    "lines": [
+      "多彩的图表🫶🥰🌈",
+      "告别枯燥 Markdown"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#183d35",
+      "#fff2c9",
+      "#94b990",
+      "bars",
+      "serif"
+    ],
+    "sha256": "cf9e5d28ec0053670d9717a4a37f5eac80e0ba612610ad70cd5c2fe62ae81942"
+  },
+  {
+    "device": "Duo",
+    "locale": "zh-Hans",
+    "id": "04-files",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/04-files.png",
+    "lines": [
+      "文档编辑与 PDF 导出"
+    ],
+    "dimensions": [
+      2853,
+      2007
+    ],
+    "style": [
+      "#f4dfa4",
+      "#47331e",
+      "#d2aa60",
+      "paper",
+      "serif"
+    ],
+    "sha256": "0b5298ab638fb759d11b7af76de997911e1491ab98846f27df118d356cc92ba6"
+  },
+  {
+    "device": "Duo",
+    "locale": "zh-Hans",
+    "id": "05-professional",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/05-professional.png",
+    "lines": [
+      "专业模式"
+    ],
+    "dimensions": [
+      1398,
+      2034
+    ],
+    "style": [
+      "#343747",
+      "#f8e9df",
+      "#a99cb9",
+      "dial",
+      "italic"
+    ],
+    "sha256": "c503d975deeb6d62db556097c400b25945141ef723d06d1402135149c0bcc620"
   },
   {
     "device": "Duo",
     "locale": "zh-Hans",
     "id": "06-sources",
-    "source": "Design/ProductScreenshots/26.11-production/crops/Duo/zh-Hans/06-sources.png",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/06-sources.png",
     "lines": [
-      "推理过程",
-      "清晰可见"
+      "Palmi 的工具箱"
     ],
     "dimensions": [
       2853,
@@ -406,9 +533,9 @@
       "#532e26",
       "#bd745e",
       "steps",
-      "sans"
+      "display"
     ],
-    "sha256": "cf96f63ee2b0753d2d00b380460ab9c38020bbd6e0c2517d30b96bb434ff46ee"
+    "sha256": "6f25d56c7ed529ae6de0bb8b5d547a52c918ecba1aa12ac7ef31d7db39b211e2"
   },
   {
     "device": "Duo",
@@ -416,8 +543,8 @@
     "id": "08-models",
     "source": "Design/ProductScreenshots/26.12/crops/Duo/zh-Hans/08-models.png",
     "lines": [
-      "模型配置",
-      "兼容三个主流协议"
+      "自选模型",
+      "兼容三种协议"
     ],
     "dimensions": [
       2853,
@@ -430,7 +557,7 @@
       "tabs",
       "serif"
     ],
-    "sha256": "6d8153998b13519276c7f25b5b7d5271ad581c6b36f265fce829760df792f2b3"
+    "sha256": "e71889e98783ae4ad29835d8115fc97d2ec64cd789281ec63762416299bac5fd"
   },
   {
     "device": "iPad",
