@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / DI-zh-professional.jpg",
-  "sourceSha256": "abb9fff32ff2756c692b08615b36dbd087a847a348994b7cf7076c59ee6f2f20",
+  "source": "Device Hub window / DI-zh-05.jpg",
+  "sourceSha256": "ab4ae8f2aca83e8091df66a6fed7175e6ecd8686bd5ec027936c75719202e127",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1525,
-    "top": 366,
-    "width": 485,
-    "height": 985
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
   },
   "detectedHardwareBounds": {
-    "left": 1530,
-    "top": 371,
-    "width": 475,
-    "height": 975
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
   },
   "detection": {
     "bounds": {
-      "left": 1530,
-      "top": 371,
-      "width": 475,
-      "height": 975
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1530,
-        "top": 371,
-        "width": 475,
-        "height": 975,
-        "pixels": 45718
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166084
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 24858,
-  "cropSha256": "37541e95c6855c8e6060b9b95de149fdc3ad94c7ee86fcb038dd154a5908bd14",
+  "maskedPixels": 78188,
+  "cropSha256": "84bd6ce2061bf350c312391393bc586e91b6e4559623aa5d26a69108e2614438",
   "output": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/05-professional.png"
 }

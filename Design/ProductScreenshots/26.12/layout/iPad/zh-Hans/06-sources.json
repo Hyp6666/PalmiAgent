@@ -2,49 +2,55 @@
   "device": "iPad",
   "locale": "zh-Hans",
   "scene": "06-sources",
-  "title": "推理过程|清晰可见",
+  "title": "Palmi 的工具箱",
   "titleLines": [
-    "推理过程",
-    "清晰可见"
+    "Palmi 的工具箱"
   ],
   "titleBounds": [
     165,
-    80,
-    856,
-    436
+    102,
+    1481,
+    283
   ],
   "lineBounds": [
     [
       165,
-      80,
-      856,
-      241
-    ],
-    [
-      165,
-      273,
-      854,
-      436
+      102,
+      1481,
+      283
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/06-sources.png",
-  "sourceSHA256": "c79cd060f3acbaae9c6c2237f15c87413c67291784c0b5940dd0576e5f463aeb",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/06-sources.png",
+  "sourceSHA256": "fe67bc84aafa35b74805fac766099a8f5789b618aa2bc0982be8eff9f9275cf3",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/06-sources-26.12.png",
-  "sha256": "28e7a2f80eec14db26639df010c94fae0686fc54744c125b6b79b24027008fd5",
+  "sha256": "7e5ed0624a82c89fb7f248591d74e13f82d0974768b379f73ddab7add609cc4c",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.497,
-  "fontPixels": 177,
+  "deviceArea": 0.5918,
+  "fontPixels": 191,
   "lineFontPixels": [
-    177,
-    177
+    191
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi",
+        "font": "Source Serif 4",
+        "px": 208
+      },
+      {
+        "text": " 的工具箱",
+        "font": "Noto Serif SC",
+        "px": 191
+      }
+    ]
   ],
   "frame": [
-    416,
-    505,
-    1918,
-    1472
+    329,
+    373,
+    2093,
+    1606
   ]
 }

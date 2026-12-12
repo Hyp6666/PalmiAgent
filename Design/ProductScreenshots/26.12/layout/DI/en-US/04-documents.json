@@ -2,49 +2,65 @@
   "device": "DI",
   "locale": "en-US",
   "scene": "04-documents",
-  "title": "From chat to PDF|Sunday brunch, on paper",
+  "title": "PDFs|made to order",
   "titleLines": [
-    "From chat to PDF",
-    "Sunday brunch, on paper"
+    "PDFs",
+    "made to order"
   ],
   "titleBounds": [
-    108,
-    2194,
-    1096,
-    2403
+    198,
+    2191,
+    1007,
+    2407
   ],
   "lineBounds": [
     [
-      108,
-      2194,
-      1096,
-      2296
+      462,
+      2191,
+      742,
+      2283
     ],
     [
-      111,
-      2311,
-      1093,
-      2403
+      198,
+      2305,
+      1007,
+      2407
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/04-documents.png",
-  "sourceSHA256": "7aa157ed7813ce124a5bbadb1903c3e52b51aa27aa7a7e631b394b215d20a030",
+  "sourceSHA256": "8db17b3268e59e3c6514a566cd320df354b0ba6fa15db0df6ce6ac6319ce3e8f",
   "file": "Screenshots/AppStore/26.12/posters/DI/en-US/04-documents-26.12.png",
-  "sha256": "e6864486cf2007222fa832637d682bcfba97890dcf24a65c51b77930818f39aa",
+  "sha256": "ad1d709d5bca4388ea040ceb3e86b0a52fdd80a140995717949c7cb3a9f70527",
   "dimensions": [
     1206,
     2622
   ],
-  "deviceArea": 0.5097,
+  "deviceArea": 0.5086,
   "fontPixels": 136,
   "lineFontPixels": [
     136,
-    92
+    136
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "PDFs",
+        "font": "Source Serif 4",
+        "px": 136
+      }
+    ],
+    [
+      {
+        "text": "made to order",
+        "font": "Source Serif 4",
+        "px": 136
+      }
+    ]
   ],
   "frame": [
+    158,
     157,
-    157,
-    891,
+    889,
     1809
   ]
 }

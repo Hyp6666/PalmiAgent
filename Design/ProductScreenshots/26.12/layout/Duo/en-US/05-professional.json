@@ -2,49 +2,50 @@
   "device": "Duo",
   "locale": "en-US",
   "scene": "05-professional",
-  "title": "Professional Mode|A desktop-style agent",
+  "title": "Professional Mode",
   "titleLines": [
-    "Professional Mode",
-    "A desktop-style agent"
+    "Professional Mode"
   ],
   "titleBounds": [
     125,
-    150,
-    1270,
-    405
+    144,
+    1269,
+    270
   ],
   "lineBounds": [
     [
       125,
-      150,
+      144,
       1269,
-      276
-    ],
-    [
-      125,
-      295,
-      1270,
-      405
+      270
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/05-professional.png",
-  "sourceSHA256": "2dbb6ba34dd75d0c35e09f45f2b87cfdd182bc950fb23bf20682a1bb859fc3cb",
+  "sourceSHA256": "76430aeeb652cf37cf2baad76affbc0c050d8c7d47cca425078373e9064fc1b5",
   "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/05-professional-26.12.png",
-  "sha256": "c03e2ba1ab955d99f4596f3630f6e4610add005d56d4fd7af13dd5ffc9cfbd7d",
+  "sha256": "42d3cd47ccddeeb242f0419f0e28c643a572044ec9600cb907e4902de8126756",
   "dimensions": [
     1398,
     2034
   ],
-  "deviceArea": 0.5094,
+  "deviceArea": 0.5996,
   "fontPixels": 137,
   "lineFontPixels": [
-    137,
-    120
+    137
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Professional Mode",
+        "font": "Baskerville",
+        "px": 137
+      }
+    ]
   ],
   "frame": [
-    187,
-    518,
-    1023,
-    1416
+    143,
+    390,
+    1110,
+    1536
   ]
 }

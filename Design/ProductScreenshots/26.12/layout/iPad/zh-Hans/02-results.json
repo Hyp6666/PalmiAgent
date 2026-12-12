@@ -2,15 +2,15 @@
   "device": "iPad",
   "locale": "zh-Hans",
   "scene": "02-results",
-  "title": "多彩的图表🫶🥰🌈|告别枯燥Markdown",
+  "title": "多彩的图表🫶🥰🌈|告别枯燥 Markdown",
   "titleLines": [
     "多彩的图表🫶🥰🌈",
-    "告别枯燥Markdown"
+    "告别枯燥 Markdown"
   ],
   "titleBounds": [
-    510,
+    531,
     72,
-    2159,
+    2138,
     442
   ],
   "lineBounds": [
@@ -21,16 +21,16 @@
       246
     ],
     [
-      510,
+      531,
       277,
-      2159,
+      2138,
       442
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/02-results.png",
-  "sourceSHA256": "b55924aac8b2c96a6ccd4d7235e1f80d5b23c7bc7e5972cbcda83f5bb8c93ae0",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/02-results.png",
+  "sourceSHA256": "1ee6d0b97dc3625bea6a46f7900f3b2be02110a2411893a5549401e4353f47ea",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/02-results-26.12.png",
-  "sha256": "32d6ad54a2d3ba0bdb3fef61c78e0b7801351990a7f3794197241f757374449c",
+  "sha256": "b2a6ac04e358b226a19b0ab5e9188af61d3f286936d978b6cf3aef080b02c573",
   "dimensions": [
     2752,
     2064
@@ -40,6 +40,42 @@
   "lineFontPixels": [
     174,
     174
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "多彩的图表",
+        "font": "Noto Serif SC",
+        "px": 174
+      },
+      {
+        "text": "🫶",
+        "font": "Apple Color Emoji",
+        "px": 174
+      },
+      {
+        "text": "🥰",
+        "font": "Apple Color Emoji",
+        "px": 174
+      },
+      {
+        "text": "🌈",
+        "font": "Apple Color Emoji",
+        "px": 174
+      }
+    ],
+    [
+      {
+        "text": "告别枯燥 ",
+        "font": "Noto Serif SC",
+        "px": 174
+      },
+      {
+        "text": "Markdown",
+        "font": "Source Serif 4",
+        "px": 190
+      }
+    ]
   ],
   "frame": [
     416,

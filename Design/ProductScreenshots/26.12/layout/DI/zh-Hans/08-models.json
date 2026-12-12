@@ -1,0 +1,66 @@
+{
+  "device": "DI",
+  "locale": "zh-Hans",
+  "scene": "08-models",
+  "title": "自选模型|兼容三种协议",
+  "titleLines": [
+    "自选模型",
+    "兼容三种协议"
+  ],
+  "titleBounds": [
+    212,
+    2164,
+    993,
+    2435
+  ],
+  "lineBounds": [
+    [
+      354,
+      2164,
+      850,
+      2287
+    ],
+    [
+      212,
+      2311,
+      993,
+      2435
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/08-models.png",
+  "sourceSHA256": "6ab8db8694b9a607a48709604f544ffb4673f3175c4d5a83375ef64031ae6f68",
+  "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/08-models-26.12.png",
+  "sha256": "16a863d27ae82cac1102c3cd300e731c4f045f2f7c59fd1f9054987c417f3504",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.5086,
+  "fontPixels": 131,
+  "lineFontPixels": [
+    131,
+    131
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "自选模型",
+        "font": "Noto Serif SC",
+        "px": 131
+      }
+    ],
+    [
+      {
+        "text": "兼容三种协议",
+        "font": "Noto Serif SC",
+        "px": 131
+      }
+    ]
+  ],
+  "frame": [
+    158,
+    157,
+    889,
+    1809
+  ]
+}

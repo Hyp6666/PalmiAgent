@@ -1,0 +1,86 @@
+{
+  "device": "DI",
+  "locale": "zh-Hans",
+  "scene": "02-results",
+  "title": "多彩的图表🫶🥰🌈|告别枯燥 Markdown",
+  "titleLines": [
+    "多彩的图表🫶🥰🌈",
+    "告别枯燥 Markdown"
+  ],
+  "titleBounds": [
+    110,
+    236,
+    1095,
+    480
+  ],
+  "lineBounds": [
+    [
+      110,
+      236,
+      1095,
+      360
+    ],
+    [
+      111,
+      379,
+      1093,
+      480
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/02-results.png",
+  "sourceSHA256": "28cb74c10f21c0b9d884ac1a01db378efd75c78656786a3a0f7ec1647629807b",
+  "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/02-results-26.12.png",
+  "sha256": "fa6ca13010dffc6bcc58beb384c97525c2f47bfaaede1915387cd2f82985a3c2",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.5171,
+  "fontPixels": 124,
+  "lineFontPixels": [
+    124,
+    106
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "多彩的图表",
+        "font": "Noto Serif SC",
+        "px": 124
+      },
+      {
+        "text": "🫶",
+        "font": "Apple Color Emoji",
+        "px": 124
+      },
+      {
+        "text": "🥰",
+        "font": "Apple Color Emoji",
+        "px": 124
+      },
+      {
+        "text": "🌈",
+        "font": "Apple Color Emoji",
+        "px": 124
+      }
+    ],
+    [
+      {
+        "text": "告别枯燥 ",
+        "font": "Noto Serif SC",
+        "px": 106
+      },
+      {
+        "text": "Markdown",
+        "font": "Source Serif 4",
+        "px": 116
+      }
+    ]
+  ],
+  "frame": [
+    154,
+    668,
+    896,
+    1825
+  ]
+}

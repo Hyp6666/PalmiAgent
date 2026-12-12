@@ -2,11 +2,55 @@
   {
     "device": "DI",
     "locale": "en-US",
+    "id": "01-play",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/01-play.png",
+    "lines": [
+      "Instant games 🎮",
+      "Built right in chat"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#f2e6d5",
+      "#35271f",
+      "#da542d",
+      "tile",
+      "display"
+    ],
+    "sha256": "170ea6bda8a93c27922d6ed5285fda8b536934a21d24163d7825b4482124445f"
+  },
+  {
+    "device": "DI",
+    "locale": "en-US",
+    "id": "02-results",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/02-results.png",
+    "lines": [
+      "Colorful charts 🫶🥰🌈",
+      "Goodbye, dull Markdown"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#183d35",
+      "#fff2c9",
+      "#94b990",
+      "bars",
+      "serif"
+    ],
+    "sha256": "6c68a5ec28c6b16e253dcff518c2bec766a04055f1ae0718a895565d5c1ccc75"
+  },
+  {
+    "device": "DI",
+    "locale": "en-US",
     "id": "04-documents",
     "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/04-documents.png",
     "lines": [
-      "From chat to PDF",
-      "Sunday brunch, on paper"
+      "PDFs",
+      "made to order"
     ],
     "dimensions": [
       1206,
@@ -19,7 +63,7 @@
       "paper",
       "serif"
     ],
-    "sha256": "e6864486cf2007222fa832637d682bcfba97890dcf24a65c51b77930818f39aa"
+    "sha256": "ad1d709d5bca4388ea040ceb3e86b0a52fdd80a140995717949c7cb3a9f70527"
   },
   {
     "device": "DI",
@@ -27,8 +71,7 @@
     "id": "05-professional",
     "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/05-professional.png",
     "lines": [
-      "Professional Mode",
-      "Your project workspace"
+      "Professional Mode"
     ],
     "dimensions": [
       1206,
@@ -41,7 +84,28 @@
       "dial",
       "italic"
     ],
-    "sha256": "1c55f73e9eb436afe3c7832de5998014907187126648d78595db7f5c2e351cfc"
+    "sha256": "136afeeb0720ce04624f9d72c4a53185aedf3aecf39317567cc2b219afe7c868"
+  },
+  {
+    "device": "DI",
+    "locale": "en-US",
+    "id": "06-sources",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/06-sources.png",
+    "lines": [
+      "Palmi’s toolbox"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#f0e5dc",
+      "#532e26",
+      "#bd745e",
+      "steps",
+      "display"
+    ],
+    "sha256": "c39fa5a8d1473b033ad32bc035fd2ea7b864e266709ab78a2be9e3a09acfaeda"
   },
   {
     "device": "DI",
@@ -49,8 +113,7 @@
     "id": "07-face",
     "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/07-face.png",
     "lines": [
-      "Meet Palmi",
-      "Pick a finish"
+      "Palmi’s wardrobe"
     ],
     "dimensions": [
       1206,
@@ -63,7 +126,73 @@
       "moon",
       "italic"
     ],
-    "sha256": "fe00ea131cd3d1d3623fc2add707416a959764585e81209af83ad1b31079ebcf"
+    "sha256": "2c6b3960afba86adcfc4155a4ba7ac29eff74caba02492acca74a3f1fc79a08e"
+  },
+  {
+    "device": "DI",
+    "locale": "en-US",
+    "id": "08-models",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/08-models.png",
+    "lines": [
+      "Model setup",
+      "Three API formats"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#254868",
+      "#fff2d8",
+      "#c0a989",
+      "tabs",
+      "serif"
+    ],
+    "sha256": "449311388b18e6ac85f2ff82db525847f529d282c693b3bfaf866de164a392ce"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "01-play",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/01-play.png",
+    "lines": [
+      "游戏即刻生成🎮",
+      "尽情许愿式创造"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#f2e6d5",
+      "#35271f",
+      "#da542d",
+      "tile",
+      "display"
+    ],
+    "sha256": "4b83853a4e1a2e1405c64e3ea2909bdafaff025f431e96750abd0d47bcaddafe"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "02-results",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/02-results.png",
+    "lines": [
+      "多彩的图表🫶🥰🌈",
+      "告别枯燥 Markdown"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#183d35",
+      "#fff2c9",
+      "#94b990",
+      "bars",
+      "serif"
+    ],
+    "sha256": "fa6ca13010dffc6bcc58beb384c97525c2f47bfaaede1915387cd2f82985a3c2"
   },
   {
     "device": "DI",
@@ -71,8 +200,8 @@
     "id": "04-documents",
     "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/04-documents.png",
     "lines": [
-      "一句话做茶单",
-      "在对话里排好版"
+      "许愿式排版",
+      "直出 PDF"
     ],
     "dimensions": [
       1206,
@@ -85,7 +214,7 @@
       "paper",
       "serif"
     ],
-    "sha256": "63a7e5359bcc585e39bef275a69059733f35b65e6d0c8e862b84d9a9406231d8"
+    "sha256": "c34beef83f20021707bedae980a8dfa739fb4a595cc6c395e1822191d5af4b92"
   },
   {
     "device": "DI",
@@ -93,8 +222,7 @@
     "id": "05-professional",
     "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/05-professional.png",
     "lines": [
-      "专业模式",
-      "项目随身带"
+      "专业模式"
     ],
     "dimensions": [
       1206,
@@ -107,7 +235,28 @@
       "dial",
       "italic"
     ],
-    "sha256": "ada3c7dd00978e881efd04ebe4678f510b68159ecb950861f85f757823bd0ee7"
+    "sha256": "63e4e90d0a599313ed3442ce6f3887ef8c0102bae1dbd045f46e56155f398f52"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "06-sources",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/06-sources.png",
+    "lines": [
+      "Palmi 的工具箱"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#f0e5dc",
+      "#532e26",
+      "#bd745e",
+      "steps",
+      "display"
+    ],
+    "sha256": "38d5229bd2e7917139ec662791b1992a7a519dbde18c6827d8383ced63cb0915"
   },
   {
     "device": "DI",
@@ -115,8 +264,7 @@
     "id": "07-face",
     "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/07-face.png",
     "lines": [
-      "大 Palmi！",
-      "今天什么造型？"
+      "大 Palmi 的衣橱"
     ],
     "dimensions": [
       1206,
@@ -129,7 +277,51 @@
       "moon",
       "italic"
     ],
-    "sha256": "d2ec947916b782f2a16b7183a3ecf9da1b99a7ab7eb55b81bc276ebf10151d7e"
+    "sha256": "4a9de3884a0a44290724ba79aa1af262e6a3487dfa78166e3a79cabc98fad9bc"
+  },
+  {
+    "device": "DI",
+    "locale": "zh-Hans",
+    "id": "08-models",
+    "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/08-models.png",
+    "lines": [
+      "自选模型",
+      "兼容三种协议"
+    ],
+    "dimensions": [
+      1206,
+      2622
+    ],
+    "style": [
+      "#254868",
+      "#fff2d8",
+      "#c0a989",
+      "tabs",
+      "serif"
+    ],
+    "sha256": "16a863d27ae82cac1102c3cd300e731c4f045f2f7c59fd1f9054987c417f3504"
+  },
+  {
+    "device": "Duo",
+    "locale": "en-US",
+    "id": "01-play",
+    "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/01-play.png",
+    "lines": [
+      "Instant games 🎮",
+      "Built right in chat"
+    ],
+    "dimensions": [
+      1398,
+      2034
+    ],
+    "style": [
+      "#f2e6d5",
+      "#35271f",
+      "#da542d",
+      "tile",
+      "display"
+    ],
+    "sha256": "909d1628fca0afbdf634a9788d25b24bb00d4511acd2a45b812eac76dd33f83c"
   },
   {
     "device": "Duo",
@@ -137,8 +329,7 @@
     "id": "05-professional",
     "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/05-professional.png",
     "lines": [
-      "Professional Mode",
-      "A desktop-style agent"
+      "Professional Mode"
     ],
     "dimensions": [
       1398,
@@ -151,7 +342,7 @@
       "dial",
       "italic"
     ],
-    "sha256": "c03e2ba1ab955d99f4596f3630f6e4610add005d56d4fd7af13dd5ffc9cfbd7d"
+    "sha256": "42d3cd47ccddeeb242f0419f0e28c643a572044ec9600cb907e4902de8126756"
   },
   {
     "device": "Duo",
@@ -244,8 +435,30 @@
   {
     "device": "iPad",
     "locale": "en-US",
+    "id": "01-play",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/01-play.png",
+    "lines": [
+      "Instant games 🎮",
+      "Built right in chat"
+    ],
+    "dimensions": [
+      2752,
+      2064
+    ],
+    "style": [
+      "#f2e6d5",
+      "#35271f",
+      "#da542d",
+      "tile",
+      "display"
+    ],
+    "sha256": "0f79f9b781cb75e9a94e8045e1c5abb2fe24da1f0a396683e223498106263f1c"
+  },
+  {
+    "device": "iPad",
+    "locale": "en-US",
     "id": "02-results",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/02-results.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/02-results.png",
     "lines": [
       "Colorful charts 🫶🥰🌈",
       "Goodbye, dull Markdown"
@@ -261,16 +474,15 @@
       "bars",
       "serif"
     ],
-    "sha256": "72e040a828154c4018fcc824efc848d0b1d136f5bd26b282f20af4b4ea7b67eb"
+    "sha256": "1ee64eb464c714c08479f8a9c77663bd72bdaf366a30f9887183bdf916c78bb6"
   },
   {
     "device": "iPad",
     "locale": "en-US",
     "id": "04-files",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/04-files.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/04-files.png",
     "lines": [
-      "File management",
-      "Ready for real work"
+      "Document editing & PDF export"
     ],
     "dimensions": [
       2752,
@@ -283,16 +495,16 @@
       "paper",
       "serif"
     ],
-    "sha256": "619d55ad0a9a3aba9fecb0ba145a75ab041833abfe331f9893d36a263bed8446"
+    "sha256": "684e2b81f904d9957e356ea18946aa894559d7ba6e5e16708e4aa548ae1b1ca2"
   },
   {
     "device": "iPad",
     "locale": "en-US",
     "id": "05-models",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/05-models.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/05-models.png",
     "lines": [
-      "Professional Mode",
-      "A desktop-style agent"
+      "Professional",
+      "Mode"
     ],
     "dimensions": [
       2752,
@@ -305,16 +517,15 @@
       "dial",
       "italic"
     ],
-    "sha256": "b29e3f1d62ae03c3badfe4ba29d959616588908fa2b0a62733ceb73a44d4ed8f"
+    "sha256": "2cfe802678207935740305abca436d36761009151c9a49985d612ebe9ca6014a"
   },
   {
     "device": "iPad",
     "locale": "en-US",
     "id": "06-sources",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/06-sources.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/06-sources.png",
     "lines": [
-      "Reasoning steps",
-      "Clear at every step"
+      "Palmi’s toolbox"
     ],
     "dimensions": [
       2752,
@@ -325,9 +536,9 @@
       "#532e26",
       "#bd745e",
       "steps",
-      "sans"
+      "display"
     ],
-    "sha256": "b79a5bb567678b016a573e3bdc42fdf6a5db1fdf83be77fdf525f48028fc339f"
+    "sha256": "15824af1190899d902e831f94dd7bf8ddd90559b7d365586c515bed4f7fb72e0"
   },
   {
     "device": "iPad",
@@ -335,8 +546,8 @@
     "id": "07-face",
     "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/07-face.png",
     "lines": [
-      "Meet Palmi",
-      "Pick a finish"
+      "Palmi’s",
+      "wardrobe"
     ],
     "dimensions": [
       2752,
@@ -349,7 +560,7 @@
       "moon",
       "italic"
     ],
-    "sha256": "90cdbea1382db08dd74a90edebdeb1050e64e0f848551a1055434d566fe35dcc"
+    "sha256": "0426843b7ad56151bb80c6be5039b5fbc704afb998c483e953eabeca2464e5c4"
   },
   {
     "device": "iPad",
@@ -358,7 +569,7 @@
     "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/08-models.png",
     "lines": [
       "Model setup",
-      "Three major protocols"
+      "Three API formats"
     ],
     "dimensions": [
       2752,
@@ -371,7 +582,7 @@
       "tabs",
       "serif"
     ],
-    "sha256": "dccbb56f1d616b26e031acc64ed7a5b8b060dd5bf90b61c553f460aa8565779f"
+    "sha256": "cdf23c64faff8db1beda730edfc68e558f7a415234a7207ee929ad146edbda6a"
   },
   {
     "device": "iPad",
@@ -399,7 +610,7 @@
     "device": "iPad",
     "locale": "zh-Hans",
     "id": "01-play",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/01-play.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/01-play.png",
     "lines": [
       "游戏即刻生成🎮",
       "尽情许愿式创造"
@@ -413,18 +624,18 @@
       "#35271f",
       "#da542d",
       "tile",
-      "sans"
+      "display"
     ],
-    "sha256": "9a6095b0c98245e64c829f5d03adbc1d4c2aeeeadc782f98e161da9e2e7a0224"
+    "sha256": "4722af496fe93c6d7b15c3491e089dbb521d0c79fc44365e2983e1fc9e0590ac"
   },
   {
     "device": "iPad",
     "locale": "zh-Hans",
     "id": "02-results",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/02-results.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/02-results.png",
     "lines": [
       "多彩的图表🫶🥰🌈",
-      "告别枯燥Markdown"
+      "告别枯燥 Markdown"
     ],
     "dimensions": [
       2752,
@@ -437,16 +648,15 @@
       "bars",
       "serif"
     ],
-    "sha256": "32d6ad54a2d3ba0bdb3fef61c78e0b7801351990a7f3794197241f757374449c"
+    "sha256": "b2a6ac04e358b226a19b0ab5e9188af61d3f286936d978b6cf3aef080b02c573"
   },
   {
     "device": "iPad",
     "locale": "zh-Hans",
     "id": "04-files",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/04-files.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/04-files.png",
     "lines": [
-      "文件管理系统",
-      "成熟好用"
+      "文档编辑与 PDF 导出"
     ],
     "dimensions": [
       2752,
@@ -459,16 +669,15 @@
       "paper",
       "serif"
     ],
-    "sha256": "aa4fb1af046fc9a6eb144b0a175d1154e4691b4ceb135025aa40ef7087598f61"
+    "sha256": "c109ecfd28450a15b8bb228abe5a1e78f4e87251e3b7c00de4b8a889972ef6c5"
   },
   {
     "device": "iPad",
     "locale": "zh-Hans",
     "id": "05-models",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/05-models.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/05-models.png",
     "lines": [
-      "专业模式",
-      "接近桌面端智能体"
+      "专业模式"
     ],
     "dimensions": [
       2752,
@@ -481,16 +690,15 @@
       "dial",
       "italic"
     ],
-    "sha256": "a75ceefce4541da7e1d68eef2cee9367c241a554054833ee4229b3912c26cfca"
+    "sha256": "1cb2088bd71dc938bce987402439975300328f73c2a37e6fa4890feb9b57a000"
   },
   {
     "device": "iPad",
     "locale": "zh-Hans",
     "id": "06-sources",
-    "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/06-sources.png",
+    "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/06-sources.png",
     "lines": [
-      "推理过程",
-      "清晰可见"
+      "Palmi 的工具箱"
     ],
     "dimensions": [
       2752,
@@ -501,9 +709,9 @@
       "#532e26",
       "#bd745e",
       "steps",
-      "sans"
+      "display"
     ],
-    "sha256": "28e7a2f80eec14db26639df010c94fae0686fc54744c125b6b79b24027008fd5"
+    "sha256": "7e5ed0624a82c89fb7f248591d74e13f82d0974768b379f73ddab7add609cc4c"
   },
   {
     "device": "iPad",
@@ -511,8 +719,8 @@
     "id": "07-face",
     "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/07-face.png",
     "lines": [
-      "大 Palmi！",
-      "今天什么造型？"
+      "大 Palmi 的",
+      "六套新衣"
     ],
     "dimensions": [
       2752,
@@ -525,7 +733,7 @@
       "moon",
       "italic"
     ],
-    "sha256": "08c93b15b53db6fa844ee8c1cd6c77e031b97b1de9428bdef728744bb6e4f3ad"
+    "sha256": "7ce6260a2782726aebd5f182e6c8fe0ada6e4739f05124f161e9e269e954207d"
   },
   {
     "device": "iPad",
@@ -533,8 +741,8 @@
     "id": "08-models",
     "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/08-models.png",
     "lines": [
-      "模型配置",
-      "兼容三个主流协议"
+      "自选模型",
+      "兼容三种协议"
     ],
     "dimensions": [
       2752,
@@ -547,7 +755,7 @@
       "tabs",
       "serif"
     ],
-    "sha256": "6762f108c8db007aa61e8a4f37a88ba3ab495b1fbcdac937b24f9a908dae0fb3"
+    "sha256": "e4e2fee546d2158823a248400f36d55361824b4d53c9a2662eedcfdae3022623"
   },
   {
     "device": "iPad",

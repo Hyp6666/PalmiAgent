@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / DI-zh-document.jpg",
-  "sourceSha256": "e0370e4c4bbb708e142a235e169c4e9cc60ae71b231a8d4aa11635744454ac64",
+  "source": "Device Hub window / DI-zh-04-mark2.jpg",
+  "sourceSha256": "2a9d5027ff66c356d5282ad3be0ace0140938eea5b2a8065af5f73cb05e39b41",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1525,
-    "top": 366,
-    "width": 485,
-    "height": 985
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
   },
   "detectedHardwareBounds": {
-    "left": 1530,
-    "top": 371,
-    "width": 475,
-    "height": 975
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
   },
   "detection": {
     "bounds": {
-      "left": 1530,
-      "top": 371,
-      "width": 475,
-      "height": 975
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1530,
-        "top": 371,
-        "width": 475,
-        "height": 975,
-        "pixels": 45716
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166063
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 24858,
-  "cropSha256": "ab23d63c5d2526bbb5f887831cfca39415aae725c387017ae8121276c98be664",
+  "maskedPixels": 78188,
+  "cropSha256": "6ceebbc618c0b1c3116f864bf0644f360ecab7ae5c16fa6055536bcf10946ee3",
   "output": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/04-documents.png"
 }

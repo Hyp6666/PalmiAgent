@@ -1,0 +1,66 @@
+{
+  "device": "DI",
+  "locale": "en-US",
+  "scene": "08-models",
+  "title": "Model setup|Three API formats",
+  "titleLines": [
+    "Model setup",
+    "Three API formats"
+  ],
+  "titleBounds": [
+    111,
+    2173,
+    1093,
+    2425
+  ],
+  "lineBounds": [
+    [
+      256,
+      2173,
+      949,
+      2307
+    ],
+    [
+      111,
+      2327,
+      1093,
+      2425
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/08-models.png",
+  "sourceSHA256": "2e8a5614b20c3f03856800223d17b6a7dfbbed9a960580846f00999ccb1885be",
+  "file": "Screenshots/AppStore/26.12/posters/DI/en-US/08-models-26.12.png",
+  "sha256": "449311388b18e6ac85f2ff82db525847f529d282c693b3bfaf866de164a392ce",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.5086,
+  "fontPixels": 136,
+  "lineFontPixels": [
+    136,
+    128
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Model setup",
+        "font": "Source Serif 4",
+        "px": 136
+      }
+    ],
+    [
+      {
+        "text": "Three API formats",
+        "font": "Source Serif 4",
+        "px": 128
+      }
+    ]
+  ],
+  "frame": [
+    158,
+    157,
+    889,
+    1809
+  ]
+}

@@ -2,49 +2,70 @@
   "device": "DI",
   "locale": "zh-Hans",
   "scene": "04-documents",
-  "title": "一句话做茶单|在对话里排好版",
+  "title": "许愿式排版|直出 PDF",
   "titleLines": [
-    "一句话做茶单",
-    "在对话里排好版"
+    "许愿式排版",
+    "直出 PDF"
   ],
   "titleBounds": [
-    146,
-    2163,
-    1058,
+    278,
+    2164,
+    927,
     2435
   ],
   "lineBounds": [
     [
-      214,
-      2163,
-      991,
-      2287
+      278,
+      2164,
+      927,
+      2288
     ],
     [
-      146,
-      2311,
-      1058,
+      336,
+      2312,
+      868,
       2435
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/04-documents.png",
-  "sourceSHA256": "ab23d63c5d2526bbb5f887831cfca39415aae725c387017ae8121276c98be664",
+  "sourceSHA256": "6ceebbc618c0b1c3116f864bf0644f360ecab7ae5c16fa6055536bcf10946ee3",
   "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/04-documents-26.12.png",
-  "sha256": "63a7e5359bcc585e39bef275a69059733f35b65e6d0c8e862b84d9a9406231d8",
+  "sha256": "c34beef83f20021707bedae980a8dfa739fb4a595cc6c395e1822191d5af4b92",
   "dimensions": [
     1206,
     2622
   ],
-  "deviceArea": 0.5097,
+  "deviceArea": 0.5086,
   "fontPixels": 131,
   "lineFontPixels": [
     131,
     131
   ],
+  "typeRuns": [
+    [
+      {
+        "text": "许愿式排版",
+        "font": "Noto Serif SC",
+        "px": 131
+      }
+    ],
+    [
+      {
+        "text": "直出 ",
+        "font": "Noto Serif SC",
+        "px": 131
+      },
+      {
+        "text": "PDF",
+        "font": "Source Serif 4",
+        "px": 143
+      }
+    ]
+  ],
   "frame": [
+    158,
     157,
-    157,
-    891,
+    889,
     1809
   ]
 }

@@ -1,0 +1,81 @@
+{
+  "device": "DI",
+  "locale": "en-US",
+  "scene": "02-results",
+  "title": "Colorful charts 🫶🥰🌈|Goodbye, dull Markdown",
+  "titleLines": [
+    "Colorful charts 🫶🥰🌈",
+    "Goodbye, dull Markdown"
+  ],
+  "titleBounds": [
+    111,
+    254,
+    1093,
+    464
+  ],
+  "lineBounds": [
+    [
+      111,
+      254,
+      1093,
+      357
+    ],
+    [
+      111,
+      372,
+      1093,
+      464
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/02-results.png",
+  "sourceSHA256": "34701fa7aae4f003e7d8e3a5e09533499a121c252d08ef7e97d1e639d38c4b5c",
+  "file": "Screenshots/AppStore/26.12/posters/DI/en-US/02-results-26.12.png",
+  "sha256": "6c68a5ec28c6b16e253dcff518c2bec766a04055f1ae0718a895565d5c1ccc75",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.5171,
+  "fontPixels": 103,
+  "lineFontPixels": [
+    103,
+    92
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Colorful charts ",
+        "font": "Source Serif 4",
+        "px": 103
+      },
+      {
+        "text": "🫶",
+        "font": "Apple Color Emoji",
+        "px": 103
+      },
+      {
+        "text": "🥰",
+        "font": "Apple Color Emoji",
+        "px": 103
+      },
+      {
+        "text": "🌈",
+        "font": "Apple Color Emoji",
+        "px": 103
+      }
+    ],
+    [
+      {
+        "text": "Goodbye, dull Markdown",
+        "font": "Source Serif 4",
+        "px": 92
+      }
+    ]
+  ],
+  "frame": [
+    154,
+    668,
+    896,
+    1825
+  ]
+}

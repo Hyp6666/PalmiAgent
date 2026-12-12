@@ -1,0 +1,56 @@
+{
+  "device": "DI",
+  "locale": "zh-Hans",
+  "scene": "06-sources",
+  "title": "Palmi 的工具箱",
+  "titleLines": [
+    "Palmi 的工具箱"
+  ],
+  "titleBounds": [
+    108,
+    199,
+    1095,
+    334
+  ],
+  "lineBounds": [
+    [
+      108,
+      199,
+      1095,
+      334
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/06-sources.png",
+  "sourceSHA256": "af20ac2bc96e3a4061c4f4267e5e7432de999c95963dbaeffc36c33da93417f8",
+  "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/06-sources-26.12.png",
+  "sha256": "38d5229bd2e7917139ec662791b1992a7a519dbde18c6827d8383ced63cb0915",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.6086,
+  "fontPixels": 143,
+  "lineFontPixels": [
+    143
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi",
+        "font": "Source Serif 4",
+        "px": 156
+      },
+      {
+        "text": " 的工具箱",
+        "font": "Noto Serif SC",
+        "px": 143
+      }
+    ]
+  ],
+  "frame": [
+    116,
+    503,
+    972,
+    1980
+  ]
+}

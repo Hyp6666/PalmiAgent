@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / DI-en-document.jpg",
-  "sourceSha256": "8cec61db98e9ab13ef18998b26311b6cfa882475c07cfbf281745c762bab17d4",
+  "source": "Device Hub window / DI-en-04-v3.jpg",
+  "sourceSha256": "f1bd36653507a7558fed141b65f2d8cc25a893087eb9d2448973ed962e432424",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1525,
-    "top": 366,
-    "width": 485,
-    "height": 985
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
   },
   "detectedHardwareBounds": {
-    "left": 1530,
-    "top": 371,
-    "width": 475,
-    "height": 975
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
   },
   "detection": {
     "bounds": {
-      "left": 1530,
-      "top": 371,
-      "width": 475,
-      "height": 975
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1530,
-        "top": 371,
-        "width": 475,
-        "height": 975,
-        "pixels": 45760
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166264
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 24858,
-  "cropSha256": "7aa157ed7813ce124a5bbadb1903c3e52b51aa27aa7a7e631b394b215d20a030",
+  "maskedPixels": 78188,
+  "cropSha256": "8db17b3268e59e3c6514a566cd320df354b0ba6fa15db0df6ce6ac6319ce3e8f",
   "output": "Design/ProductScreenshots/26.12/crops/DI/en-US/04-documents.png"
 }

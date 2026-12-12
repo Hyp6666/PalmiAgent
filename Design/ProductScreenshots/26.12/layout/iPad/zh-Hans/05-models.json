@@ -2,49 +2,50 @@
   "device": "iPad",
   "locale": "zh-Hans",
   "scene": "05-models",
-  "title": "专业模式|接近桌面端智能体",
+  "title": "专业模式",
   "titleLines": [
-    "专业模式",
-    "接近桌面端智能体"
+    "专业模式"
   ],
   "titleBounds": [
-    129,
-    806,
-    814,
-    1051
+    99,
+    854,
+    711,
+    1002
   ],
   "lineBounds": [
     [
-      129,
-      806,
-      741,
-      954
-    ],
-    [
-      129,
-      969,
-      814,
-      1051
+      99,
+      854,
+      711,
+      1002
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/05-models.png",
-  "sourceSHA256": "44eeca561b0ae4c6214d318102395f3f1ecbc5e61236c29237e73a730b0a150c",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/05-models.png",
+  "sourceSHA256": "b9ba4f77130fff5811ce7834885f749c0424644d30329f4d4992ce4709c5411b",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/05-models-26.12.png",
-  "sha256": "a75ceefce4541da7e1d68eef2cee9367c241a554054833ee4229b3912c26cfca",
+  "sha256": "1cb2088bd71dc938bce987402439975300328f73c2a37e6fa4890feb9b57a000",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.4324,
+  "deviceArea": 0.4321,
   "fontPixels": 156,
   "lineFontPixels": [
-    156,
-    86
+    156
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "专业模式",
+        "font": "Noto Serif SC",
+        "px": 156
+      }
+    ]
   ],
   "frame": [
     880,
-    345,
+    346,
     1789,
-    1373
+    1372
   ]
 }

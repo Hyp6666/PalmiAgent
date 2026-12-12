@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / DI-en-professional.png",
-  "sourceSha256": "27cb09fc8be29432178adc9933661313e6a0433bc12f2fcca3e5852e2e4dc0bf",
+  "source": "Device Hub window / DI-en-05.jpg",
+  "sourceSha256": "56a5513312bea555451c9372bf556c829797c21be41274a3df90245e6bf720ee",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1525,
-    "top": 366,
-    "width": 485,
-    "height": 985
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
   },
   "detectedHardwareBounds": {
-    "left": 1530,
-    "top": 371,
-    "width": 475,
-    "height": 975
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
   },
   "detection": {
     "bounds": {
-      "left": 1530,
-      "top": 371,
-      "width": 475,
-      "height": 975
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1530,
-        "top": 371,
-        "width": 475,
-        "height": 975,
-        "pixels": 45718
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166084
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 24858,
-  "cropSha256": "3a687df0ef64753141c688a5936661ae4a54bfc2c7a96e92b1a366b8cdbf1a97",
+  "maskedPixels": 78188,
+  "cropSha256": "e6c747169bba0ae745b1a5cf394073640b1eb24263d962f1a064dd918cb8f78e",
   "output": "Design/ProductScreenshots/26.12/crops/DI/en-US/05-professional.png"
 }

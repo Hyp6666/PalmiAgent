@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / DI-zh-face.jpg",
-  "sourceSha256": "e699e4e6a3cb70d50b66e04a618d4eadec895e8e65f1a8294acfd26ca5ca16a9",
+  "source": "Device Hub window / DI-zh-07-a.jpg",
+  "sourceSha256": "f518ca33daab852fd59d8aa5a9e0374fa3a4403133c7b99c7b465dadd9b802f6",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 1525,
-    "top": 366,
-    "width": 485,
-    "height": 985
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
   },
   "detectedHardwareBounds": {
-    "left": 1530,
-    "top": 371,
-    "width": 475,
-    "height": 975
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
   },
   "detection": {
     "bounds": {
-      "left": 1530,
-      "top": 371,
-      "width": 475,
-      "height": 975
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 1530,
-        "top": 371,
-        "width": 475,
-        "height": 975,
-        "pixels": 45762
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166280
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 24858,
-  "cropSha256": "ade4bf9d7147eb50732712301bf5d95f14dc0b830d778d053b060a9a31f9e839",
+  "maskedPixels": 78188,
+  "cropSha256": "60513481fe31b864b0d33d66d434b42715976336d548f94a2914750a256945c9",
   "output": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/07-face.png"
 }

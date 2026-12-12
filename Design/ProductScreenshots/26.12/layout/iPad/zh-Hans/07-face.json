@@ -2,49 +2,75 @@
   "device": "iPad",
   "locale": "zh-Hans",
   "scene": "07-face",
-  "title": "大 Palmi！|今天什么造型？",
+  "title": "大 Palmi 的|六套新衣",
   "titleLines": [
-    "大 Palmi！",
-    "今天什么造型？"
+    "大 Palmi 的",
+    "六套新衣"
   ],
   "titleBounds": [
-    129,
-    796,
-    815,
-    1060
+    99,
+    780,
+    828,
+    1076
   ],
   "lineBounds": [
     [
-      129,
-      796,
-      815,
-      941
+      99,
+      780,
+      828,
+      905
     ],
     [
-      129,
-      960,
-      813,
-      1060
+      99,
+      929,
+      714,
+      1076
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/07-face.png",
-  "sourceSHA256": "234b26a4f3d22c8a0cf4c025c992c226a1d2151b310da7d7ea3aa20fae10901b",
+  "sourceSHA256": "d3df3d0774359b03cf29ac4bd89c3f3ef8833b9e4790f253ff41ce672062c810",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/07-face-26.12.png",
-  "sha256": "08c93b15b53db6fa844ee8c1cd6c77e031b97b1de9428bdef728744bb6e4f3ad",
+  "sha256": "7ce6260a2782726aebd5f182e6c8fe0ada6e4739f05124f161e9e269e954207d",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.435,
-  "fontPixels": 155,
+  "deviceArea": 0.4321,
+  "fontPixels": 134,
   "lineFontPixels": [
-    155,
-    106
+    134,
+    156
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "大 ",
+        "font": "Noto Serif SC",
+        "px": 134
+      },
+      {
+        "text": "Palmi",
+        "font": "Baskerville",
+        "px": 146
+      },
+      {
+        "text": " 的",
+        "font": "Noto Serif SC",
+        "px": 134
+      }
+    ],
+    [
+      {
+        "text": "六套新衣",
+        "font": "Noto Serif SC",
+        "px": 156
+      }
+    ]
   ],
   "frame": [
     880,
-    341,
+    346,
     1789,
-    1381
+    1372
   ]
 }

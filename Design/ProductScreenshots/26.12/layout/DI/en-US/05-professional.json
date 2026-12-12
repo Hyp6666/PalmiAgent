@@ -2,49 +2,50 @@
   "device": "DI",
   "locale": "en-US",
   "scene": "05-professional",
-  "title": "Professional Mode|Your project workspace",
+  "title": "Professional Mode",
   "titleLines": [
-    "Professional Mode",
-    "Your project workspace"
+    "Professional Mode"
   ],
   "titleBounds": [
     108,
-    254,
+    212,
     1094,
-    463
+    320
   ],
   "lineBounds": [
     [
       108,
-      254,
+      212,
       1094,
-      362
-    ],
-    [
-      108,
-      377,
-      1087,
-      463
+      320
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/05-professional.png",
-  "sourceSHA256": "3a687df0ef64753141c688a5936661ae4a54bfc2c7a96e92b1a366b8cdbf1a97",
+  "sourceSHA256": "e6c747169bba0ae745b1a5cf394073640b1eb24263d962f1a064dd918cb8f78e",
   "file": "Screenshots/AppStore/26.12/posters/DI/en-US/05-professional-26.12.png",
-  "sha256": "1c55f73e9eb436afe3c7832de5998014907187126648d78595db7f5c2e351cfc",
+  "sha256": "136afeeb0720ce04624f9d72c4a53185aedf3aecf39317567cc2b219afe7c868",
   "dimensions": [
     1206,
     2622
   ],
-  "deviceArea": 0.5189,
+  "deviceArea": 0.6086,
   "fontPixels": 118,
   "lineFontPixels": [
-    118,
-    93
+    118
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Professional Mode",
+        "font": "Baskerville",
+        "px": 118
+      }
+    ]
   ],
   "frame": [
-    153,
-    668,
-    899,
-    1825
+    116,
+    503,
+    972,
+    1980
   ]
 }

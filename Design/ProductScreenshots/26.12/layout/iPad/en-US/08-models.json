@@ -2,49 +2,65 @@
   "device": "iPad",
   "locale": "en-US",
   "scene": "08-models",
-  "title": "Model setup|Three major protocols",
+  "title": "Model setup|Three API formats",
   "titleLines": [
     "Model setup",
-    "Three major protocols"
+    "Three API formats"
   ],
   "titleBounds": [
-    659,
-    1642,
-    2091,
-    1968
+    788,
+    1660,
+    1961,
+    1951
   ],
   "lineBounds": [
     [
       987,
-      1642,
+      1660,
       1763,
-      1793
+      1811
     ],
     [
-      659,
-      1817,
-      2091,
-      1968
+      788,
+      1835,
+      1961,
+      1951
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/08-models.png",
-  "sourceSHA256": "a6f2067b17cafb95d6c28ce0880028d932689bb2da8449899cc51c85e396d5da",
+  "sourceSHA256": "837f1a8672f451f164621f071a8828ca8a2b56193a3218d2172124fea668efa2",
   "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/08-models-26.12.png",
-  "sha256": "dccbb56f1d616b26e031acc64ed7a5b8b060dd5bf90b61c553f460aa8565779f",
+  "sha256": "cdf23c64faff8db1beda730edfc68e558f7a415234a7207ee929ad146edbda6a",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.4966,
+  "deviceArea": 0.5,
   "fontPixels": 152,
   "lineFontPixels": [
     152,
     152
   ],
+  "typeRuns": [
+    [
+      {
+        "text": "Model setup",
+        "font": "Source Serif 4",
+        "px": 152
+      }
+    ],
+    [
+      {
+        "text": "Three API formats",
+        "font": "Source Serif 4",
+        "px": 152
+      }
+    ]
+  ],
   "frame": [
-    420,
+    413,
     72,
-    1911,
+    1924,
     1476
   ]
 }

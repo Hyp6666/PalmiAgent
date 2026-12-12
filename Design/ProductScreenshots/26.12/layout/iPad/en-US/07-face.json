@@ -2,49 +2,65 @@
   "device": "iPad",
   "locale": "en-US",
   "scene": "07-face",
-  "title": "Meet Palmi|Pick a finish",
+  "title": "Palmi’s|wardrobe",
   "titleLines": [
-    "Meet Palmi",
-    "Pick a finish"
+    "Palmi’s",
+    "wardrobe"
   ],
   "titleBounds": [
-    129,
-    816,
-    817,
-    1039
+    99,
+    800,
+    820,
+    1057
   ],
   "lineBounds": [
     [
-      129,
-      816,
-      813,
-      906
+      99,
+      800,
+      676,
+      915
     ],
     [
-      129,
-      926,
-      817,
-      1039
+      99,
+      942,
+      820,
+      1057
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/07-face.png",
-  "sourceSHA256": "8fcfc30af2ae577c45cd8a904898a4ab9c8d537457000b246653d13c4ee10f21",
+  "sourceSHA256": "578737aca9eaf76a901ade4252dc21d3326fabb7fdcf69bcd439767878fcf5d3",
   "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/07-face-26.12.png",
-  "sha256": "90cdbea1382db08dd74a90edebdeb1050e64e0f848551a1055434d566fe35dcc",
+  "sha256": "0426843b7ad56151bb80c6be5039b5fbc704afb998c483e953eabeca2464e5c4",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.4353,
-  "fontPixels": 130,
+  "deviceArea": 0.4321,
+  "fontPixels": 167,
   "lineFontPixels": [
-    130,
-    124
+    167,
+    167
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi’s",
+        "font": "Baskerville",
+        "px": 167
+      }
+    ],
+    [
+      {
+        "text": "wardrobe",
+        "font": "Baskerville",
+        "px": 167
+      }
+    ]
   ],
   "frame": [
     880,
-    341,
+    346,
     1789,
-    1382
+    1372
   ]
 }

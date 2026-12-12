@@ -1,0 +1,51 @@
+{
+  "device": "DI",
+  "locale": "en-US",
+  "scene": "06-sources",
+  "title": "Palmi’s toolbox",
+  "titleLines": [
+    "Palmi’s toolbox"
+  ],
+  "titleBounds": [
+    108,
+    209,
+    1094,
+    324
+  ],
+  "lineBounds": [
+    [
+      108,
+      209,
+      1094,
+      324
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/06-sources.png",
+  "sourceSHA256": "a192c601c5c59347c172f7b961a4fbb5038815cc9865875d656feb326655ac39",
+  "file": "Screenshots/AppStore/26.12/posters/DI/en-US/06-sources-26.12.png",
+  "sha256": "c39fa5a8d1473b033ad32bc035fd2ea7b864e266709ab78a2be9e3a09acfaeda",
+  "dimensions": [
+    1206,
+    2622
+  ],
+  "deviceArea": 0.6086,
+  "fontPixels": 152,
+  "lineFontPixels": [
+    152
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi’s toolbox",
+        "font": "Source Serif 4",
+        "px": 152
+      }
+    ]
+  ],
+  "frame": [
+    116,
+    503,
+    972,
+    1980
+  ]
+}

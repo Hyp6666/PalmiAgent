@@ -2,49 +2,50 @@
   "device": "DI",
   "locale": "zh-Hans",
   "scene": "05-professional",
-  "title": "专业模式|项目随身带",
+  "title": "专业模式",
   "titleLines": [
-    "专业模式",
-    "项目随身带"
+    "专业模式"
   ],
   "titleBounds": [
     108,
-    222,
-    756,
-    494
+    196,
+    693,
+    338
   ],
   "lineBounds": [
     [
       108,
-      222,
-      622,
-      347
-    ],
-    [
-      108,
-      371,
-      756,
-      494
+      196,
+      693,
+      338
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/05-professional.png",
-  "sourceSHA256": "37541e95c6855c8e6060b9b95de149fdc3ad94c7ee86fcb038dd154a5908bd14",
+  "sourceSHA256": "84bd6ce2061bf350c312391393bc586e91b6e4559623aa5d26a69108e2614438",
   "file": "Screenshots/AppStore/26.12/posters/DI/zh-Hans/05-professional-26.12.png",
-  "sha256": "ada3c7dd00978e881efd04ebe4678f510b68159ecb950861f85f757823bd0ee7",
+  "sha256": "63e4e90d0a599313ed3442ce6f3887ef8c0102bae1dbd045f46e56155f398f52",
   "dimensions": [
     1206,
     2622
   ],
-  "deviceArea": 0.5189,
-  "fontPixels": 131,
+  "deviceArea": 0.6086,
+  "fontPixels": 149,
   "lineFontPixels": [
-    131,
-    131
+    149
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "专业模式",
+        "font": "Noto Serif SC",
+        "px": 149
+      }
+    ]
   ],
   "frame": [
-    153,
-    668,
-    899,
-    1825
+    116,
+    503,
+    972,
+    1980
   ]
 }

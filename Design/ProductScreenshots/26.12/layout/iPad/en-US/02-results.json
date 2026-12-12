@@ -27,10 +27,10 @@
       442
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/02-results.png",
-  "sourceSHA256": "dafe0ff798f266e181ed6013dba792dd3cfb7a26d19f4a212ee076b17b0dab93",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/02-results.png",
+  "sourceSHA256": "04b1c4c5e16281ebc3bd3a3eb4b31714c3a6f092f261af9646a4937d89a9e431",
   "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/02-results-26.12.png",
-  "sha256": "72e040a828154c4018fcc824efc848d0b1d136f5bd26b282f20af4b4ea7b67eb",
+  "sha256": "1ee64eb464c714c08479f8a9c77663bd72bdaf366a30f9887183bdf916c78bb6",
   "dimensions": [
     2752,
     2064
@@ -40,6 +40,37 @@
   "lineFontPixels": [
     172,
     172
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Colorful charts ",
+        "font": "Source Serif 4",
+        "px": 172
+      },
+      {
+        "text": "🫶",
+        "font": "Apple Color Emoji",
+        "px": 172
+      },
+      {
+        "text": "🥰",
+        "font": "Apple Color Emoji",
+        "px": 172
+      },
+      {
+        "text": "🌈",
+        "font": "Apple Color Emoji",
+        "px": 172
+      }
+    ],
+    [
+      {
+        "text": "Goodbye, dull Markdown",
+        "font": "Source Serif 4",
+        "px": 172
+      }
+    ]
   ],
   "frame": [
     416,

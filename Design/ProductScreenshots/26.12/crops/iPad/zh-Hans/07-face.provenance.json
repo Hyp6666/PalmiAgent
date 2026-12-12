@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / iPad-zh-face.jpg",
-  "sourceSha256": "b7bdc855fb2eb812f7c9aef66c30762bba18d295dfa203b38532a55d3e51b329",
+  "source": "Device Hub window / iPad-zh-07-clean4.jpg",
+  "sourceSha256": "7c427be8fff07b45db218ffd9d90e58c2c737d4e98489a3e840903e551f8383d",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 834,
-    "top": 132,
-    "width": 1862,
-    "height": 1437
+    "left": 952,
+    "top": 148,
+    "width": 2439,
+    "height": 1871
   },
   "detectedHardwareBounds": {
-    "left": 839,
-    "top": 137,
-    "width": 1852,
-    "height": 1427
+    "left": 957,
+    "top": 153,
+    "width": 2429,
+    "height": 1861
   },
   "detection": {
     "bounds": {
-      "left": 839,
-      "top": 137,
-      "width": 1852,
-      "height": 1427
+      "left": 957,
+      "top": 153,
+      "width": 2429,
+      "height": 1861
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 839,
-        "top": 146,
-        "width": 1852,
-        "height": 1418,
-        "pixels": 344691
+        "left": 957,
+        "top": 153,
+        "width": 2429,
+        "height": 1861,
+        "pixels": 592597
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 61221,
-  "cropSha256": "234b26a4f3d22c8a0cf4c025c992c226a1d2151b310da7d7ea3aa20fae10901b",
+  "maskedPixels": 86586,
+  "cropSha256": "d3df3d0774359b03cf29ac4bd89c3f3ef8833b9e4790f253ff41ce672062c810",
   "output": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/07-face.png"
 }

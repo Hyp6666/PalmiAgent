@@ -2,49 +2,65 @@
   "device": "iPad",
   "locale": "en-US",
   "scene": "05-models",
-  "title": "Professional Mode|A desktop-style agent",
+  "title": "Professional|Mode",
   "titleLines": [
-    "Professional Mode",
-    "A desktop-style agent"
+    "Professional",
+    "Mode"
   ],
   "titleBounds": [
-    129,
-    850,
-    817,
-    1005
+    99,
+    800,
+    827,
+    1056
   ],
   "lineBounds": [
     [
-      129,
-      850,
-      817,
-      926
+      99,
+      800,
+      827,
+      920
     ],
     [
-      129,
-      938,
-      816,
-      1005
+      99,
+      941,
+      522,
+      1056
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/05-models.png",
-  "sourceSHA256": "c54b3a9e8d37ba2c139e8deca38b8c1834cb75ecc6e3751ca5a8711f0f7778ea",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/05-models.png",
+  "sourceSHA256": "b86c9f4b5df2a2550d07ebe81f5561639a64efd2f6dc514f01c30105a42afc94",
   "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/05-models-26.12.png",
-  "sha256": "b29e3f1d62ae03c3badfe4ba29d959616588908fa2b0a62733ceb73a44d4ed8f",
+  "sha256": "2cfe802678207935740305abca436d36761009151c9a49985d612ebe9ca6014a",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.4324,
-  "fontPixels": 82,
+  "deviceArea": 0.4321,
+  "fontPixels": 130,
   "lineFontPixels": [
-    82,
-    72
+    130,
+    167
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Professional",
+        "font": "Baskerville",
+        "px": 130
+      }
+    ],
+    [
+      {
+        "text": "Mode",
+        "font": "Baskerville",
+        "px": 167
+      }
+    ]
   ],
   "frame": [
     880,
-    345,
+    346,
     1789,
-    1373
+    1372
   ]
 }

@@ -2,49 +2,50 @@
   "device": "DI",
   "locale": "en-US",
   "scene": "07-face",
-  "title": "Meet Palmi|Pick a finish",
+  "title": "Palmi’s wardrobe",
   "titleLines": [
-    "Meet Palmi",
-    "Pick a finish"
+    "Palmi’s wardrobe"
   ],
   "titleBounds": [
     108,
-    239,
-    862,
-    478
+    223,
+    1091,
+    310
   ],
   "lineBounds": [
     [
       108,
-      239,
-      825,
-      332
-    ],
-    [
-      108,
-      354,
-      862,
-      478
+      223,
+      1091,
+      310
     ]
   ],
   "source": "Design/ProductScreenshots/26.12/crops/DI/en-US/07-face.png",
-  "sourceSHA256": "bc89ec402e4f2185720ffc7c95a44e8c616735422b23fb7392e7eadbeed5aaa5",
+  "sourceSHA256": "54373679a349c5a158d2a2c2d56947399294ff48de4da9e6ab659135b1f96705",
   "file": "Screenshots/AppStore/26.12/posters/DI/en-US/07-face-26.12.png",
-  "sha256": "fe00ea131cd3d1d3623fc2add707416a959764585e81209af83ad1b31079ebcf",
+  "sha256": "2c6b3960afba86adcfc4155a4ba7ac29eff74caba02492acca74a3f1fc79a08e",
   "dimensions": [
     1206,
     2622
   ],
-  "deviceArea": 0.5189,
-  "fontPixels": 136,
+  "deviceArea": 0.6086,
+  "fontPixels": 122,
   "lineFontPixels": [
-    136,
-    136
+    122
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi’s wardrobe",
+        "font": "Baskerville",
+        "px": 122
+      }
+    ]
   ],
   "frame": [
-    153,
-    668,
-    899,
-    1825
+    116,
+    503,
+    972,
+    1980
   ]
 }

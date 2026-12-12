@@ -9,37 +9,58 @@
   ],
   "titleBounds": [
     165,
-    76,
-    1393,
-    438
+    73,
+    1386,
+    442
   ],
   "lineBounds": [
     [
       165,
-      76,
-      1393,
-      242
+      73,
+      1386,
+      243
     ],
     [
       165,
-      274,
-      1388,
-      438
+      275,
+      1382,
+      442
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/zh-Hans/01-play.png",
-  "sourceSHA256": "7e0254b706761eca68d7fe38aa0ba70f8a3be6a0ca70d2d04d400e95250a0b0e",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/zh-Hans/01-play.png",
+  "sourceSHA256": "d51fb1a5ebb0ac36cc98123df2f1f9e715b4bf55fcc589f104fb6a7869811ec3",
   "file": "Screenshots/AppStore/26.12/posters/iPad/zh-Hans/01-play-26.12.png",
-  "sha256": "9a6095b0c98245e64c829f5d03adbc1d4c2aeeeadc782f98e161da9e2e7a0224",
+  "sha256": "4722af496fe93c6d7b15c3491e089dbb521d0c79fc44365e2983e1fc9e0590ac",
   "dimensions": [
     2752,
     2064
   ],
   "deviceArea": 0.497,
-  "fontPixels": 177,
+  "fontPixels": 175,
   "lineFontPixels": [
-    177,
-    177
+    175,
+    175
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "游戏即刻生成",
+        "font": "Noto Serif SC",
+        "px": 175
+      },
+      {
+        "text": "🎮",
+        "font": "Apple Color Emoji",
+        "px": 175
+      }
+    ],
+    [
+      {
+        "text": "尽情许愿式创造",
+        "font": "Noto Serif SC",
+        "px": 175
+      }
+    ]
   ],
   "frame": [
     416,

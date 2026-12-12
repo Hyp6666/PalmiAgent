@@ -1,38 +1,38 @@
 {
   "cropVersion": 2,
   "captureOrigin": "native-device-hub-window",
-  "source": "Device Hub window / iPad-en-face.jpg",
-  "sourceSha256": "603828151bdac2305fca54017d3c7a4a236f2f75b960bb9b4c2e2facc3504ea5",
+  "source": "Device Hub window / iPad-en-07-prism.jpg",
+  "sourceSha256": "81a3b8b578d4e4ac6d1dccbf7a2eecb76bd16ac36042299bd72d9f0a3f624a3e",
   "sourceFormat": "jpeg",
-  "sourceWidth": 3024,
-  "sourceHeight": 1700,
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
   "crop": {
-    "left": 834,
-    "top": 130,
-    "width": 1862,
-    "height": 1439
+    "left": 952,
+    "top": 148,
+    "width": 2439,
+    "height": 1871
   },
   "detectedHardwareBounds": {
-    "left": 839,
-    "top": 135,
-    "width": 1852,
-    "height": 1429
+    "left": 957,
+    "top": 153,
+    "width": 2429,
+    "height": 1861
   },
   "detection": {
     "bounds": {
-      "left": 839,
-      "top": 135,
-      "width": 1852,
-      "height": 1429
+      "left": 957,
+      "top": 153,
+      "width": 2429,
+      "height": 1861
     },
     "threshold": 145,
     "seedCandidates": [
       {
-        "left": 839,
-        "top": 146,
-        "width": 1852,
-        "height": 1418,
-        "pixels": 344700
+        "left": 957,
+        "top": 153,
+        "width": 2429,
+        "height": 1861,
+        "pixels": 592597
       }
     ],
     "mergedSeeds": 1
@@ -40,7 +40,8 @@
   "options": {
     "margin": 5,
     "maskOuterWhite": true,
-    "whiteThreshold": 247
+    "whiteThreshold": 174,
+    "whiteChroma": 22
   },
   "operations": [
     "integer-coordinate crop",
@@ -48,7 +49,7 @@
   ],
   "rgbPixelsSourceIdentical": true,
   "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
-  "maskedPixels": 64746,
-  "cropSha256": "8fcfc30af2ae577c45cd8a904898a4ab9c8d537457000b246653d13c4ee10f21",
+  "maskedPixels": 86586,
+  "cropSha256": "578737aca9eaf76a901ade4252dc21d3326fabb7fdcf69bcd439767878fcf5d3",
   "output": "Design/ProductScreenshots/26.12/crops/iPad/en-US/07-face.png"
 }

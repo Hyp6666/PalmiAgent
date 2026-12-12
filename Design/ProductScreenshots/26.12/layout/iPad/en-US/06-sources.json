@@ -2,49 +2,50 @@
   "device": "iPad",
   "locale": "en-US",
   "scene": "06-sources",
-  "title": "Reasoning steps|Clear at every step",
+  "title": "Palmi’s toolbox",
   "titleLines": [
-    "Reasoning steps",
-    "Clear at every step"
+    "Palmi’s toolbox"
   ],
   "titleBounds": [
     165,
-    72,
-    1661,
-    442
+    113,
+    1534,
+    271
   ],
   "lineBounds": [
     [
       165,
-      72,
-      1471,
-      239
-    ],
-    [
-      165,
-      267,
-      1661,
-      442
+      113,
+      1534,
+      271
     ]
   ],
-  "source": "Design/ProductScreenshots/26.11-production/crops/iPad/en-US/06-sources.png",
-  "sourceSHA256": "470cc9d9b27bf936af5795341dc7f72575c6cf3617504e08269ae4d5b132955b",
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/06-sources.png",
+  "sourceSHA256": "1bcbb51645e484aabc010b984adeb19d8329d9e320f50ae80648c193aa741952",
   "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/06-sources-26.12.png",
-  "sha256": "b79a5bb567678b016a573e3bdc42fdf6a5db1fdf83be77fdf525f48028fc339f",
+  "sha256": "15824af1190899d902e831f94dd7bf8ddd90559b7d365586c515bed4f7fb72e0",
   "dimensions": [
     2752,
     2064
   ],
-  "deviceArea": 0.497,
-  "fontPixels": 175,
+  "deviceArea": 0.5918,
+  "fontPixels": 210,
   "lineFontPixels": [
-    175,
-    175
+    210
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Palmi’s toolbox",
+        "font": "Source Serif 4",
+        "px": 210
+      }
+    ]
   ],
   "frame": [
-    416,
-    505,
-    1918,
-    1472
+    329,
+    373,
+    2093,
+    1606
   ]
 }

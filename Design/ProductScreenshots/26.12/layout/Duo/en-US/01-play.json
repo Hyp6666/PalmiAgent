@@ -1,0 +1,71 @@
+{
+  "device": "Duo",
+  "locale": "en-US",
+  "scene": "01-play",
+  "title": "Instant games 🎮|Built right in chat",
+  "titleLines": [
+    "Instant games 🎮",
+    "Built right in chat"
+  ],
+  "titleBounds": [
+    125,
+    114,
+    1262,
+    442
+  ],
+  "lineBounds": [
+    [
+      125,
+      114,
+      1250,
+      269
+    ],
+    [
+      125,
+      293,
+      1262,
+      442
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/Duo/en-US/01-play.png",
+  "sourceSHA256": "a49959fcf627ded2f0c73c915d55d15828ae5ff96afc96cbd235d926437f975d",
+  "file": "Screenshots/AppStore/26.12/posters/Duo/en-US/01-play-26.12.png",
+  "sha256": "909d1628fca0afbdf634a9788d25b24bb00d4511acd2a45b812eac76dd33f83c",
+  "dimensions": [
+    1398,
+    2034
+  ],
+  "deviceArea": 0.5094,
+  "fontPixels": 157,
+  "lineFontPixels": [
+    157,
+    152
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Instant games ",
+        "font": "Source Serif 4",
+        "px": 157
+      },
+      {
+        "text": "🎮",
+        "font": "Apple Color Emoji",
+        "px": 157
+      }
+    ],
+    [
+      {
+        "text": "Built right in chat",
+        "font": "Source Serif 4",
+        "px": 152
+      }
+    ]
+  ],
+  "frame": [
+    187,
+    518,
+    1023,
+    1416
+  ]
+}

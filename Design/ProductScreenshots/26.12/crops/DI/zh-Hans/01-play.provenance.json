@@ -1,0 +1,55 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / DI-zh-01-b.jpg",
+  "sourceSha256": "3bf59f01e923671581e58b62603a51e00f15a04a3c8517bc3b67a3afd90ff85c",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
+  "crop": {
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
+  },
+  "detectedHardwareBounds": {
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
+  },
+  "detection": {
+    "bounds": {
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166126
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 174,
+    "whiteChroma": 22
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 78188,
+  "cropSha256": "b17fbf583338572a1aa2e59f25e73a02eb5be65aad8b423fe8ac83495c1f0136",
+  "output": "Design/ProductScreenshots/26.12/crops/DI/zh-Hans/01-play.png"
+}

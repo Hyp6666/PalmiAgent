@@ -1,0 +1,71 @@
+{
+  "device": "iPad",
+  "locale": "en-US",
+  "scene": "01-play",
+  "title": "Instant games 🎮|Built right in chat",
+  "titleLines": [
+    "Instant games 🎮",
+    "Built right in chat"
+  ],
+  "titleBounds": [
+    165,
+    74,
+    1454,
+    441
+  ],
+  "lineBounds": [
+    [
+      165,
+      74,
+      1404,
+      244
+    ],
+    [
+      165,
+      272,
+      1454,
+      441
+    ]
+  ],
+  "source": "Design/ProductScreenshots/26.12/crops/iPad/en-US/01-play.png",
+  "sourceSHA256": "5d3cdfc53f84475c359847168b10347af06413640abe50d3e446e165101766c5",
+  "file": "Screenshots/AppStore/26.12/posters/iPad/en-US/01-play-26.12.png",
+  "sha256": "0f79f9b781cb75e9a94e8045e1c5abb2fe24da1f0a396683e223498106263f1c",
+  "dimensions": [
+    2752,
+    2064
+  ],
+  "deviceArea": 0.497,
+  "fontPixels": 173,
+  "lineFontPixels": [
+    173,
+    173
+  ],
+  "typeRuns": [
+    [
+      {
+        "text": "Instant games ",
+        "font": "Source Serif 4",
+        "px": 173
+      },
+      {
+        "text": "🎮",
+        "font": "Apple Color Emoji",
+        "px": 173
+      }
+    ],
+    [
+      {
+        "text": "Built right in chat",
+        "font": "Source Serif 4",
+        "px": 173
+      }
+    ]
+  ],
+  "frame": [
+    416,
+    505,
+    1918,
+    1472
+  ]
+}

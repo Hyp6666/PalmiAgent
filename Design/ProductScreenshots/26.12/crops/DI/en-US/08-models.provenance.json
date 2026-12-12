@@ -1,0 +1,55 @@
+{
+  "cropVersion": 2,
+  "captureOrigin": "native-device-hub-window",
+  "source": "Device Hub window / DI-en-08.jpg",
+  "sourceSha256": "37478b535d4b8b7ef0577800e0fb14915c0daa15f95f7332aea0d1ef8941c3c8",
+  "sourceFormat": "jpeg",
+  "sourceWidth": 3840,
+  "sourceHeight": 2160,
+  "crop": {
+    "left": 1715,
+    "top": 151,
+    "width": 921,
+    "height": 1875
+  },
+  "detectedHardwareBounds": {
+    "left": 1720,
+    "top": 156,
+    "width": 911,
+    "height": 1865
+  },
+  "detection": {
+    "bounds": {
+      "left": 1720,
+      "top": 156,
+      "width": 911,
+      "height": 1865
+    },
+    "threshold": 145,
+    "seedCandidates": [
+      {
+        "left": 1720,
+        "top": 156,
+        "width": 911,
+        "height": 1865,
+        "pixels": 166306
+      }
+    ],
+    "mergedSeeds": 1
+  },
+  "options": {
+    "margin": 5,
+    "maskOuterWhite": true,
+    "whiteThreshold": 174,
+    "whiteChroma": 22
+  },
+  "operations": [
+    "integer-coordinate crop",
+    "edge-connected near-white background alpha mask"
+  ],
+  "rgbPixelsSourceIdentical": true,
+  "pixelReference": "decoded source converted to sRGB; alpha masking never edits RGB samples",
+  "maskedPixels": 78188,
+  "cropSha256": "2e8a5614b20c3f03856800223d17b6a7dfbbed9a960580846f00999ccb1885be",
+  "output": "Design/ProductScreenshots/26.12/crops/DI/en-US/08-models.png"
+}
