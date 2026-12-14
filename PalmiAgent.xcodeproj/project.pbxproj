@@ -657,7 +657,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PalmiAgent/PalmiAgent.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 36;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -687,7 +687,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 26.12;
+				MARKETING_VERSION = 26.12.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -714,7 +714,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PalmiAgent/PalmiAgent.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 36;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -744,7 +744,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 26.12;
+				MARKETING_VERSION = 26.12.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -832,7 +832,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = PalmiShare/PalmiShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 36;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PalmiShare/Info.plist;
@@ -843,7 +843,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 26.12;
+				MARKETING_VERSION = 26.12.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -859,7 +859,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = PalmiShare/PalmiShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 36;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PalmiShare/Info.plist;
@@ -870,7 +870,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 26.12;
+				MARKETING_VERSION = 26.12.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -886,7 +886,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = PalmiControl/PalmiControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 36;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PalmiControl/Info.plist;
@@ -897,7 +897,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 26.12;
+				MARKETING_VERSION = 26.12.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiControl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -913,7 +913,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = PalmiControl/PalmiControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 36;
 				DEVELOPMENT_TEAM = 2NH5FYTTT8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PalmiControl/Info.plist;
@@ -924,7 +924,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 26.12;
+				MARKETING_VERSION = 26.12.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hongyupeng.PalmiAgent.PalmiControl;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

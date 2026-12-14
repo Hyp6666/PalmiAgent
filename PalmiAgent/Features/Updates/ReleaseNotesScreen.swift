@@ -2,24 +2,38 @@ import SwiftUI
 
 /// Content identifiers are independent of build numbers, so patch builds do not repeat an announcement.
 enum ReleaseNotesCatalog {
-    static let currentID = "release-26.11"
-    static let currentItems = ["continued", "chat", "interface", "browser", "models", "tools", "interactive", "replies", "files", "questions", "background", "bionic", "languages", "navigation", "darkMode"]
-    /// 可滑动展示页：只放 26.11 新增且有对应海报的条目；素材固定用 iPhone Duo 英文版，文字仍按语言本地化。
-    static let featuredItems: [(item: String, image: String)] = [
-        ("interactive", "ReleaseNotes2611Play"),
-        ("replies", "ReleaseNotes2611Results"),
-        ("browser", "ReleaseNotes2611Browser"),
-        ("models", "ReleaseNotes2611Models")
-    ]
-    static let repositoryURL = URL(string: "https://github.com/Hyp6666/PalmiAgent")!
-    static let currentReleaseURL = URL(string: "https://github.com/Hyp6666/PalmiAgent/releases/tag/v26.11")!
-    /// 已在海报页文字中提到的条目（提问、工具单独选模型），第五页不再重复。
-    static let coveredByFeatured: Set<String> = ["questions", "tools"]
-    static var listedItems: [String] {
-        currentItems.filter { item in
-            !featuredItems.contains { $0.item == item } && !coveredByFeatured.contains(item)
+    struct Edition {
+        let version: String
+        let featuredItems: [(item: String, image: String)]
+        let listedItems: [String]
+
+        var title: String { ReleaseNotesCatalog.title(for: version) }
+
+        func poster(_ image: String, language: PalmiLanguage) -> String {
+            version == "26.12" && language == .zhHans ? image + "ZH" : image
         }
     }
+
+    static let current = Edition(
+        version: "26.12",
+        featuredItems: [
+            ("face", "ReleaseNotes2612Face"),
+            ("professional", "ReleaseNotes2612Professional")
+        ],
+        listedItems: ["conversation", "replies", "documents", "share", "shortcuts"]
+    )
+    static let release2611 = Edition(
+        version: "26.11",
+        featuredItems: [
+            ("interactive", "ReleaseNotes2611Play"),
+            ("replies", "ReleaseNotes2611Results"),
+            ("browser", "ReleaseNotes2611Browser"),
+            ("models", "ReleaseNotes2611Models")
+        ],
+        listedItems: ["continued", "chat", "interface", "files", "background", "bionic", "languages", "navigation", "darkMode"]
+    )
+    static let currentID = "release-\(current.version)"
+    static let repositoryURL = URL(string: "https://github.com/Hyp6666/PalmiAgent")!
     static let acknowledgedKey = "palmi.release-notes.acknowledged"
     static func title(for version: String) -> String {
         let legacyVersions = ["1.0.0", "1.0.1", "26.7", "26.8", "26.9"]
@@ -71,13 +85,13 @@ struct BionicIntroductionScreen: View {
 struct CurrentReleaseNotesScreen: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ReleaseNotesCatalog.acknowledgedKey) private var acknowledged = ""
-    let onOpenBionic: () -> Void
+    var edition = ReleaseNotesCatalog.current
     var onClose: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(PalmiL10n.tr("updates.current"))
+                Text(edition.title)
                     .font(.largeTitle.bold())
                 HStack(spacing: 18) {
                     Link(destination: ReleaseNotesCatalog.repositoryURL) {
@@ -90,8 +104,10 @@ struct CurrentReleaseNotesScreen: View {
                                 .frame(width: 16, height: 16)
                         }
                     }
-                    Link(destination: ReleaseNotesCatalog.currentReleaseURL) {
-                        Label(PalmiL10n.tr("updates.link.release"), systemImage: "tag")
+                    if let url = URL(string: "https://github.com/Hyp6666/PalmiAgent/releases/tag/v\(edition.version)") {
+                        Link(destination: url) {
+                            Label(PalmiL10n.tr("updates.link.release"), systemImage: "tag")
+                        }
                     }
                 }
                 .font(.subheadline)
@@ -99,24 +115,24 @@ struct CurrentReleaseNotesScreen: View {
             .padding(.horizontal, 24)
             .padding(.top, 12)
             TabView {
-                ForEach(ReleaseNotesCatalog.featuredItems, id: \.item) { feature in
+                ForEach(edition.featuredItems, id: \.item) { feature in
                     page {
-                        Image(feature.image)
+                        Image(edition.poster(feature.image, language: .current))
                             .resizable()
                             .scaledToFit()
                             .clipShape(.rect(cornerRadius: 16))
                             .frame(maxWidth: .infinity, maxHeight: 340)
                             .accessibilityHidden(true)
-                        Text(PalmiL10n.tr("updates.26.11.\(feature.item)"))
+                        Text(PalmiL10n.tr("updates.\(edition.version).\(feature.item)"))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 page {
                     Text(PalmiL10n.tr("updates.more.title")).font(.title2.bold())
-                    ForEach(ReleaseNotesCatalog.listedItems, id: \.self) { item in
+                    ForEach(edition.listedItems, id: \.self) { item in
                         HStack(alignment: .top, spacing: 10) {
                             Text("•").foregroundStyle(.secondary)
-                            Text(PalmiL10n.tr("updates.26.11.\(item)"))
+                            Text(PalmiL10n.tr("updates.\(edition.version).\(item)"))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -129,11 +145,18 @@ struct CurrentReleaseNotesScreen: View {
         .frame(maxWidth: .infinity)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
-                Button(PalmiL10n.tr("updates.dismiss")) { acknowledge() }
+                Button(PalmiL10n.tr("updates.dismiss")) {
+                    if let onClose { onClose() } else { dismiss() }
+                }
                     .font(.subheadline)
             }
             .frame(maxWidth: 680).padding(.horizontal, 24).padding(.vertical, 12)
             .frame(maxWidth: .infinity).background(.bar)
+        }
+        .onAppear {
+            if edition.version == ReleaseNotesCatalog.current.version {
+                acknowledged = ReleaseNotesCatalog.currentID
+            }
         }
         .navigationTitle(PalmiL10n.tr("updates.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -147,11 +170,6 @@ struct CurrentReleaseNotesScreen: View {
                 .padding(.top, 8)
                 .padding(.bottom, 56)
         }
-    }
-
-    private func acknowledge() {
-        acknowledged = ReleaseNotesCatalog.currentID
-        if let onClose { onClose() } else { dismiss() }
     }
 }
 
@@ -210,10 +228,13 @@ struct ReleaseNotesHistoryScreen: View {
     let onOpenBionic: () -> Void
     var body: some View {
         List {
-            NavigationLink(PalmiL10n.tr("updates.current")) {
-                CurrentReleaseNotesScreen(onOpenBionic: onOpenBionic)
+            NavigationLink(ReleaseNotesCatalog.current.title) {
+                CurrentReleaseNotesScreen()
             }
             Section(PalmiL10n.tr("updates.history")) {
+                NavigationLink(ReleaseNotesCatalog.release2611.title) {
+                    CurrentReleaseNotesScreen(edition: ReleaseNotesCatalog.release2611)
+                }
                 ForEach(ReleaseNotesCatalog.history, id: \.self) { version in
                     NavigationLink(ReleaseNotesCatalog.title(for: version)) {
                         ScrollView {

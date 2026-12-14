@@ -133,7 +133,6 @@ struct WorkspaceShellScreen: View {
         .sheet(isPresented: $isShowingReleaseNotes) {
             NavigationStack {
                 CurrentReleaseNotesScreen(
-                    onOpenBionic: { selectShellMode(.bionic) },
                     onClose: { isShowingReleaseNotes = false }
                 )
             }
