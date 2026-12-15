@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Content identifiers are independent of build numbers, so patch builds do not repeat an announcement.
 enum ReleaseNotesCatalog {
@@ -6,21 +7,21 @@ enum ReleaseNotesCatalog {
         let version: String
         let featuredItems: [(item: String, image: String)]
         let listedItems: [String]
+        let hasHeadlines: Bool
 
         var title: String { ReleaseNotesCatalog.title(for: version) }
-
-        func poster(_ image: String, language: PalmiLanguage) -> String {
-            version == "26.12" && language == .zhHans ? image + "ZH" : image
-        }
     }
 
     static let current = Edition(
         version: "26.12",
         featuredItems: [
-            ("face", "ReleaseNotes2612Face"),
-            ("professional", "ReleaseNotes2612Professional")
+            ("replies", "ReleaseNotes2612Replies"),
+            ("task", "ReleaseNotes2612Task"),
+            ("quote", "ReleaseNotes2612Quote"),
+            ("branch", "ReleaseNotes2612Branch")
         ],
-        listedItems: ["conversation", "replies", "documents", "share", "shortcuts"]
+        listedItems: ["share", "drafts", "audio", "documents", "face", "shortcuts"],
+        hasHeadlines: true
     )
     static let release2611 = Edition(
         version: "26.11",
@@ -30,7 +31,8 @@ enum ReleaseNotesCatalog {
             ("browser", "ReleaseNotes2611Browser"),
             ("models", "ReleaseNotes2611Models")
         ],
-        listedItems: ["continued", "chat", "interface", "files", "background", "bionic", "languages", "navigation", "darkMode"]
+        listedItems: ["continued", "chat", "interface", "files", "background", "bionic", "languages", "navigation", "darkMode"],
+        hasHeadlines: false
     )
     static let currentID = "release-\(current.version)"
     static let repositoryURL = URL(string: "https://github.com/Hyp6666/PalmiAgent")!
@@ -87,71 +89,56 @@ struct CurrentReleaseNotesScreen: View {
     @AppStorage(ReleaseNotesCatalog.acknowledgedKey) private var acknowledged = ""
     var edition = ReleaseNotesCatalog.current
     var onClose: (() -> Void)? = nil
+    @State var selectedPage = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(edition.title)
-                    .font(.largeTitle.bold())
-                HStack(spacing: 18) {
-                    Link(destination: ReleaseNotesCatalog.repositoryURL) {
-                        Label {
-                            Text(verbatim: "Hyp6666/PalmiAgent")
-                        } icon: {
-                            Image("GitHubMark")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 16, height: 16)
-                        }
-                    }
-                    if let url = URL(string: "https://github.com/Hyp6666/PalmiAgent/releases/tag/v\(edition.version)") {
-                        Link(destination: url) {
-                            Label(PalmiL10n.tr("updates.link.release"), systemImage: "tag")
-                        }
-                    }
-                }
-                .font(.subheadline)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            TabView {
-                ForEach(edition.featuredItems, id: \.item) { feature in
-                    page {
-                        Image(edition.poster(feature.image, language: .current))
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(.rect(cornerRadius: 16))
+        TabView(selection: $selectedPage) {
+            ForEach(edition.featuredItems.indices, id: \.self) { index in
+                let feature = edition.featuredItems[index]
+                let key = "updates.\(edition.version).\(feature.item)"
+                page {
+                    if edition.hasHeadlines {
+                        let headline = PalmiL10n.tr(key + ".title")
+                        ReleasePoster(name: feature.image, headline: headline)
+                        Text(headline).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    } else {
+                        posterImage(feature.image)
                             .frame(maxWidth: .infinity, maxHeight: 340)
                             .accessibilityHidden(true)
-                        Text(PalmiL10n.tr("updates.\(edition.version).\(feature.item)"))
+                    }
+                    Text(PalmiL10n.tr(key))
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .tag(index)
+            }
+            page {
+                Text(PalmiL10n.tr("updates.more.title")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                ForEach(edition.listedItems, id: \.self) { item in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("•").foregroundStyle(.secondary).accessibilityHidden(true)
+                        Text(PalmiL10n.tr("updates.\(edition.version).\(item)"))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                page {
-                    Text(PalmiL10n.tr("updates.more.title")).font(.title2.bold())
-                    ForEach(edition.listedItems, id: \.self) { item in
-                        HStack(alignment: .top, spacing: 10) {
-                            Text("•").foregroundStyle(.secondary)
-                            Text(PalmiL10n.tr("updates.\(edition.version).\(item)"))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .tag(edition.featuredItems.count)
         }
-        .frame(maxWidth: 680, alignment: .leading)
-        .frame(maxWidth: .infinity)
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
-                Button(PalmiL10n.tr("updates.dismiss")) {
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                ReleasePageControl(count: edition.featuredItems.count + 1, selection: $selectedPage)
+                    .frame(height: 44)
+                Button {
                     if let onClose { onClose() } else { dismiss() }
+                } label: {
+                    Text(PalmiL10n.tr("updates.dismiss"))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
                 }
-                    .font(.subheadline)
+                .background(.bar)
             }
-            .frame(maxWidth: 680).padding(.horizontal, 24).padding(.vertical, 12)
-            .frame(maxWidth: .infinity).background(.bar)
+            .background(.background)
         }
         .onAppear {
             if edition.version == ReleaseNotesCatalog.current.version {
@@ -162,13 +149,136 @@ struct CurrentReleaseNotesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// 每页单独纵向滚动，底部留出页码指示的位置。
+    // Let the header scroll with the page on short screens and at accessibility sizes.
     private func page<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14, content: content)
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 56)
+            VStack(alignment: .leading, spacing: 14) {
+                Text(edition.title).font(.largeTitle.bold())
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 18) { links }.fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 8) { links }
+                }
+                .font(.subheadline)
+                content()
+            }
+            .frame(maxWidth: 632, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 10)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder private var links: some View {
+        Link(destination: ReleaseNotesCatalog.repositoryURL) {
+            Label {
+                Text(verbatim: "Hyp6666/PalmiAgent")
+            } icon: {
+                Image("GitHubMark").resizable().scaledToFit().frame(width: 16, height: 16)
+            }
+        }
+        Link(destination: ReleaseNotesCatalog.repositoryURL.appending(path: "releases/tag/v\(edition.version)")) {
+            Label(PalmiL10n.tr("updates.link.release"), systemImage: "tag")
+        }
+    }
+}
+
+private struct ReleasePageControl: UIViewRepresentable {
+    let count: Int
+    @Binding var selection: Int
+
+    func makeUIView(context: Context) -> UIPageControl {
+        let control = UIPageControl()
+        control.pageIndicatorTintColor = .tertiaryLabel
+        control.currentPageIndicatorTintColor = .label
+        control.addAction(UIAction { [binding = $selection] action in
+            if let sender = action.sender as? UIPageControl {
+                binding.wrappedValue = sender.currentPage
+            }
+        }, for: .valueChanged)
+        return control
+    }
+
+    func updateUIView(_ control: UIPageControl, context: Context) {
+        control.semanticContentAttribute = context.environment.layoutDirection == .rightToLeft
+            ? .forceRightToLeft : .forceLeftToRight
+        control.numberOfPages = count
+        control.currentPage = selection
+    }
+}
+
+private func posterImage(_ name: String) -> some View {
+    Image(name).resizable().scaledToFit().clipShape(.rect(cornerRadius: 16))
+}
+
+private struct ReleasePoster: View {
+    let name: String
+    let headline: String
+    @State private var expanded = false
+
+    var body: some View {
+        Button { expanded = true } label: {
+            posterImage(name)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "plus.magnifyingglass")
+                        .font(.callout.bold()).foregroundStyle(.primary)
+                        .padding(8).background(.regularMaterial, in: .circle).padding(6)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(headline)
+        .accessibilityHint(PalmiL10n.tr("ui.expand"))
+        .fullScreenCover(isPresented: $expanded) {
+            NavigationStack {
+                PosterZoomView(name: name)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(PalmiL10n.tr("common.close")) { expanded = false }
+                        }
+                    }
+            }
+        }
+    }
+}
+
+private struct PosterZoomView: UIViewRepresentable {
+    let name: String
+
+    func makeUIView(context: Context) -> ZoomScrollView {
+        let view = ZoomScrollView()
+        view.imageView.image = UIImage(named: name)
+        view.imageView.contentMode = .scaleAspectFit
+        view.addSubview(view.imageView)
+        view.delegate = view
+        view.maximumZoomScale = 6
+        view.contentInsetAdjustmentBehavior = .never
+        return view
+    }
+
+    func updateUIView(_ uiView: ZoomScrollView, context: Context) {}
+
+    final class ZoomScrollView: UIScrollView, UIScrollViewDelegate {
+        let imageView = UIImageView()
+        private var viewport: CGSize = .zero
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard bounds.size != viewport, let image = imageView.image else { return }
+            viewport = bounds.size
+            zoomScale = 1
+            let scale = min(bounds.width / image.size.width, bounds.height / image.size.height)
+            imageView.frame = CGRect(origin: .zero, size: CGSize(width: image.size.width * scale, height: image.size.height * scale))
+            contentSize = imageView.frame.size
+            centerPoster()
+        }
+
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
+        func scrollViewDidZoom(_ scrollView: UIScrollView) { centerPoster() }
+
+        private func centerPoster() {
+            imageView.center = CGPoint(x: max(bounds.width, contentSize.width) / 2,
+                                       y: max(bounds.height, contentSize.height) / 2)
         }
     }
 }
@@ -225,7 +335,6 @@ struct Release2610Content: View {
 }
 
 struct ReleaseNotesHistoryScreen: View {
-    let onOpenBionic: () -> Void
     var body: some View {
         List {
             NavigationLink(ReleaseNotesCatalog.current.title) {

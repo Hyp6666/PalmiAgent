@@ -61,7 +61,8 @@ final class ConversationHistoryTests: XCTestCase {
         store.inputText = "New professional chat"
         XCTAssertTrue(fixture.workspace.activateConversation(fixture.selection))
         store.loadMessagesForActiveThread()
-        XCTAssertEqual(store.inputText, "Unsent")
+        // Restoring a draft with a detached quote inserts its inline token before the text.
+        XCTAssertEqual(store.inputText, "\(excerpt.inlineToken) Unsent")
         XCTAssertEqual(store.pendingQuotes, [excerpt])
         XCTAssertEqual(store.pendingAttachments, [file])
         fixture.workspace.beginDraft()

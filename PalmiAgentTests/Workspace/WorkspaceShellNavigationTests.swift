@@ -12,55 +12,88 @@ final class WorkspaceShellNavigationTests: XCTestCase {
         for edition in [ReleaseNotesCatalog.current, ReleaseNotesCatalog.release2611] {
             let items = edition.featuredItems.map(\.item) + edition.listedItems
             XCTAssertEqual(Set(items).count, items.count)
+            XCTAssertEqual(edition.featuredItems.count, 4)
+            for feature in edition.featuredItems {
+                let image = try XCTUnwrap(UIImage(named: feature.image), feature.image)
+                if edition.hasHeadlines {
+                    XCTAssertGreaterThan(image.size.width, image.size.height)
+                }
+            }
             for language in PalmiLanguage.allCases {
                 let bundle = PalmiL10n.bundle(for: language)
-                for item in items {
+                let titles = edition.hasHeadlines ? edition.featuredItems.map { $0.item + ".title" } : []
+                for item in items + titles {
                     let key = "updates.\(edition.version).\(item)"
-                    XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: "Localizable"), key, language.rawValue)
-                }
-                for feature in edition.featuredItems {
-                    let name = edition.poster(feature.image, language: language)
-                    XCTAssertNotNil(UIImage(named: name), name)
+                    let value = bundle.localizedString(forKey: key, value: nil, table: "Localizable")
+                    XCTAssertNotEqual(value, key, language.rawValue)
+                    XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, key)
                 }
             }
         }
     }
 
     func testUpgradeShowsReleaseNotesOnlyUntilAcknowledged() async throws {
-        let defaults = UserDefaults.standard
-        let keys = [OnboardingStorage.hasCompletedKey, ReleaseNotesCatalog.acknowledgedKey]
-        let previous = keys.map { defaults.object(forKey: $0) }
-        defer {
-            for (key, value) in zip(keys, previous) {
-                if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
-            }
-        }
-        defaults.set(true, forKey: OnboardingStorage.hasCompletedKey)
-        for acknowledged in ["release-26.11", ReleaseNotesCatalog.currentID] {
-            defaults.set(acknowledged, forKey: ReleaseNotesCatalog.acknowledgedKey)
+        let states = [(true, "release-26.11"), (true, ReleaseNotesCatalog.currentID), (true, ""), (false, "")]
+        for (completed, acknowledged) in states {
             let fixture = try ChatReadFixture(surface: .chat)
             defer { fixture.cleanUp() }
+            let defaults = fixture.defaults
+            defaults.set(completed, forKey: OnboardingStorage.hasCompletedKey)
+            defaults.set(acknowledged, forKey: ReleaseNotesCatalog.acknowledgedKey)
             let shell = WorkspaceShellScreen(workspaceStore: fixture.workspace, manualLabStore: fixture.manualLab,
                 skillRegistry: fixture.registry, chatStore: fixture.store, bionicStore: fixture.bionic)
-            let host = UIHostingController(rootView: shell)
+                .defaultAppStorage(defaults)
+            let host = UIHostingController(rootView: shell.environment(\.palmiLaunchIsCovering, true))
             let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
             let window = UIWindow(windowScene: scene)
             window.rootViewController = host
             window.makeKeyAndVisible()
             defer { window.isHidden = true; window.rootViewController = nil }
             host.view.layoutIfNeeded()
-            try await Task.sleep(for: .milliseconds(800))
-            XCTAssertEqual(host.presentedViewController?.isModalInPresentation == true, acknowledged != ReleaseNotesCatalog.currentID)
+            try await Task.sleep(for: .milliseconds(200))
+            XCTAssertNil(host.presentedViewController)
+            if completed {
+                XCTAssertEqual(defaults.string(forKey: ReleaseNotesCatalog.acknowledgedKey), acknowledged)
+            }
+            host.rootView = shell.environment(\.palmiLaunchIsCovering, false)
+            try await Task.sleep(for: .milliseconds(900))
+            let needsUpdate = completed && acknowledged != ReleaseNotesCatalog.currentID
+            if needsUpdate {
+                XCTAssertTrue(try XCTUnwrap(host.presentedViewController).isModalInPresentation)
+            } else if completed {
+                XCTAssertNil(host.presentedViewController)
+            } else {
+                let onboarding = try XCTUnwrap(host.presentedViewController)
+                XCTAssertTrue([UIModalPresentationStyle.fullScreen, .overFullScreen].contains(onboarding.modalPresentationStyle),
+                              "Unexpected presentation style \(onboarding.modalPresentationStyle.rawValue)")
+            }
             XCTAssertEqual(defaults.string(forKey: ReleaseNotesCatalog.acknowledgedKey), ReleaseNotesCatalog.currentID)
-            if acknowledged != ReleaseNotesCatalog.currentID {
+            if needsUpdate || !completed {
                 let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
                     window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
                 }
                 let screenshot = XCTAttachment(image: image)
+                screenshot.name = completed ? "upgrade-\(acknowledged)" : "onboarding"
                 screenshot.lifetime = .keepAlways
                 add(screenshot)
             }
         }
+    }
+
+    func testViewingPreviousEditionDoesNotAcknowledgeCurrentUpdate() async throws {
+        let key = ReleaseNotesCatalog.acknowledgedKey
+        let fixture = try ChatReadFixture(surface: .chat)
+        defer { fixture.cleanUp() }
+        fixture.defaults.set("release-26.11", forKey: key)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: NavigationStack {
+            CurrentReleaseNotesScreen(edition: ReleaseNotesCatalog.release2611)
+        }.defaultAppStorage(fixture.defaults))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(fixture.defaults.string(forKey: key), "release-26.11")
     }
 
     func testFullScreenRoundTripPreservesConversationInBothAssistantModes() async throws {

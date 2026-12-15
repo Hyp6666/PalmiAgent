@@ -123,11 +123,7 @@ struct WorkspaceShellScreen: View {
                     chatStore.handleContinuedProcessingPreferenceChange(isEnabled: isEnabled)
                 },
                 onStartOnboarding: presentOnboardingFromSettings,
-                onFactoryResetCompleted: handleFactoryResetCompleted,
-                onOpenBionic: {
-                    isShowingSettings = false
-                    selectShellMode(.bionic)
-                }
+                onFactoryResetCompleted: handleFactoryResetCompleted
             )
         }
         .sheet(isPresented: $isShowingReleaseNotes) {
@@ -1340,7 +1336,6 @@ private struct AppSettingsScreen: View {
     let onContinuedProcessingPreferenceChange: (Bool) -> Void
     let onStartOnboarding: () -> Void
     let onFactoryResetCompleted: () -> Void
-    let onOpenBionic: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -1403,8 +1398,7 @@ private struct AppSettingsScreen: View {
                 store: store,
                 onContinuedProcessingPreferenceChange: onContinuedProcessingPreferenceChange,
                 onStartOnboarding: onStartOnboarding,
-                onFactoryResetCompleted: onFactoryResetCompleted,
-                onOpenBionic: onOpenBionic
+                onFactoryResetCompleted: onFactoryResetCompleted
             )
         case .privacyAndPolicy:
             PrivacyAndPolicySettingsScreen(selectedLanguageID: selectedLanguageID)
@@ -1421,7 +1415,6 @@ private struct SystemSettingsScreen: View {
     let onContinuedProcessingPreferenceChange: (Bool) -> Void
     let onStartOnboarding: () -> Void
     let onFactoryResetCompleted: () -> Void
-    let onOpenBionic: () -> Void
 
     var body: some View {
         List {
@@ -1475,7 +1468,7 @@ private struct SystemSettingsScreen: View {
 
             Section(PalmiL10n.tr("settings.section.about")) {
                 NavigationLink {
-                    ReleaseNotesHistoryScreen(onOpenBionic: onOpenBionic)
+                    ReleaseNotesHistoryScreen()
                 } label: {
                     Label(PalmiL10n.tr("updates.title"), systemImage: "newspaper")
                 }
