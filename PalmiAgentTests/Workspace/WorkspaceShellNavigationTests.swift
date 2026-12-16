@@ -12,7 +12,7 @@ final class WorkspaceShellNavigationTests: XCTestCase {
         for edition in [ReleaseNotesCatalog.current, ReleaseNotesCatalog.release2611] {
             let items = edition.featuredItems.map(\.item) + edition.listedItems
             XCTAssertEqual(Set(items).count, items.count)
-            XCTAssertEqual(edition.featuredItems.count, 4)
+            XCTAssertEqual(edition.featuredItems.count, edition.version == "26.12" ? 5 : 4)
             for feature in edition.featuredItems {
                 let image = try XCTUnwrap(UIImage(named: feature.image), feature.image)
                 if edition.hasHeadlines {

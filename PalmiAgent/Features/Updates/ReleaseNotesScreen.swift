@@ -15,12 +15,13 @@ enum ReleaseNotesCatalog {
     static let current = Edition(
         version: "26.12",
         featuredItems: [
+            ("face", "ReleaseNotes2612Face"),
             ("replies", "ReleaseNotes2612Replies"),
-            ("task", "ReleaseNotes2612Task"),
             ("quote", "ReleaseNotes2612Quote"),
-            ("branch", "ReleaseNotes2612Branch")
+            ("branch", "ReleaseNotes2612Branch"),
+            ("documents", "ReleaseNotes2612Documents")
         ],
-        listedItems: ["share", "drafts", "audio", "documents", "face", "shortcuts"],
+        listedItems: ["share", "drafts", "shortcuts", "fixes"],
         hasHeadlines: true
     )
     static let release2611 = Edition(
@@ -92,39 +93,54 @@ struct CurrentReleaseNotesScreen: View {
     @State var selectedPage = 0
 
     var body: some View {
-        TabView(selection: $selectedPage) {
-            ForEach(edition.featuredItems.indices, id: \.self) { index in
-                let feature = edition.featuredItems[index]
-                let key = "updates.\(edition.version).\(feature.item)"
-                page {
-                    if edition.hasHeadlines {
-                        let headline = PalmiL10n.tr(key + ".title")
-                        ReleasePoster(name: feature.image, headline: headline)
-                        Text(headline).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                    } else {
-                        posterImage(feature.image)
-                            .frame(maxWidth: .infinity, maxHeight: 340)
-                            .accessibilityHidden(true)
-                    }
-                    Text(PalmiL10n.tr(key))
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(edition.title).font(.largeTitle.bold())
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 18) { links }.fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 8) { links }
                 }
-                .tag(index)
+                .font(.subheadline)
             }
-            page {
-                Text(PalmiL10n.tr("updates.more.title")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                ForEach(edition.listedItems, id: \.self) { item in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("•").foregroundStyle(.secondary).accessibilityHidden(true)
-                        Text(PalmiL10n.tr("updates.\(edition.version).\(item)"))
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            TabView(selection: $selectedPage) {
+                ForEach(edition.featuredItems.indices, id: \.self) { index in
+                    let feature = edition.featuredItems[index]
+                    let key = "updates.\(edition.version).\(feature.item)"
+                    page {
+                        if edition.hasHeadlines {
+                            let headline = PalmiL10n.tr(key + ".title")
+                            ReleasePoster(name: feature.image, headline: headline)
+                                .frame(maxWidth: .infinity, maxHeight: 340)
+                            Text(headline).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        } else {
+                            posterImage(feature.image)
+                                .frame(maxWidth: .infinity, maxHeight: 340)
+                                .accessibilityHidden(true)
+                        }
+                        Text(PalmiL10n.tr(key))
+                            .lineSpacing(3)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .tag(index)
                 }
+                page {
+                    Text(PalmiL10n.tr("updates.more.title")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    ForEach(edition.listedItems, id: \.self) { item in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("•").foregroundStyle(.secondary).accessibilityHidden(true)
+                            Text(PalmiL10n.tr("updates.\(edition.version).\(item)"))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .tag(edition.featuredItems.count)
             }
-            .tag(edition.featuredItems.count)
+            .tabViewStyle(.page(indexDisplayMode: .never))
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
+        .frame(maxWidth: 680, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 ReleasePageControl(count: edition.featuredItems.count + 1, selection: $selectedPage)
@@ -149,23 +165,15 @@ struct CurrentReleaseNotesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    // Let the header scroll with the page on short screens and at accessibility sizes.
     private func page<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(edition.title).font(.largeTitle.bold())
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 18) { links }.fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: 8) { links }
-                }
-                .font(.subheadline)
                 content()
             }
-            .frame(maxWidth: 632, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
-            .padding(.top, 10)
+            .padding(.top, 8)
             .padding(.bottom, 16)
-            .frame(maxWidth: .infinity)
         }
     }
 
